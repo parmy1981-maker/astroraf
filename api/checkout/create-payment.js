@@ -36,7 +36,7 @@ export default async function handler(req, res) {
   const address = cleanString(customer.address, 300);
   const notes = cleanString(customer.notes, 1000);
   const method = cleanString(req.body?.method, 40);
-  const lang = cleanString(req.body?.lang, 5) || 'nl';
+  const lang = ['nl', 'en', 'fr', 'de'].includes(req.body?.lang) ? req.body.lang : 'nl';
   const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 50) : [];
 
   if (!name || !email || !address || !method || !items.length) {
@@ -153,6 +153,7 @@ export default async function handler(req, res) {
         shipping_cents: surchargeCents,
         total_cents: totalCents,
         currency: 'EUR',
+        lang,
       }),
     });
     [order] = await insertOrderRes.json();

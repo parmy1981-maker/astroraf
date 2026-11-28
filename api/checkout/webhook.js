@@ -35,6 +35,45 @@ function formatEuro(cents) {
   return `€${(cents / 100).toFixed(2).replace('.', ',')}`;
 }
 
+const CUSTOMER_MAIL_TEXT = {
+  nl: {
+    subject: 'AstroRaf.be — bevestiging van je bestelling',
+    greeting: (name) => `Beste ${name},`,
+    intro: 'Bedankt voor je bestelling bij AstroRaf.be! We hebben je betaling ontvangen en gaan je bestelling voorbereiden.',
+    subtotal: 'Subtotaal',
+    shipping: 'Toeslagen',
+    total: 'Totaal',
+    outro: 'Heb je vragen over je bestelling? Antwoord gewoon op deze e-mail.',
+  },
+  en: {
+    subject: 'AstroRaf.be — your order confirmation',
+    greeting: (name) => `Dear ${name},`,
+    intro: 'Thank you for your order at AstroRaf.be! We have received your payment and will start preparing your order.',
+    subtotal: 'Subtotal',
+    shipping: 'Surcharges',
+    total: 'Total',
+    outro: 'Any questions about your order? Just reply to this e-mail.',
+  },
+  fr: {
+    subject: 'AstroRaf.be — confirmation de ta commande',
+    greeting: (name) => `Bonjour ${name},`,
+    intro: 'Merci pour ta commande chez AstroRaf.be ! Nous avons reçu ton paiement et allons préparer ta commande.',
+    subtotal: 'Sous-total',
+    shipping: 'Suppléments',
+    total: 'Total',
+    outro: 'Une question sur ta commande ? Réponds simplement à cet e-mail.',
+  },
+  de: {
+    subject: 'AstroRaf.be — Bestellbestätigung',
+    greeting: (name) => `Liebe/r ${name},`,
+    intro: 'Danke für deine Bestellung bei AstroRaf.be! Wir haben deine Zahlung erhalten und bereiten deine Bestellung vor.',
+    subtotal: 'Zwischensumme',
+    shipping: 'Zuschläge',
+    total: 'Gesamt',
+    outro: 'Fragen zu deiner Bestellung? Antworte einfach auf diese E-Mail.',
+  },
+};
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -155,6 +194,43 @@ export default async function handler(req, res) {
       // Mollie moet hoe dan ook een 200 krijgen (de betaalstatus zelf staat al
       // correct) -- enkel loggen, nooit de webhook laten falen op een mailfout.
       console.error('checkout/webhook: melding naar Raf mislukt', mailErr);
+    }
+
+    try {
+      const t = CUSTOMER_MAIL_TEXT[order.lang] || CUSTOMER_MAIL_TEXT.nl;
+      const itemsRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/shop_order_items?select=*&order_id=eq.${order.id}`,
+        { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } }
+      );
+      const items = itemsRes.ok ? await itemsRes.json() : [];
+      const itemLines = items
+        .map((i) => {
+          const parts = [escapeHtml(i.product_title)];
+          if (i.format) parts.push(escapeHtml(i.format));
+          if (i.material) parts.push(escapeHtml(i.material));
+          return `<li>${parts.join(' — ')} × ${i.qty} = ${formatEuro(i.line_total_cents)}</li>`;
+        })
+        .join('');
+
+      const customerHtml = `
+        <p>${t.greeting(escapeHtml(order.customer_name))}</p>
+        <p>${t.intro}</p>
+        <ul>${itemLines}</ul>
+        <p>${t.subtotal}: ${formatEuro(order.subtotal_cents)}<br>
+        ${t.shipping}: ${formatEuro(order.shipping_cents)}<br>
+        <b>${t.total}: ${formatEuro(order.total_cents)}</b></p>
+        <p>${t.outro}</p>
+      `;
+
+      const customerMailRes = await sendMail({
+        to: order.customer_email,
+        subject: t.subject,
+        html: customerHtml,
+        replyTo: 'info@astroraf.be',
+      });
+      if (!customerMailRes.ok) throw new Error(await customerMailRes.text());
+    } catch (mailErr) {
+      console.error('checkout/webhook: bevestigingsmail aan klant mislukt', mailErr);
     }
 
     res.status(200).json({ ok: true });
