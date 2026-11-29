@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const checkoutMethods = document.getElementById('checkoutMethods');
   const checkoutSubmitBtn = document.getElementById('checkoutSubmitBtn');
   const checkoutStatusMessage = document.getElementById('checkoutStatusMessage');
+  const shopOrderStatusModal = document.getElementById('shopOrderStatusModal');
   const shopOrderStatus = document.getElementById('shopOrderStatus');
 
   let selectedMethod = null;
@@ -298,6 +299,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  if (shopOrderStatusModal) {
+    shopOrderStatusModal.querySelectorAll('[data-order-status-close]').forEach((el) => {
+      el.addEventListener('click', () => { shopOrderStatusModal.hidden = true; });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !shopOrderStatusModal.hidden) shopOrderStatusModal.hidden = true;
+    });
+  }
+
   if (checkoutForm) {
     checkoutForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -336,9 +346,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function handleOrderReturn() {
     const orderId = new URLSearchParams(window.location.search).get('order');
-    if (!orderId || !shopOrderStatus) return;
+    if (!orderId || !shopOrderStatus || !shopOrderStatusModal) return;
 
-    shopOrderStatus.hidden = false;
+    shopOrderStatusModal.hidden = false;
     shopOrderStatus.textContent = t('checkout_order_confirming');
 
     const deadline = Date.now() + 15000;
@@ -361,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       if (status === 'failed' || status === 'canceled' || status === 'expired') {
-        shopOrderStatus.hidden = true;
+        shopOrderStatusModal.hidden = true;
         history.replaceState(null, '', window.location.pathname);
         openCheckoutModal();
         showCheckoutStatus(t('checkout_order_failed'));
