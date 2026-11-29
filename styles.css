@@ -1951,6 +1951,8 @@ img { max-width: 100%; display: block; }
 
 .shop-photo-search-row { display: flex; gap: 0.5rem; }
 
+.shop-save-row { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+
 .shop-photo-search-row input {
   flex: 1;
   background: transparent;

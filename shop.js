@@ -927,9 +927,13 @@ window.astrorafShopReady = (async () => {
     // dit nodig hebt -- niet verstopt in een apart "Velden beheren"-scherm.
     const leadTimeContainer = document.createElement('div');
     form.insertBefore(leadTimeContainer, priceFieldsContainer.nextSibling);
+    let leadTimeInputs = {};
 
+    // Geen eigen opslaan-knop hier -- de velden worden gewoon mee bewaard
+    // door de ene opslaan-knop onderaan het hele formulier.
     function renderLeadTimeInputs(categoryId) {
       leadTimeContainer.innerHTML = '';
+      leadTimeInputs = {};
       const cat = categories.find((c) => c.id === categoryId);
       if (!cat) return;
 
@@ -938,7 +942,6 @@ window.astrorafShopReady = (async () => {
       heading.textContent = `Productietijd bij 0 voorraad voor rubriek "${cat.name_nl}" (optioneel, leeg = geen melding):`;
       leadTimeContainer.appendChild(heading);
 
-      const leadTimeInputs = {};
       [['lead_time_nl', 'Productietijd (NL)'], ['lead_time_en', 'Productietijd (EN)'], ['lead_time_fr', 'Productietijd (FR)'], ['lead_time_de', 'Productietijd (DE)']]
         .forEach(([key, labelText]) => {
           const field = document.createElement('label');
@@ -954,33 +957,6 @@ window.astrorafShopReady = (async () => {
           leadTimeContainer.appendChild(field);
           leadTimeInputs[key] = input;
         });
-
-      const saveBtn = document.createElement('button');
-      saveBtn.type = 'button';
-      saveBtn.className = 'checkout-submit shop-lead-time-save-btn';
-      saveBtn.textContent = 'Productietijd opslaan';
-      leadTimeContainer.appendChild(saveBtn);
-
-      const leadTimeStatus = document.createElement('p');
-      leadTimeStatus.className = 'admin-status';
-      leadTimeContainer.appendChild(leadTimeStatus);
-
-      saveBtn.addEventListener('click', async () => {
-        saveBtn.disabled = true;
-        try {
-          const updates = {};
-          Object.keys(leadTimeInputs).forEach((key) => { updates[key] = leadTimeInputs[key].value.trim() || null; });
-          const { error } = await supabaseClient.from('shop_categories').update(updates).eq('id', cat.id);
-          if (error) throw error;
-          Object.assign(cat, updates);
-          leadTimeStatus.textContent = 'Opgeslagen.';
-        } catch (err) {
-          console.error('AstroRaf: productietijd opslaan mislukt', err);
-          leadTimeStatus.textContent = `Mislukt: ${err.message || err}`;
-        } finally {
-          saveBtn.disabled = false;
-        }
-      });
     }
 
     categoryFieldsBtn.addEventListener('click', () => {
@@ -1133,6 +1109,19 @@ window.astrorafShopReady = (async () => {
           categoryId = newCategory.id;
         }
 
+        // Productietijd van de rubriek wordt mee bewaard door deze ene knop
+        // (geen apart "Productietijd opslaan"-knopje) -- leeg bij een nieuwe
+        // rubriek, want die bestaat nog niet op het moment dat de velden
+        // gebouwd werden; gewoon op een volgende bewerking in te vullen.
+        if (Object.keys(leadTimeInputs).length) {
+          const leadTimeUpdates = {};
+          Object.keys(leadTimeInputs).forEach((key) => { leadTimeUpdates[key] = leadTimeInputs[key].value.trim() || null; });
+          const { error: leadTimeError } = await supabaseClient.from('shop_categories').update(leadTimeUpdates).eq('id', categoryId);
+          if (leadTimeError) throw leadTimeError;
+          const cat = categories.find((c) => c.id === categoryId);
+          if (cat) Object.assign(cat, leadTimeUpdates);
+        }
+
         const fields = {};
         Object.keys(textInputs).forEach((key) => {
           fields[key] = key === 'price_cents'
@@ -1241,8 +1230,12 @@ window.astrorafShopReady = (async () => {
 
     // Helemaal onderaan: de opslaan-knop staat na de bestaande mockup-foto's
     // (zie het "form"-attribuut hierboven), de verwijderknop blijft als
-    // allerlaatste (destructieve actie, bewust niet vóór "Opslaan").
-    panel.appendChild(submitBtn);
+    // allerlaatste (destructieve actie, bewust niet vóór "Opslaan"). Rechts
+    // uitgelijnd, net als de "Zoeken"-knop bij de basisfoto hierboven.
+    const submitRow = document.createElement('div');
+    submitRow.className = 'shop-save-row';
+    submitRow.appendChild(submitBtn);
+    panel.appendChild(submitRow);
     panel.appendChild(status);
 
     if (isEdit) {
