@@ -188,7 +188,7 @@ export default async function handler(req, res) {
         <p>Nieuwe betaalde bestelling op AstroRaf.be:</p>
         <ul>${itemLines}</ul>
         <p>Subtotaal: ${formatEuro(order.subtotal_cents)}<br>
-        ${escapeHtml(order.shipping_label || 'Toeslagen')}: ${formatEuro(order.shipping_cents)}<br>
+        ${escapeHtml(payment.metadata?.shippingLabel || 'Toeslagen')}: ${formatEuro(order.shipping_cents)}<br>
         <b>Totaal: ${formatEuro(order.total_cents)}</b></p>
         <p><b>${escapeHtml(order.customer_name)}</b> &lt;${escapeHtml(order.customer_email)}&gt;<br>
         ${escapeHtml(order.customer_address)}</p>
@@ -236,7 +236,7 @@ export default async function handler(req, res) {
         <p>${t.intro}</p>
         <ul>${itemLines}</ul>
         <p>${t.subtotal}: ${formatEuro(order.subtotal_cents)}<br>
-        ${escapeHtml(order.shipping_label || t.shipping)}: ${formatEuro(order.shipping_cents)}<br>
+        ${escapeHtml(payment.metadata?.shippingLabel || t.shipping)}: ${formatEuro(order.shipping_cents)}<br>
         <b>${t.total}: ${formatEuro(order.total_cents)}</b></p>
         <p>${t.outro}</p>
       `;

@@ -157,7 +157,6 @@ export default async function handler(req, res) {
         customer_notes: notes || null,
         subtotal_cents: subtotalCents,
         shipping_cents: surchargeCents,
-        shipping_label: shippingLabel,
         total_cents: totalCents,
         currency: 'EUR',
         lang,
@@ -183,7 +182,7 @@ export default async function handler(req, res) {
         redirectUrl: `${baseUrl(req)}/shop.html?order=${order.id}`,
         webhookUrl: `${baseUrl(req)}/api/checkout/webhook`,
         method,
-        metadata: { orderId: order.id },
+        metadata: { orderId: order.id, shippingLabel: shippingLabel || '' },
         locale: { nl: 'nl_BE', fr: 'fr_BE', de: 'de_DE' }[lang] || 'en_US',
       }),
     });
