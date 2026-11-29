@@ -1,32 +1,19 @@
-const LIKES_KEY = 'astroraf-likes';
+document.addEventListener('DOMContentLoaded', async () => {
+  await (window.astrorafDynamicAlbumsReady || Promise.resolve());
 
-function loadLikes() {
-  try {
-    const raw = localStorage.getItem(LIKES_KEY);
-    const likes = raw ? JSON.parse(raw) : [];
-    return Array.isArray(likes) ? likes : [];
-  } catch (e) {
-    return [];
+  let likeCounts = await fetchLikeCounts();
+
+  function updateLikeCountDisplay(id) {
+    const count = likeCounts[id] || 0;
+    document.querySelectorAll(`[data-like="${id}"] .like-count`).forEach((span) => {
+      span.textContent = String(count);
+    });
   }
-}
 
-function saveLikes(likes) {
-  localStorage.setItem(LIKES_KEY, JSON.stringify(likes));
-}
+  document.querySelectorAll('[data-like]').forEach((el) => {
+    updateLikeCountDisplay(el.dataset.like);
+  });
 
-function isLiked(photoId) {
-  return loadLikes().includes(photoId);
-}
-
-function toggleLike(photoId) {
-  const likes = loadLikes();
-  const idx = likes.indexOf(photoId);
-  if (idx === -1) likes.push(photoId); else likes.splice(idx, 1);
-  saveLikes(likes);
-  return likes.includes(photoId);
-}
-
-document.addEventListener('DOMContentLoaded', () => {
   const albumView = document.getElementById('albumView');
   const albumDetails = document.querySelectorAll('[data-album-detail]');
   const lightbox = document.getElementById('lightbox');
@@ -44,26 +31,30 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function applyLikeState(id) {
-    const liked = isLiked(id);
+    const liked = isLikedLocally(id);
     document.querySelectorAll('[data-like]').forEach((el) => {
       if (el.dataset.like === id) setLikeUI(el, liked);
     });
   }
 
+  async function handleLikeClick(id) {
+    const nowLiked = await toggleRemoteLike(id);
+    if (nowLiked === null) return;
+    likeCounts[id] = (likeCounts[id] || 0) + (nowLiked ? 1 : -1);
+    updateLikeCountDisplay(id);
+    applyLikeState(id);
+  }
+
   document.querySelectorAll('.like-btn[data-like]').forEach((btn) => {
     applyLikeState(btn.dataset.like);
-    btn.addEventListener('click', () => {
-      toggleLike(btn.dataset.like);
-      applyLikeState(btn.dataset.like);
-    });
+    btn.addEventListener('click', () => handleLikeClick(btn.dataset.like));
   });
 
   if (lightboxLike) {
     lightboxLike.addEventListener('click', () => {
       const id = lightboxLike.dataset.like;
       if (!id) return;
-      toggleLike(id);
-      applyLikeState(id);
+      handleLikeClick(id);
     });
   }
 
@@ -112,26 +103,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentPhotoButtons = [];
   let currentPhotoIndex = -1;
+  let returnToOrigin = false;
 
   if (lightbox && lightboxImg) {
-    openLightbox = (src, alt) => {
+    openLightbox = (src, alt, likeId) => {
       lightboxImg.src = src;
       lightboxImg.alt = alt || '';
       lightbox.hidden = false;
 
       if (lightboxLike) {
-        const id = src.split('/').pop();
+        const id = likeId || src.split('/').pop();
         lightboxLike.dataset.like = id;
         applyLikeState(id);
+        updateLikeCountDisplay(id);
       }
     };
 
-    const openPhotoButton = (btn) => {
+    const openPhotoButton = (btn, isOriginLink) => {
       const grid = btn.closest('.photo-grid');
       currentPhotoButtons = grid ? Array.from(grid.querySelectorAll('[data-lightbox-src]')) : [btn];
       currentPhotoIndex = currentPhotoButtons.indexOf(btn);
       const img = btn.querySelector('img');
-      openLightbox(btn.getAttribute('data-lightbox-src'), img ? img.alt : '');
+      const tile = btn.closest('.photo-tile');
+      const likeBtn = tile ? tile.querySelector('.like-btn[data-like]') : null;
+      returnToOrigin = Boolean(isOriginLink);
+      openLightbox(btn.getAttribute('data-lightbox-src'), img ? img.alt : '', likeBtn ? likeBtn.dataset.like : null);
     };
     openPhotoButtonExternal = openPhotoButton;
 
@@ -145,6 +141,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeLightbox = () => {
       lightbox.hidden = true;
       lightboxImg.src = '';
+      if (returnToOrigin) {
+        returnToOrigin = false;
+        history.back();
+      }
     };
 
     document.querySelectorAll('[data-lightbox-src]').forEach((btn) => {
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (hashPhoto && openPhotoButtonExternal) {
       const targetBtn = document.querySelector(`[data-lightbox-src$="${hashPhoto}"]`);
-      if (targetBtn) openPhotoButtonExternal(targetBtn);
+      if (targetBtn) openPhotoButtonExternal(targetBtn, true);
     }
   }
 });

@@ -5,26 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AstroRaf.be — Home</title>
 <link rel="stylesheet" href="styles.css">
+<script src="vendor/supabase.js" defer></script>
+<script src="likes.js" defer></script>
+<script src="account-nav.js" defer></script>
+<script src="access-requests-panel.js" defer></script>
 <script src="i18n.js" defer></script>
+<script src="home-gallery.js" defer></script>
+<script src="gallery.js" defer></script>
 <script src="cart.js" defer></script>
 </head>
 <body>
 
   <header class="site-header">
-    <div class="lang-switch">
-      <button type="button" data-lang="nl">NL</button>
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="fr">FR</button>
-      <button type="button" data-lang="de">DE</button>
-    </div>
-    <a href="index.html" class="logo">
-      <img src="foto's/Logo_AstroRaf.png" alt="AstroRaf">
+    <a href="./" class="logo">
+      <img src="foto's/Logo-Lang-header.jpg" alt="AstroRaf.be">
     </a>
     <nav class="main-nav">
-      <a href="index.html" class="active" data-i18n="nav_home">Home</a>
+      <a href="./" class="active" data-i18n="nav_home">Home</a>
       <a href="fotos.html" data-i18n="nav_photos">Albums</a>
       <a href="shop.html" data-i18n="nav_shop">Shop</a>
     </nav>
+    <div class="header-actions">
+      <div class="lang-switch">
+        <button type="button" data-lang="nl">NL</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="fr">FR</button>
+        <button type="button" data-lang="de">DE</button>
+      </div>
+    </div>
   </header>
 
   <div class="cart-widget" id="cartWidget">
@@ -65,8 +73,12 @@
           <span data-i18n="checkout_notes">Opmerkingen (optioneel)</span>
           <textarea name="notes" rows="3"></textarea>
         </label>
-        <button type="submit" class="checkout-submit" data-i18n="checkout_submit">Bestelling versturen</button>
-        <p class="checkout-form-note" data-i18n="checkout_form_note">Dit opent je e-mailprogramma met je bestelling al ingevuld, klaar om te versturen.</p>
+        <div class="poster-option-group" id="checkoutMethodGroup">
+          <span class="poster-option-label" data-i18n="checkout_method_label">Betaalmethode</span>
+          <div class="checkout-methods" id="checkoutMethods"></div>
+        </div>
+        <button type="submit" class="checkout-submit" id="checkoutSubmitBtn" disabled data-i18n="checkout_submit">Bestelling versturen</button>
+        <p class="checkout-form-note" id="checkoutStatusMessage" hidden></p>
       </form>
     </div>
   </div>
@@ -85,12 +97,18 @@
       <h1 class="hero-logo-wrap"><img class="hero-logo" src="foto's/Logo_AstroRaf.png" alt="AstroRaf"></h1>
       <p class="hero-tagline" data-i18n="hero_tagline">De sterrenhemel is er speciaal voor jou.</p>
     </div>
+    <a href="#story" class="scroll-cue" aria-label="Lees het verhaal">
+      <svg class="scroll-cue-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      <span data-i18n="scroll_cue_text">Lees het verhaal</span>
+      <svg class="scroll-cue-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </a>
   </section>
 
-  <section class="section">
+  <section class="section" id="story">
     <h2 class="section-title" data-i18n="story_title">Het verhaal van AstroRaf</h2>
     <p class="section-text" data-i18n-html="story_p1">
-      Het verhaal begon 3 jaar geleden, toen ik voor het eerst in contact kwam met Astrolab IRIS.
+      Het verhaal begon 3 jaar geleden, toen ik voor het eerst in contact kwam met
+      <a href="https://astrolab.be/bezoek/" target="_blank" rel="noopener noreferrer">Astrolab IRIS</a>.
       Ik was nog heel jong, maar toch werd ik er meteen in meegenomen. In de jaren die volgden,
       leerde ik van alles bij over astronomie: van raketten tot fotografie. Die astrofotografie
       doe ik nog niet zo lang, maar na zo'n drie maanden in die groep voelde het al aan als één
@@ -110,18 +128,55 @@
       &ldquo;de campinggroep&rdquo;, stuk voor stuk fantastische mensen. Ze zijn allemaal van
       België naar Spanje gereden, voor mij &#9829;&#9829;&#9829;.
     </p>
+    <figure class="story-photo">
+      <div class="story-photo-zoom">
+        <img src="foto's/De bende.jpg" alt="De campinggroep, bijgenaamd De Bende" data-i18n-alt="alt_story_bende">
+      </div>
+      <button class="like-btn" type="button" data-like="De bende.jpg" aria-label="Like" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.6-9.8-9.1C.6 8.1 2 4.8 5.2 4.1c2-.4 3.9.5 5 2.1a5.6 5.6 0 0 1 1.8-2c2.8-1.9 6.4-.6 7.6 2.4 1.6 3.9-1.1 8.5-7.6 13.9z"/></svg>
+        <span class="like-count">0</span>
+      </button>
+      <figcaption data-i18n-html="caption_bende">
+        De dynamische, enthousiaste campinggroep voor wie geen enkele uitdaging te groot is. Op
+        zijn West-Vlaams &ldquo;De Bende&rdquo; genoemd.
+      </figcaption>
+    </figure>
     <p class="section-text" data-i18n-html="story_p4">
       Die dagen daar heb ik afgezien &mdash; het was er veel te warm &mdash; maar de energie zat
       er wel. We hebben één dag voorbereid op de zonsverduistering, en op de dag zelf stonden we
       er al zes uur op voorhand. Maar het was het waard: een prachtige ervaring, met telescoop en
-      al. Een van de beste ervaringen ooit, misschien zelfs de beste. Ik heb daar fantastische
-      mensen leren kennen, stuk voor stuk erg geïnteresseerd &mdash; en zeker de fysicus. Iedereen
-      was zo lief...
+      al. Een van de beste ervaringen ooit, misschien zelfs de beste.
     </p>
+    <figure class="story-photo">
+      <img src="foto's/We staan paraat.JPG" alt="De groep staat paraat voor de zonsverduistering" data-i18n-alt="alt_story_paraat">
+      <button class="like-btn" type="button" data-like="We staan paraat.JPG" aria-label="Like" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.6-9.8-9.1C.6 8.1 2 4.8 5.2 4.1c2-.4 3.9.5 5 2.1a5.6 5.6 0 0 1 1.8-2c2.8-1.9 6.4-.6 7.6 2.4 1.6 3.9-1.1 8.5-7.6 13.9z"/></svg>
+        <span class="like-count">0</span>
+      </button>
+      <figcaption data-i18n-html="caption_paraat">
+        In de schroeiende hitte van 36&nbsp;&deg;C stonden we al zes uur op voorhand paraat.<br>
+        Vastberaden, gefocust, vol spanning wachtend op dat ene moment.
+      </figcaption>
+    </figure>
+    <figure class="story-photo story-photo-stacked">
+      <img src="foto's/De fysicus.jpg" alt="De fysicus van de groep" data-i18n-alt="alt_story_fysicus">
+      <button class="like-btn" type="button" data-like="De fysicus.jpg" aria-label="Like" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.6-9.8-9.1C.6 8.1 2 4.8 5.2 4.1c2-.4 3.9.5 5 2.1a5.6 5.6 0 0 1 1.8-2c2.8-1.9 6.4-.6 7.6 2.4 1.6 3.9-1.1 8.5-7.6 13.9z"/></svg>
+        <span class="like-count">0</span>
+      </button>
+      <figcaption data-i18n-html="caption_fysicus">
+        Ik heb daar fantastische mensen leren kennen, stuk voor stuk erg geïnteresseerd<br>
+        &mdash; en zeker de fysicus. Iedereen was zo lief...
+      </figcaption>
+    </figure>
     <p class="section-text" data-i18n-html="story_p5">
       Daarna gingen we weg van de camping, maar voor we vertrokken, zei mijn meter: &ldquo;Een
-      naam voor jou zou misschien AstroRaf kunnen zijn.&rdquo; En zo.
+      naam voor jou zou misschien AstroRaf kunnen zijn.&rdquo; En zo is het ontstaan van AstroRaf
+      begonnen.
     </p>
+    <div class="story-logo-wrap">
+      <img class="story-logo" src="foto's/Logo.gif" alt="Logo van AstroRaf">
+    </div>
     <p class="section-text" data-i18n-html="story_p6">
       Nu wil ik zeker iedereen bedanken: mijn coach, iedereen van Astrolab IRIS, de
       astrofotografie, en zeker de campinggroep (het is soms lastig op een camping, maar jullie
@@ -132,35 +187,66 @@
 
   <section class="section section-alt">
     <h2 class="section-title" data-i18n="gallery_title">Een glimp van de sterrenhemel</h2>
-    <div class="photo-grid">
-      <a class="photo-placeholder" href="fotos.html#zonsverduistering:Eclips_Corona.jpg">
-        <img src="foto's/Eclips_Corona.jpg" alt="Corona tijdens de totale zonsverduistering, astrofotografie door AstroRaf" data-i18n-alt="alt_gallery_corona">
-      </a>
-      <a class="photo-placeholder" href="fotos.html#zonsverduistering:Eclips_Einde.jpg">
-        <img src="foto's/Eclips_Einde.jpg" alt="Einde van de zonsverduistering, astrofotografie door AstroRaf" data-i18n-alt="alt_gallery_einde">
-      </a>
-      <a class="photo-placeholder" href="fotos.html#maansverduistering:Maan_Totaal.jpg">
-        <img src="foto's/Maan_Totaal.jpg" alt="Totale maansverduistering, astrofotografie door AstroRaf" data-i18n-alt="alt_gallery_maan_totaal">
-      </a>
+    <div class="photo-grid" id="homeGalleryGrid">
+      <div class="photo-grid-item">
+        <a class="photo-placeholder" href="fotos.html#zonsverduistering:Eclips_Corona.jpg">
+          <img src="foto's/Eclips_Corona.jpg" alt="Corona tijdens de totale zonsverduistering, astrofotografie door AstroRaf" data-i18n-alt="alt_gallery_corona">
+        </a>
+        <div class="photo-meta">
+          <a class="photo-album-tag" href="fotos.html#zonsverduistering" data-i18n-html="photo_album_tag_zonsverduistering">Album: Zonsverduistering &rarr;</a>
+          <span class="photo-like-total">♥ 0</span>
+        </div>
+      </div>
+      <div class="photo-grid-item">
+        <a class="photo-placeholder" href="fotos.html#zonsverduistering:Eclips_Einde.jpg">
+          <img src="foto's/Eclips_Einde.jpg" alt="Einde van de zonsverduistering, astrofotografie door AstroRaf" data-i18n-alt="alt_gallery_einde">
+        </a>
+        <div class="photo-meta">
+          <a class="photo-album-tag" href="fotos.html#zonsverduistering" data-i18n-html="photo_album_tag_zonsverduistering">Album: Zonsverduistering &rarr;</a>
+          <span class="photo-like-total">♥ 0</span>
+        </div>
+      </div>
+      <div class="photo-grid-item">
+        <a class="photo-placeholder" href="fotos.html#maansverduistering:Maan_Totaal.jpg">
+          <img src="foto's/Maan_Totaal.jpg" alt="Totale maansverduistering, astrofotografie door AstroRaf" data-i18n-alt="alt_gallery_maan_totaal">
+        </a>
+        <div class="photo-meta">
+          <a class="photo-album-tag" href="fotos.html#maansverduistering" data-i18n-html="photo_album_tag_maansverduistering">Album: Maansverduistering &rarr;</a>
+          <span class="photo-like-total">♥ 0</span>
+        </div>
+      </div>
     </div>
-    <a href="fotos.html" class="cta-link" data-i18n-html="gallery_cta">Bekijk alle foto's &rarr;</a>
+    <a href="fotos.html" class="cta-link" data-i18n-html="gallery_cta">Ga naar alle albums &rarr;</a>
   </section>
 
   <footer class="site-footer">
-    <span class="footer-copy">&copy; 2026 AstroRaf.be &middot; v1.5.4</span>
+    <div class="footer-info">
+      <span class="footer-copy">&copy; 2026 AstroRaf.be &middot; v1.7.0</span>
+      <a href="admin.html" class="account-link" id="accountLink">Inloggen</a>
+      <span class="account-email" id="accountEmail" hidden></span>
+      <button type="button" class="account-admin-icon" id="accessRequestsIcon" hidden title="Gebruikersbeheer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 13c2.5 .3 4.5 2 4.5 4.5"/></svg>
+        <span class="admin-badge" id="accessRequestsBadge" hidden>0</span>
+      </button>
+    </div>
     <div class="socials">
-      <a href="mailto:info@astroraf.be" aria-label="E-mail" title="Stuur een e-mail naar info@astroraf.be">
+      <a href="mailto:info@astroraf.be" aria-label="E-mail" title="Stuur een e-mail naar info@astroraf.be" data-i18n-title="social_email_title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>
       </a>
-      <a href="#" aria-label="Instagram" title="Instagram (link later toevoegen)">
+      <a href="#" aria-label="Instagram" title="Instagram (link later toevoegen)" data-i18n-title="social_instagram_title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
       </a>
-      <a href="#" aria-label="Facebook" title="Facebook (link later toevoegen)">
+      <a href="#" aria-label="Facebook" title="Facebook (link later toevoegen)" data-i18n-title="social_facebook_title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 9h3V6h-3c-1.7 0-3 1.3-3 3v2H9v3h2v6h3v-6h3l1-3h-4V9c0-.6.4-1 1-1z"/></svg>
       </a>
-      <a href="#" aria-label="YouTube" title="YouTube (link later toevoegen)">
+      <a href="#" aria-label="YouTube" title="YouTube (link later toevoegen)" data-i18n-title="social_youtube_title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M11 10l4 2-4 2v-4z" fill="currentColor" stroke="none"/></svg>
       </a>
+    </div>
+    <div class="footer-legal">
+      <span class="footer-colophon" data-i18n-html="footer_colophon">Wouter Parmentier &middot; Oude bosweg 2, 8920 Poelkapelle, België &middot; BTW BE0723668993</span>
+      <a href="voorwaarden.html" data-i18n="footer_terms">Algemene voorwaarden</a>
+      <a href="privacy.html" data-i18n="footer_privacy">Privacybeleid</a>
     </div>
   </footer>
 

@@ -5,34 +5,9 @@ const materialNames = {
   de: { mat: 'Matt', glans: 'Glänzend' },
 };
 
-const posterNames = {
-  nl: {
-    start: 'Start', corona: 'Corona', einde: 'Einde',
-    maan_wolken: 'Maan achter wolken', maan_gedeeltelijk: 'Gedeeltelijke maansverduistering',
-    maan_sikkel: 'Maansverduistering (sikkel)', maan_totaal: 'Totale maansverduistering',
-  },
-  en: {
-    start: 'Start', corona: 'Corona', einde: 'End',
-    maan_wolken: 'Moon behind clouds', maan_gedeeltelijk: 'Partial lunar eclipse',
-    maan_sikkel: 'Lunar eclipse (crescent)', maan_totaal: 'Total lunar eclipse',
-  },
-  fr: {
-    start: 'Début', corona: 'Corona', einde: 'Fin',
-    maan_wolken: 'Lune derrière les nuages', maan_gedeeltelijk: 'Éclipse lunaire partielle',
-    maan_sikkel: 'Éclipse lunaire (croissant)', maan_totaal: 'Éclipse lunaire totale',
-  },
-  de: {
-    start: 'Start', corona: 'Corona', einde: 'Ende',
-    maan_wolken: 'Mond hinter Wolken', maan_gedeeltelijk: 'Partielle Mondfinsternis',
-    maan_sikkel: 'Mondfinsternis (Sichel)', maan_totaal: 'Totale Mondfinsternis',
-  },
-};
-
-const formatNames = {
-  a4: 'A4', a3: 'A3', a2: 'A2', 'a2-lang': 'A2 lang', b2: 'B2',
-  a1: 'A1', b1: 'B1', a0: 'A0', b0: 'B0', abri: 'Abri',
-};
-
+// formatSizes blijft (nog gebruikt door shop.js om de postervoorbeeld-doos
+// op maat van het gekozen formaat te schalen) -- formatNames/formatLabel(Full)
+// zijn weg, weergave gebeurt nu via het veld-label dat de editor zelf kiest.
 const formatSizes = {
   a4: '21 × 29,7 cm',
   a3: '29,7 × 42 cm',
@@ -49,41 +24,9 @@ const formatSizes = {
   abri: '118,5 × 175 cm',
 };
 
-function formatLabel(format) {
-  return formatNames[format] || formatSizes[format] || format;
+function formatEuro(cents) {
+  return `€${(cents / 100).toFixed(2).replace('.', ',')}`;
 }
-
-function formatLabelFull(format) {
-  const name = formatNames[format];
-  const size = formatSizes[format] || '?';
-  return name ? `${name} (${size})` : size;
-}
-
-const formatDimensions = {
-  a4: [21, 29.7],
-  a3: [29.7, 42],
-  '40x60': [40, 60],
-  a2: [42, 59.4],
-  'a2-lang': [29.7, 84],
-  b2: [50, 70],
-  '60x80': [60, 80],
-  a1: [59.4, 84],
-  '60x90': [60, 90],
-  b1: [70, 100],
-  a0: [84, 118.8],
-  b0: [100, 140],
-  abri: [118.5, 175],
-};
-
-const PREVIEW_MAX_WIDTH = 370;
-const PREVIEW_MIN_WIDTH = 165;
-const PREVIEW_MIN_LONG_SIDE = 285;
-const PREVIEW_MAX_LONG_SIDE = 480;
-
-const PREVIEW_CM_MIN = Math.sqrt(Math.min(...Object.values(formatDimensions).map((d) => Math.max(d[0], d[1]))));
-const PREVIEW_CM_MAX = Math.sqrt(Math.max(...Object.values(formatDimensions).map((d) => Math.max(d[0], d[1]))));
-
-const ORDER_EMAIL = 'info@astroraf.be';
 
 const CART_KEY = 'astroraf-cart';
 
@@ -114,111 +57,6 @@ window.addEventListener('load', positionCartWidget);
 document.addEventListener('DOMContentLoaded', () => {
   positionCartWidget();
 
-  /* ---------- Shop menu (Posters) ---------- */
-  const shopMenu = document.getElementById('shopMenu');
-  const shopDetails = document.querySelectorAll('[data-shop-detail]');
-
-  if (shopMenu) {
-    document.querySelectorAll('[data-open-shop]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-open-shop');
-        shopMenu.hidden = true;
-        shopDetails.forEach((section) => {
-          section.hidden = section.getAttribute('data-shop-detail') !== id;
-        });
-      });
-    });
-
-    document.querySelectorAll('[data-close-shop]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        shopDetails.forEach((section) => { section.hidden = true; });
-        shopMenu.hidden = false;
-      });
-    });
-  }
-
-  /* ---------- Poster configurator ---------- */
-  const posterThumbs = document.querySelectorAll('.poster-thumb');
-  const posterPreview = document.getElementById('posterPreview');
-  const posterPreviewImg = document.getElementById('posterPreviewImg');
-  const materialBtns = document.querySelectorAll('.material-btn');
-  const posterFormat = document.getElementById('posterFormat');
-  const posterQtyInput = document.getElementById('posterQtyInput');
-  const posterQtyDecrease = document.getElementById('posterQtyDecrease');
-  const posterQtyIncrease = document.getElementById('posterQtyIncrease');
-  const posterAddToCart = document.getElementById('posterAddToCart');
-  const posterFormatDims = document.getElementById('posterFormatDims');
-
-  let selectedKey = 'corona';
-  let selectedImage = "foto's/Eclips_Corona.jpg";
-  let selectedMaterial = 'mat';
-  let selectedFormat = posterFormat ? posterFormat.value : 'a3';
-
-  function applyPreviewFormat(format) {
-    if (posterFormatDims) posterFormatDims.textContent = formatSizes[format] || '';
-    if (posterPreview) {
-      const dims = formatDimensions[format];
-      if (dims) {
-        // Long side scales gently (square root) between the smallest and
-        // largest format, so bigger posters look bigger without the
-        // smallest ones shrinking to near-invisible.
-        const long = Math.max(dims[0], dims[1]);
-        const norm = (Math.sqrt(long) - PREVIEW_CM_MIN) / (PREVIEW_CM_MAX - PREVIEW_CM_MIN);
-        const targetLong = PREVIEW_MIN_LONG_SIDE + norm * (PREVIEW_MAX_LONG_SIDE - PREVIEW_MIN_LONG_SIDE);
-        const scale = targetLong / long;
-
-        const w = Math.min(PREVIEW_MAX_WIDTH, Math.max(PREVIEW_MIN_WIDTH, Math.round(dims[0] * scale)));
-        const h = Math.min(PREVIEW_MAX_LONG_SIDE, Math.round(dims[1] * scale));
-        posterPreview.style.width = w + 'px';
-        posterPreview.style.height = h + 'px';
-      }
-    }
-  }
-
-  applyPreviewFormat(selectedFormat);
-
-  if (posterFormat) {
-    posterFormat.addEventListener('change', () => {
-      selectedFormat = posterFormat.value;
-      applyPreviewFormat(selectedFormat);
-    });
-  }
-
-  posterThumbs.forEach((thumb) => {
-    thumb.addEventListener('click', () => {
-      posterThumbs.forEach((t) => t.classList.remove('is-active'));
-      thumb.classList.add('is-active');
-      selectedKey = thumb.getAttribute('data-poster-key');
-      selectedImage = thumb.getAttribute('data-image');
-
-      if (posterPreviewImg) {
-        const thumbImg = thumb.querySelector('img');
-        posterPreviewImg.src = selectedImage;
-        posterPreviewImg.alt = thumbImg ? thumbImg.alt : '';
-      }
-    });
-  });
-
-  materialBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      materialBtns.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      selectedMaterial = btn.getAttribute('data-material');
-    });
-  });
-
-  if (posterQtyDecrease && posterQtyInput) {
-    posterQtyDecrease.addEventListener('click', () => {
-      posterQtyInput.value = Math.max(1, (parseInt(posterQtyInput.value, 10) || 1) - 1);
-    });
-  }
-
-  if (posterQtyIncrease && posterQtyInput) {
-    posterQtyIncrease.addEventListener('click', () => {
-      posterQtyInput.value = (parseInt(posterQtyInput.value, 10) || 1) + 1;
-    });
-  }
-
   /* ---------- Cart ---------- */
   const cartToggle = document.getElementById('cartToggle');
   const cartPanel = document.getElementById('cartPanel');
@@ -229,9 +67,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const checkoutModal = document.getElementById('checkoutModal');
   const checkoutSummary = document.getElementById('checkoutSummary');
   const checkoutForm = document.getElementById('checkoutForm');
+  const checkoutMethods = document.getElementById('checkoutMethods');
+  const checkoutSubmitBtn = document.getElementById('checkoutSubmitBtn');
+  const checkoutStatusMessage = document.getElementById('checkoutStatusMessage');
+  const shopOrderStatus = document.getElementById('shopOrderStatus');
+
+  let selectedMethod = null;
 
   function currentLang() {
     return localStorage.getItem('astroraf-lang') || 'nl';
+  }
+
+  function t(key) {
+    const dict = (typeof translations !== 'undefined' && translations[currentLang()]) || {};
+    return dict[key] || '';
   }
 
   function materialLabel(material) {
@@ -239,9 +88,11 @@ document.addEventListener('DOMContentLoaded', () => {
     return dict[material] || material;
   }
 
-  function posterLabel(key) {
-    const dict = posterNames[currentLang()] || posterNames.nl;
-    return dict[key] || key;
+  function cartItemLine(item, separator) {
+    const parts = [item.label, item.categoryLabel];
+    if (item.fieldLabel) parts.push(item.fieldLabel);
+    if (item.material) parts.push(materialLabel(item.material));
+    return parts.filter(Boolean).join(separator);
   }
 
   function renderCart() {
@@ -271,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const materialEl = document.createElement('div');
       materialEl.className = 'cart-item-material';
-      materialEl.textContent = `${formatLabel(item.format)} · ${materialLabel(item.material)}`;
+      materialEl.textContent = cartItemLine(item, ' · ');
 
       const qtyRow = document.createElement('div');
       qtyRow.className = 'cart-item-qty';
@@ -298,17 +149,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function addToCart(id, key, material, format, image, qty) {
+  function addToCart(item) {
     const cart = loadCart();
-    const existing = cart.find((item) => item.id === id);
+    const existing = cart.find((entry) => entry.id === item.id);
     if (existing) {
-      existing.qty += qty;
+      existing.qty += item.qty;
     } else {
-      cart.push({ id, key, material, format, image, qty });
+      cart.push({ ...item });
     }
     saveCart(cart);
     renderCart();
   }
+
+  window.astrorafCart = { add: addToCart };
 
   function changeQty(id, delta) {
     let cart = loadCart();
@@ -322,32 +175,43 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCart();
   }
 
-  if (posterAddToCart) {
-    posterAddToCart.addEventListener('click', () => {
-      const qty = posterQtyInput ? Math.max(1, parseInt(posterQtyInput.value, 10) || 1) : 1;
+  // Verplichte algemene kosten komen altijd bij. Optionele kosten (bv.
+  // Verzendkosten als afhaling ook kan) tellen enkel mee als minstens één
+  // item van die rubriek in het winkelmandje ze aanvaard heeft op de
+  // productpagina.
+  function categorySurchargeCentsFor(categoryId, cart) {
+    const fields = window.astrorafShopPricing?.categoryFields?.[categoryId] || [];
+    const itemsInCategory = cart.filter((item) => item.categoryId === categoryId);
+    return fields.filter((f) => f.field_type === 'surcharge').reduce((sum, f) => {
+      const accepted = f.mandatory || itemsInCategory.some((item) =>
+        (item.acceptedSurchargeFieldIds || []).includes(f.id));
+      return sum + (accepted ? (f.price_cents || 0) : 0);
+    }, 0);
+  }
 
-      addToCart(
-        `poster-${selectedKey}-${selectedMaterial}-${selectedFormat}`,
-        selectedKey, selectedMaterial, selectedFormat, selectedImage, qty
-      );
+  // Weergave-only: dezelfde "één keer per aanwezige rubriek"-logica als
+  // api/checkout/create-payment.js server-side toepast. De server herberekent
+  // dit gezaghebbend uit de database en vertrouwt dit cliëntgetal nooit.
+  function totalSurchargeCents(cart) {
+    const categoryIds = [...new Set(cart.map((item) => item.categoryId).filter(Boolean))];
+    return categoryIds.reduce((sum, id) => sum + categorySurchargeCentsFor(id, cart), 0);
+  }
 
-      if (posterQtyInput) posterQtyInput.value = 1;
-
-      const originalText = posterAddToCart.textContent;
-      posterAddToCart.classList.add('is-added');
-      posterAddToCart.textContent = '✓';
-      setTimeout(() => {
-        posterAddToCart.classList.remove('is-added');
-        posterAddToCart.textContent = originalText;
-      }, 1200);
-    });
+  function totalsRow(label, cents, strong) {
+    const row = document.createElement('div');
+    row.className = 'checkout-summary-item';
+    const text = document.createElement('span');
+    text.innerHTML = strong ? `<strong>${label}: ${formatEuro(cents)}</strong>` : `${label}: ${formatEuro(cents)}`;
+    row.appendChild(text);
+    return row;
   }
 
   function renderCheckoutSummary() {
     if (!checkoutSummary) return;
     checkoutSummary.innerHTML = '';
 
-    loadCart().forEach((item) => {
+    const cart = loadCart();
+    cart.forEach((item) => {
       const row = document.createElement('div');
       row.className = 'checkout-summary-item';
 
@@ -356,16 +220,63 @@ document.addEventListener('DOMContentLoaded', () => {
       img.alt = '';
 
       const text = document.createElement('span');
-      text.textContent = `${posterLabel(item.key)} — ${formatLabelFull(item.format)} — ${materialLabel(item.material)} × ${item.qty}`;
+      const lineTotal = (item.unitPriceCents || 0) * item.qty;
+      text.textContent = `${cartItemLine(item, ' — ')} × ${item.qty} — ${formatEuro(lineTotal)}`;
 
       row.append(img, text);
       checkoutSummary.appendChild(row);
     });
+
+    const subtotal = cart.reduce((sum, item) => sum + (item.unitPriceCents || 0) * item.qty, 0);
+    const surcharge = totalSurchargeCents(cart);
+    checkoutSummary.appendChild(totalsRow(t('checkout_summary_subtotal'), subtotal, false));
+    checkoutSummary.appendChild(totalsRow(t('checkout_summary_shipping'), surcharge, false));
+    checkoutSummary.appendChild(totalsRow(t('checkout_summary_total'), subtotal + surcharge, true));
+  }
+
+  async function loadCheckoutMethods() {
+    if (!checkoutMethods) return;
+    selectedMethod = null;
+    if (checkoutSubmitBtn) checkoutSubmitBtn.disabled = true;
+    checkoutMethods.innerHTML = `<span class="admin-status">...</span>`;
+
+    try {
+      const res = await fetch(`/api/checkout/methods?lang=${currentLang()}`);
+      const body = await res.json();
+      checkoutMethods.innerHTML = '';
+      (body.methods || []).forEach((method) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'material-btn checkout-method-btn';
+        btn.textContent = method.label;
+        btn.addEventListener('click', () => {
+          checkoutMethods.querySelectorAll('.checkout-method-btn').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          selectedMethod = method.id;
+          if (checkoutSubmitBtn) checkoutSubmitBtn.disabled = false;
+        });
+        checkoutMethods.appendChild(btn);
+      });
+      if (!body.methods?.length) {
+        checkoutMethods.innerHTML = `<span class="admin-status">${t('checkout_order_failed')}</span>`;
+      }
+    } catch (e) {
+      console.error('AstroRaf: betaalmethodes laden mislukt', e);
+      checkoutMethods.innerHTML = `<span class="admin-status">${t('checkout_order_failed')}</span>`;
+    }
+  }
+
+  function showCheckoutStatus(message) {
+    if (!checkoutStatusMessage) return;
+    checkoutStatusMessage.hidden = !message;
+    checkoutStatusMessage.textContent = message || '';
   }
 
   function openCheckoutModal() {
     if (!checkoutModal) return;
     renderCheckoutSummary();
+    showCheckoutStatus('');
+    loadCheckoutMethods();
     checkoutModal.hidden = false;
   }
 
@@ -388,39 +299,79 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (checkoutForm) {
-    checkoutForm.addEventListener('submit', (e) => {
+    checkoutForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!selectedMethod) return;
 
       const data = new FormData(checkoutForm);
-      const name = data.get('name') || '';
-      const email = data.get('email') || '';
-      const address = data.get('address') || '';
-      const notes = data.get('notes') || '';
+      const customer = {
+        name: data.get('name') || '',
+        email: data.get('email') || '',
+        address: data.get('address') || '',
+        notes: data.get('notes') || '',
+      };
+      const items = loadCart().map(({ productId, fieldId, material, qty, acceptedSurchargeFieldIds }) => ({
+        productId, fieldId, material, qty, acceptedSurchargeFieldIds: acceptedSurchargeFieldIds || [],
+      }));
 
-      const orderLines = loadCart().map(
-        (item) => `- ${posterLabel(item.key)}, ${formatLabelFull(item.format)}, ${materialLabel(item.material)} x${item.qty}`
-      );
+      checkoutSubmitBtn.disabled = true;
+      showCheckoutStatus('');
 
-      const bodyLines = [
-        'Nieuwe bestelling via AstroRaf.be',
-        '',
-        ...orderLines,
-        '',
-        `Naam: ${name}`,
-        `E-mail: ${email}`,
-        `Adres: ${address}`,
-        `Opmerkingen: ${notes || '-'}`,
-      ];
-
-      const subject = encodeURIComponent('Nieuwe bestelling - AstroRaf.be');
-      const body = encodeURIComponent(bodyLines.join('\n'));
-      window.location.href = `mailto:${ORDER_EMAIL}?subject=${subject}&body=${body}`;
-
-      saveCart([]);
-      renderCart();
-      checkoutForm.reset();
-      closeCheckoutModal();
+      try {
+        const res = await fetch('/api/checkout/create-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ customer, method: selectedMethod, lang: currentLang(), items }),
+        });
+        const body = await res.json();
+        if (!res.ok || !body.checkoutUrl) throw new Error(body.error || 'onbekende fout');
+        window.location.href = body.checkoutUrl;
+      } catch (err) {
+        console.error('AstroRaf: betaling starten mislukt', err);
+        showCheckoutStatus(t('checkout_order_failed'));
+        checkoutSubmitBtn.disabled = false;
+      }
     });
+  }
+
+  async function handleOrderReturn() {
+    const orderId = new URLSearchParams(window.location.search).get('order');
+    if (!orderId || !shopOrderStatus) return;
+
+    shopOrderStatus.hidden = false;
+    shopOrderStatus.textContent = t('checkout_order_confirming');
+
+    const deadline = Date.now() + 15000;
+    for (;;) {
+      let status;
+      try {
+        const res = await fetch(`/api/checkout/order-status?order=${encodeURIComponent(orderId)}`);
+        const body = await res.json();
+        status = body.status;
+      } catch (e) {
+        console.error('AstroRaf: bestelstatus opvragen mislukt', e);
+        break;
+      }
+
+      if (status === 'paid') {
+        saveCart([]);
+        renderCart();
+        shopOrderStatus.textContent = t('checkout_order_success');
+        history.replaceState(null, '', window.location.pathname);
+        return;
+      }
+      if (status === 'failed' || status === 'canceled' || status === 'expired') {
+        shopOrderStatus.hidden = true;
+        history.replaceState(null, '', window.location.pathname);
+        openCheckoutModal();
+        showCheckoutStatus(t('checkout_order_failed'));
+        return;
+      }
+      if (Date.now() > deadline) break;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+
+    shopOrderStatus.textContent = t('checkout_order_confirming');
   }
 
   if (cartToggle && cartPanel) {
@@ -455,4 +406,5 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('astroraf-lang-changed', renderCart);
 
   renderCart();
+  handleOrderReturn();
 });
