@@ -106,6 +106,7 @@ export default async function handler(req, res) {
 
       return {
         product_id: item.productId,
+        field_id: variantFields.length ? item.fieldId : null,
         category_slug: product.shop_categories?.slug || null,
         product_title: product.title_nl || '',
         format: fieldLabel,

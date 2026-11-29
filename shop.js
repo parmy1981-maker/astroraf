@@ -48,6 +48,13 @@ window.astrorafShopReady = (async () => {
     return category['name_' + currentLang()] || category.name_nl;
   }
 
+  // Productietijd van de rubriek (bv. "3 weken"), getoond i.p.v. de groene
+  // voorraad-badge zodra een type/artikel op 0 staat. Leeg/niet ingesteld
+  // (door de editor) = geen melding.
+  function categoryLeadTime(category) {
+    return (category && (category['lead_time_' + currentLang()] || category.lead_time_nl)) || '';
+  }
+
   function productTitle(product, category) {
     return product['title_' + currentLang()] || product.title_nl || categoryName(category);
   }
@@ -82,6 +89,73 @@ window.astrorafShopReady = (async () => {
 
   function centsToEuroInputValue(cents) {
     return ((cents || 0) / 100).toFixed(2).replace('.', ',');
+  }
+
+  // Voorraad-steller voor het admin-bewerkvenster: leeg = niet bijgehouden
+  // (geen badge/gedragswijziging op de publieke shoppagina, het bestaande
+  // gedrag voor artikelen waar niemand ooit een voorraad voor instelde);
+  // een getal (ook 0) = effectief bijgehouden. "niet bijhouden" zet het
+  // terug leeg zodra er toch een getal staat.
+  function buildStockStepper(initialValue) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'shop-stock-stepper';
+
+    const label = document.createElement('span');
+    label.className = 'shop-stock-stepper-label';
+    label.textContent = 'Voorraad';
+    wrapper.appendChild(label);
+
+    const stepper = document.createElement('div');
+    stepper.className = 'qty-stepper';
+    const decBtn = document.createElement('button');
+    decBtn.type = 'button';
+    decBtn.className = 'qty-btn';
+    decBtn.setAttribute('aria-label', '-');
+    decBtn.textContent = '−';
+    const numInput = document.createElement('input');
+    numInput.type = 'number';
+    numInput.className = 'qty-input';
+    numInput.min = 0;
+    numInput.inputMode = 'numeric';
+    numInput.placeholder = '—';
+    numInput.value = initialValue === null || initialValue === undefined ? '' : String(initialValue);
+    const incBtn = document.createElement('button');
+    incBtn.type = 'button';
+    incBtn.className = 'qty-btn';
+    incBtn.setAttribute('aria-label', '+');
+    incBtn.textContent = '+';
+    stepper.append(decBtn, numInput, incBtn);
+    wrapper.appendChild(stepper);
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'back-link shop-stock-clear-btn';
+    clearBtn.textContent = 'niet bijhouden';
+    wrapper.appendChild(clearBtn);
+
+    function currentValue() {
+      return numInput.value === '' ? null : Math.max(0, parseInt(numInput.value, 10) || 0);
+    }
+
+    function syncClearVisibility() {
+      clearBtn.hidden = numInput.value === '';
+    }
+    syncClearVisibility();
+
+    decBtn.addEventListener('click', () => {
+      const v = currentValue();
+      numInput.value = v === null ? 0 : Math.max(0, v - 1);
+      syncClearVisibility();
+    });
+    incBtn.addEventListener('click', () => {
+      const v = currentValue();
+      numInput.value = v === null ? 1 : v + 1;
+      syncClearVisibility();
+    });
+    numInput.addEventListener('input', syncClearVisibility);
+    clearBtn.addEventListener('click', () => { numInput.value = ''; syncClearVisibility(); });
+
+    return { wrapper, getValue: currentValue };
   }
 
   function categoryVariantFields(category) {
@@ -130,7 +204,7 @@ window.astrorafShopReady = (async () => {
   async function loadData() {
     const { data: catRows, error: catError } = await supabaseClient
       .from('shop_categories')
-      .select('id,slug,name_nl,name_en,name_fr,name_de,sort_order')
+      .select('id,slug,name_nl,name_en,name_fr,name_de,sort_order,lead_time_nl,lead_time_en,lead_time_fr,lead_time_de')
       .order('sort_order', { ascending: true });
     if (catError) throw catError;
     categories = catRows || [];
@@ -144,8 +218,8 @@ window.astrorafShopReady = (async () => {
         .from('shop_products')
         .select(
           'id,category_id,album_photo_id,sort_order,title_nl,title_en,title_fr,title_de,' +
-          'description_nl,description_en,description_fr,description_de,price_cents,product_number,active,' +
-          'shop_product_images(storage_path,sort_order),shop_product_field_prices(field_id,price_cents)'
+          'description_nl,description_en,description_fr,description_de,price_cents,stock_qty,product_number,active,' +
+          'shop_product_images(storage_path,sort_order),shop_product_field_prices(field_id,price_cents,stock_qty)'
         )
         .eq('active', true)
         .order('sort_order', { ascending: true }),
@@ -407,10 +481,10 @@ window.astrorafShopReady = (async () => {
     shopVariantRows.innerHTML = '';
     const configured = configuredFieldPrices(product, category);
     const rowDefs = configured.length
-      ? configured.map(({ field, row }) => ({ field, unitCents: row.price_cents }))
-      : [{ field: null, unitCents: product.price_cents ?? 0 }];
+      ? configured.map(({ field, row }) => ({ field, unitCents: row.price_cents, stockQty: row.stock_qty }))
+      : [{ field: null, unitCents: product.price_cents ?? 0, stockQty: product.stock_qty }];
 
-    return rowDefs.map(({ field, unitCents }) => {
+    return rowDefs.map(({ field, unitCents, stockQty }) => {
       const rowEl = document.createElement('div');
       rowEl.className = 'shop-variant-row';
 
@@ -418,6 +492,23 @@ window.astrorafShopReady = (async () => {
       label.className = 'shop-variant-row-label';
       label.textContent = field ? `${field.label} — ${formatEuro(unitCents)}` : formatEuro(unitCents);
       rowEl.appendChild(label);
+
+      // stockQty null/onbekend = niet bijgehouden door de editor -- dan
+      // blijft dit gewoon weg, exact het gedrag van vóór deze functie.
+      if (stockQty !== null && stockQty !== undefined) {
+        const stockNote = document.createElement('span');
+        if (stockQty > 0) {
+          stockNote.className = 'stock-note stock-note--available';
+          stockNote.textContent = `(${stockQty} ${t('stock_available_suffix')})`;
+        } else {
+          const leadTime = categoryLeadTime(category);
+          if (leadTime) {
+            stockNote.className = 'stock-note stock-note--lead-time';
+            stockNote.textContent = `(${leadTime})`;
+          }
+        }
+        if (stockNote.textContent) label.appendChild(stockNote);
+      }
 
       const stepper = document.createElement('div');
       stepper.className = 'qty-stepper';
@@ -788,17 +879,22 @@ window.astrorafShopReady = (async () => {
     // Prijs per variant-veld van de gekozen rubriek (vervangt de vlakke
     // prijs hierboven zodra de rubriek eigen velden heeft).
     const priceCentsFieldWrapper = textInputs.price_cents.parentElement;
+    const flatStockStepper = buildStockStepper(isEdit ? product.stock_qty : null);
+    priceCentsFieldWrapper.insertAdjacentElement('afterend', flatStockStepper.wrapper);
     const priceFieldsContainer = document.createElement('div');
-    form.insertBefore(priceFieldsContainer, priceCentsFieldWrapper.nextSibling);
+    form.insertBefore(priceFieldsContainer, flatStockStepper.wrapper.nextSibling);
     let fieldPriceInputs = {};
+    let fieldStockSteppers = {};
 
     function renderFieldPriceInputs(categoryId) {
       priceFieldsContainer.innerHTML = '';
       fieldPriceInputs = {};
+      fieldStockSteppers = {};
       const fields = categoryId && categoryId !== '__new__'
         ? (categoryFieldsById[categoryId] || []).filter((f) => f.field_type === 'variant').slice().sort((a, b) => a.sort_order - b.sort_order)
         : [];
       priceCentsFieldWrapper.hidden = fields.length > 0;
+      flatStockStepper.wrapper.hidden = fields.length > 0;
 
       fields.forEach((field) => {
         const wrapper = document.createElement('label');
@@ -812,6 +908,10 @@ window.astrorafShopReady = (async () => {
         wrapper.append(span, input);
         priceFieldsContainer.appendChild(wrapper);
         fieldPriceInputs[field.id] = input;
+
+        const stockStepper = buildStockStepper(existing ? existing.stock_qty : null);
+        priceFieldsContainer.appendChild(stockStepper.wrapper);
+        fieldStockSteppers[field.id] = stockStepper;
       });
     }
 
@@ -971,6 +1071,10 @@ window.astrorafShopReady = (async () => {
             ? eurosToCents(textInputs[key].value)
             : textInputs[key].value.trim() || null;
         });
+        // Enkel betekenisvol zolang de rubriek geen eigen variant-velden heeft
+        // (zie flatStockStepper.wrapper.hidden hierboven) -- anders blijft dit
+        // gewoon ongebruikt staan in de database, de velden-stock geldt dan.
+        fields.stock_qty = flatStockStepper.getValue();
 
         let savedProduct;
         if (isEdit) {
@@ -997,6 +1101,7 @@ window.astrorafShopReady = (async () => {
           product_id: savedProduct.id,
           field_id: fieldId,
           price_cents: eurosToCents(input.value),
+          stock_qty: fieldStockSteppers[fieldId] ? fieldStockSteppers[fieldId].getValue() : null,
         }));
         if (fieldPriceRows.length) {
           const { error: fieldPriceError } = await supabaseClient.from('shop_product_field_prices').insert(fieldPriceRows);
@@ -1401,6 +1506,63 @@ window.astrorafShopReady = (async () => {
     });
 
     panel.appendChild(form);
+
+    // Productietijd van deze rubriek (bv. "3 weken") -- getoond op de
+    // shoppagina i.p.v. de groene voorraad-badge zodra een type/artikel op
+    // 0 staat. Leeg = geen melding (gedrag blijft dan zoals vandaag).
+    const leadTimeHeading = document.createElement('p');
+    leadTimeHeading.className = 'admin-status';
+    leadTimeHeading.textContent = 'Productietijd bij 0 voorraad (optioneel, leeg = geen melding):';
+    panel.appendChild(leadTimeHeading);
+
+    const leadTimeForm = document.createElement('form');
+    leadTimeForm.className = 'checkout-form';
+    const leadTimeInputs = {};
+    [['lead_time_nl', 'Productietijd (NL)'], ['lead_time_en', 'Productietijd (EN)'], ['lead_time_fr', 'Productietijd (FR)'], ['lead_time_de', 'Productietijd (DE)']]
+      .forEach(([key, labelText]) => {
+        const field = document.createElement('label');
+        field.className = 'form-field';
+        const span = document.createElement('span');
+        span.textContent = labelText;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 40;
+        input.placeholder = key === 'lead_time_nl' ? 'bv. 3 weken' : '';
+        input.value = category[key] || '';
+        field.append(span, input);
+        leadTimeForm.appendChild(field);
+        leadTimeInputs[key] = input;
+      });
+
+    const leadTimeSaveBtn = document.createElement('button');
+    leadTimeSaveBtn.type = 'submit';
+    leadTimeSaveBtn.className = 'checkout-submit';
+    leadTimeSaveBtn.textContent = 'Productietijd opslaan';
+    leadTimeForm.appendChild(leadTimeSaveBtn);
+
+    const leadTimeStatus = document.createElement('p');
+    leadTimeStatus.className = 'admin-status';
+    leadTimeForm.appendChild(leadTimeStatus);
+
+    leadTimeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      leadTimeSaveBtn.disabled = true;
+      try {
+        const updates = {};
+        Object.keys(leadTimeInputs).forEach((key) => { updates[key] = leadTimeInputs[key].value.trim() || null; });
+        const { error } = await supabaseClient.from('shop_categories').update(updates).eq('id', category.id);
+        if (error) throw error;
+        Object.assign(category, updates);
+        leadTimeStatus.textContent = 'Opgeslagen.';
+      } catch (err) {
+        console.error('AstroRaf: productietijd opslaan mislukt', err);
+        leadTimeStatus.textContent = `Mislukt: ${err.message || err}`;
+      } finally {
+        leadTimeSaveBtn.disabled = false;
+      }
+    });
+
+    panel.appendChild(leadTimeForm);
   }
 
   async function deleteCategoryField(field, onDeleted) {

@@ -150,6 +150,25 @@ export default async function handler(req, res) {
     }
 
     try {
+      const stockItemsRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/shop_order_items?select=product_id,field_id,qty&order_id=eq.${order.id}`,
+        { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } }
+      );
+      const stockItems = stockItemsRes.ok ? await stockItemsRes.json() : [];
+      await Promise.all(stockItems.map((i) =>
+        fetch(`${SUPABASE_URL}/rest/v1/rpc/decrement_shop_stock`, {
+          method: 'POST',
+          headers: sbHeaders,
+          body: JSON.stringify({ p_product_id: i.product_id, p_field_id: i.field_id, p_qty: i.qty }),
+        })
+      ));
+    } catch (stockErr) {
+      // Nooit de webhook laten falen op een voorraadfout -- de betaalstatus
+      // zelf staat al correct, enkel loggen (zie ook de mailfouten hieronder).
+      console.error('checkout/webhook: voorraad aftrekken mislukt', stockErr);
+    }
+
+    try {
       const itemsRes = await fetch(
         `${SUPABASE_URL}/rest/v1/shop_order_items?select=*&order_id=eq.${order.id}`,
         { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } }

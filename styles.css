@@ -1236,6 +1236,20 @@ img { max-width: 100%; display: block; }
   color: var(--text);
 }
 
+.stock-note {
+  margin-left: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.stock-note--available {
+  color: #2fa84f;
+}
+
+.stock-note--lead-time {
+  color: #c97a4a;
+}
+
 .shop-variant-row .qty-stepper {
   grid-column: 2;
   grid-row: 1;
@@ -1543,6 +1557,23 @@ img { max-width: 100%; display: block; }
 }
 
 .back-link:hover { text-decoration: underline; }
+
+.shop-stock-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.3rem 0 0.8rem;
+}
+
+.shop-stock-stepper-label {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.shop-stock-clear-btn {
+  margin: 0;
+  font-size: 0.8rem;
+}
 
 .photo-open {
   padding: 0;
