@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   const lang = ['nl', 'en', 'fr', 'de'].includes(req.body?.lang) ? req.body.lang : 'nl';
   const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 50) : [];
 
-  if (!name || !email || !address || !method || !items.length) {
+  if (!name || !email || !method || !items.length) {
     res.status(400).json({ error: 'Ongeldige bestelling' });
     return;
   }
