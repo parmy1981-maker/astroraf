@@ -125,14 +125,19 @@ export default async function handler(req, res) {
     // enkel als minstens één item van die rubriek ze aanvaard heeft
     // (acceptedSurchargeFieldIds, ingevuld op de productpagina).
     const presentCategoryIds = [...new Set(validItems.map((i) => productsById.get(i.productId)?.category_id).filter(Boolean))];
+    const appliedSurchargeLabels = [];
     const surchargeCents = presentCategoryIds.reduce((sum, catId) => {
       const fields = (fieldsByCategory.get(catId) || []).filter((f) => f.field_type === 'surcharge');
       const itemsInCategory = validItems.filter((i) => productsById.get(i.productId)?.category_id === catId);
       return sum + fields.reduce((s, f) => {
         const accepted = f.mandatory || itemsInCategory.some((i) => i.acceptedSurchargeFieldIds.includes(f.id));
+        if (accepted) appliedSurchargeLabels.push(f.label);
         return s + (accepted ? f.price_cents : 0);
       }, 0);
     }, 0);
+    // Echte naam (bv. "Verzendkosten") i.p.v. het generieke "Toeslagen" in de
+    // bevestigingsmails -- null als er geen toeslag van toepassing was.
+    const shippingLabel = [...new Set(appliedSurchargeLabels)].join(', ') || null;
 
     const totalCents = subtotalCents + surchargeCents;
 
@@ -152,6 +157,7 @@ export default async function handler(req, res) {
         customer_notes: notes || null,
         subtotal_cents: subtotalCents,
         shipping_cents: surchargeCents,
+        shipping_label: shippingLabel,
         total_cents: totalCents,
         currency: 'EUR',
         lang,
