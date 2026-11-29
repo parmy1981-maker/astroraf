@@ -787,6 +787,7 @@ window.astrorafShopReady = (async () => {
 
     const form = document.createElement('form');
     form.className = 'checkout-form';
+    form.id = `shopProductForm-${product ? product.id : 'new'}`;
 
     // Rubriek kiezen/aanmaken
     const categoryField = document.createElement('label');
@@ -920,6 +921,68 @@ window.astrorafShopReady = (async () => {
       categoryFieldsBtn.disabled = !val || val === '__new__';
     }
 
+    // Productietijd van de GEKOZEN rubriek (bv. "3 weken") -- getoond op de
+    // shoppagina i.p.v. de groene voorraad-badge zodra een type/artikel op
+    // 0 staat. Hier naast de voorraad zelf, want dat is het moment waarop je
+    // dit nodig hebt -- niet verstopt in een apart "Velden beheren"-scherm.
+    const leadTimeContainer = document.createElement('div');
+    form.insertBefore(leadTimeContainer, priceFieldsContainer.nextSibling);
+
+    function renderLeadTimeInputs(categoryId) {
+      leadTimeContainer.innerHTML = '';
+      const cat = categories.find((c) => c.id === categoryId);
+      if (!cat) return;
+
+      const heading = document.createElement('p');
+      heading.className = 'admin-status';
+      heading.textContent = `Productietijd bij 0 voorraad voor rubriek "${cat.name_nl}" (optioneel, leeg = geen melding):`;
+      leadTimeContainer.appendChild(heading);
+
+      const leadTimeInputs = {};
+      [['lead_time_nl', 'Productietijd (NL)'], ['lead_time_en', 'Productietijd (EN)'], ['lead_time_fr', 'Productietijd (FR)'], ['lead_time_de', 'Productietijd (DE)']]
+        .forEach(([key, labelText]) => {
+          const field = document.createElement('label');
+          field.className = 'form-field';
+          const span = document.createElement('span');
+          span.textContent = labelText;
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.maxLength = 40;
+          input.placeholder = key === 'lead_time_nl' ? 'bv. 3 weken' : '';
+          input.value = cat[key] || '';
+          field.append(span, input);
+          leadTimeContainer.appendChild(field);
+          leadTimeInputs[key] = input;
+        });
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'checkout-submit shop-lead-time-save-btn';
+      saveBtn.textContent = 'Productietijd opslaan';
+      leadTimeContainer.appendChild(saveBtn);
+
+      const leadTimeStatus = document.createElement('p');
+      leadTimeStatus.className = 'admin-status';
+      leadTimeContainer.appendChild(leadTimeStatus);
+
+      saveBtn.addEventListener('click', async () => {
+        saveBtn.disabled = true;
+        try {
+          const updates = {};
+          Object.keys(leadTimeInputs).forEach((key) => { updates[key] = leadTimeInputs[key].value.trim() || null; });
+          const { error } = await supabaseClient.from('shop_categories').update(updates).eq('id', cat.id);
+          if (error) throw error;
+          Object.assign(cat, updates);
+          leadTimeStatus.textContent = 'Opgeslagen.';
+        } catch (err) {
+          console.error('AstroRaf: productietijd opslaan mislukt', err);
+          leadTimeStatus.textContent = `Mislukt: ${err.message || err}`;
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+    }
+
     categoryFieldsBtn.addEventListener('click', () => {
       const cat = categories.find((c) => c.id === categorySelect.value);
       if (cat) openCategoryFieldsModal(cat, () => renderFieldPriceInputs(categorySelect.value));
@@ -928,11 +991,13 @@ window.astrorafShopReady = (async () => {
     categorySelect.addEventListener('change', () => {
       syncNewCategoryVisibility();
       renderFieldPriceInputs(categorySelect.value);
+      renderLeadTimeInputs(categorySelect.value);
       syncFieldsBtnState();
     });
     if (!categories.length) categorySelect.value = '__new__';
     syncNewCategoryVisibility();
     renderFieldPriceInputs(categorySelect.value);
+    renderLeadTimeInputs(categorySelect.value);
     syncFieldsBtnState();
 
     // Optionele basisfoto (zoeken op bijschrift)
@@ -1028,15 +1093,18 @@ window.astrorafShopReady = (async () => {
     mockupField.appendChild(mockupInput);
     form.appendChild(mockupField);
 
+    // Knop + statusregel staan NIET in het formulier zelf -- ze worden
+    // helemaal onderaan het paneel geplaatst (zie panel.appendChild
+    // hieronder), onder de bestaande mockup-foto's. Het "form"-attribuut
+    // koppelt de knop toch aan dit formulier, inclusief validatie/submit.
     const submitBtn = document.createElement('button');
     submitBtn.type = 'submit';
     submitBtn.className = 'checkout-submit';
     submitBtn.textContent = isEdit ? 'Opslaan' : 'Artikel aanmaken';
-    form.appendChild(submitBtn);
+    submitBtn.setAttribute('form', form.id);
 
     const status = document.createElement('p');
     status.className = 'admin-status';
-    form.appendChild(status);
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1169,7 +1237,15 @@ window.astrorafShopReady = (async () => {
           removeShopProductImage(image, () => window.location.reload())));
         imagesGrid.appendChild(thumb);
       });
+    }
 
+    // Helemaal onderaan: de opslaan-knop staat na de bestaande mockup-foto's
+    // (zie het "form"-attribuut hierboven), de verwijderknop blijft als
+    // allerlaatste (destructieve actie, bewust niet vóór "Opslaan").
+    panel.appendChild(submitBtn);
+    panel.appendChild(status);
+
+    if (isEdit) {
       const deleteBtn = document.createElement('button');
       deleteBtn.type = 'button';
       deleteBtn.className = 'shop-edit-remove-all';
@@ -1506,63 +1582,6 @@ window.astrorafShopReady = (async () => {
     });
 
     panel.appendChild(form);
-
-    // Productietijd van deze rubriek (bv. "3 weken") -- getoond op de
-    // shoppagina i.p.v. de groene voorraad-badge zodra een type/artikel op
-    // 0 staat. Leeg = geen melding (gedrag blijft dan zoals vandaag).
-    const leadTimeHeading = document.createElement('p');
-    leadTimeHeading.className = 'admin-status';
-    leadTimeHeading.textContent = 'Productietijd bij 0 voorraad (optioneel, leeg = geen melding):';
-    panel.appendChild(leadTimeHeading);
-
-    const leadTimeForm = document.createElement('form');
-    leadTimeForm.className = 'checkout-form';
-    const leadTimeInputs = {};
-    [['lead_time_nl', 'Productietijd (NL)'], ['lead_time_en', 'Productietijd (EN)'], ['lead_time_fr', 'Productietijd (FR)'], ['lead_time_de', 'Productietijd (DE)']]
-      .forEach(([key, labelText]) => {
-        const field = document.createElement('label');
-        field.className = 'form-field';
-        const span = document.createElement('span');
-        span.textContent = labelText;
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.maxLength = 40;
-        input.placeholder = key === 'lead_time_nl' ? 'bv. 3 weken' : '';
-        input.value = category[key] || '';
-        field.append(span, input);
-        leadTimeForm.appendChild(field);
-        leadTimeInputs[key] = input;
-      });
-
-    const leadTimeSaveBtn = document.createElement('button');
-    leadTimeSaveBtn.type = 'submit';
-    leadTimeSaveBtn.className = 'checkout-submit';
-    leadTimeSaveBtn.textContent = 'Productietijd opslaan';
-    leadTimeForm.appendChild(leadTimeSaveBtn);
-
-    const leadTimeStatus = document.createElement('p');
-    leadTimeStatus.className = 'admin-status';
-    leadTimeForm.appendChild(leadTimeStatus);
-
-    leadTimeForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      leadTimeSaveBtn.disabled = true;
-      try {
-        const updates = {};
-        Object.keys(leadTimeInputs).forEach((key) => { updates[key] = leadTimeInputs[key].value.trim() || null; });
-        const { error } = await supabaseClient.from('shop_categories').update(updates).eq('id', category.id);
-        if (error) throw error;
-        Object.assign(category, updates);
-        leadTimeStatus.textContent = 'Opgeslagen.';
-      } catch (err) {
-        console.error('AstroRaf: productietijd opslaan mislukt', err);
-        leadTimeStatus.textContent = `Mislukt: ${err.message || err}`;
-      } finally {
-        leadTimeSaveBtn.disabled = false;
-      }
-    });
-
-    panel.appendChild(leadTimeForm);
   }
 
   async function deleteCategoryField(field, onDeleted) {
