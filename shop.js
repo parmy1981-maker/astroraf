@@ -440,10 +440,6 @@ window.astrorafShopReady = (async () => {
       stepper.append(decBtn, qtyInput, incBtn);
       rowEl.appendChild(stepper);
 
-      const rowTotal = document.createElement('span');
-      rowTotal.className = 'shop-variant-row-total';
-      rowEl.appendChild(rowTotal);
-
       function currentQty() {
         return Math.max(0, parseInt(qtyInput.value, 10) || 0);
       }
@@ -451,7 +447,6 @@ window.astrorafShopReady = (async () => {
       function refreshRow() {
         const qty = currentQty();
         qtyInput.value = qty;
-        rowTotal.textContent = qty > 0 ? `= ${formatEuro(unitCents * qty)}` : '';
         updateDetailTotal();
       }
 

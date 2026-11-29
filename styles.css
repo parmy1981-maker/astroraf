@@ -1241,14 +1241,6 @@ img { max-width: 100%; display: block; }
   grid-row: 1;
 }
 
-.shop-variant-row-total {
-  grid-column: 2;
-  grid-row: 2;
-  text-align: right;
-  font-size: 0.82rem;
-  color: var(--text-dim);
-}
-
 .shop-surcharges {
   display: flex;
   flex-direction: column;
