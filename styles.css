@@ -1351,6 +1351,10 @@ img { max-width: 100%; display: block; }
   line-height: 1.6;
 }
 
+.shop-lead-time-note {
+  margin-top: 0.4rem;
+}
+
 .add-to-cart-btn {
   margin-top: 0.25rem;
   padding: 0.55rem 1.1rem;
