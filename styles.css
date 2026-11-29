@@ -1285,6 +1285,7 @@ img { max-width: 100%; display: block; }
   font-weight: 700;
   color: var(--text);
   min-height: 1.4em;
+  text-align: right;
 }
 
 .qty-btn {
