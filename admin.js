@@ -45,7 +45,9 @@ async function init() {
   }
 
   showState(stateRedirecting);
-  window.location.href = 'fotos.html';
+  const returnUrl = sessionStorage.getItem('astroraf-login-return');
+  sessionStorage.removeItem('astroraf-login-return');
+  window.location.href = returnUrl || 'fotos.html';
 }
 
 document.getElementById('loginBtn').addEventListener('click', () => {
