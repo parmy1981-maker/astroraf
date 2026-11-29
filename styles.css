@@ -380,7 +380,7 @@ img { max-width: 100%; display: block; }
   color: var(--text-dim);
 }
 
-.form-field input,
+.form-field input:not([type="checkbox"]),
 .form-field textarea {
   background: transparent;
   border: 1px solid var(--border);
@@ -395,6 +395,17 @@ img { max-width: 100%; display: block; }
 .form-field textarea:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.shop-mandatory-field {
+  flex-direction: row;
+  align-items: center;
+}
+
+.shop-mandatory-field input[type="checkbox"] {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
 }
 
 .checkout-submit {
