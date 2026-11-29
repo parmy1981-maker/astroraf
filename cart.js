@@ -368,6 +368,10 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCart();
         shopOrderStatus.textContent = t('checkout_order_success');
         history.replaceState(null, '', window.location.pathname);
+        // Voorraad is intussen door de webhook afgetrokken -- shop.js'
+        // gegevens herladen zodat de juiste aantallen zonder handmatige
+        // paginaherlaad verschijnen.
+        window.astrorafShopRefresh?.();
         return;
       }
       if (status === 'failed' || status === 'canceled' || status === 'expired') {

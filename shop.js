@@ -1658,6 +1658,26 @@ window.astrorafShopReady = (async () => {
     }
   }
 
+  // Na een betaalde bestelling (zie cart.js, handleOrderReturn) roept dit de
+  // shopgegevens opnieuw op -- de voorraad/stock-badges staan anders nog op
+  // de waarde van bij het laden van de pagina (ruim vóór de webhook de
+  // voorraad al kon aftrekken) tot een handmatige herlaad.
+  async function refreshShopData() {
+    try {
+      await loadData();
+      if (currentProduct) {
+        const found = findProductById(currentProduct.id);
+        if (found) openProductDetail(found.product, found.category, productImageUrls(found.product));
+      } else {
+        buildAll();
+      }
+      window.astrorafShopPricing = { categoryFields: categoryFieldsById };
+    } catch (e) {
+      console.error('AstroRaf: shopgegevens herladen mislukt', e);
+    }
+  }
+  window.astrorafShopRefresh = refreshShopData;
+
   try {
     isEditor = await checkIsEditor();
     await loadData();
