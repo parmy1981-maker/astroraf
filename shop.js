@@ -981,7 +981,7 @@ window.astrorafShopReady = (async () => {
     const photoField = document.createElement('div');
     photoField.className = 'form-field';
     const photoLabel = document.createElement('span');
-    photoLabel.textContent = 'Basisfoto (optioneel, enkel voor eigen referentie)';
+    photoLabel.textContent = 'Koppel artikel met bestaande albumfoto (optioneel, enkel voor eigen referentie)';
     const photoSearchRow = document.createElement('div');
     photoSearchRow.className = 'shop-photo-search-row';
     const photoSearchInput = document.createElement('input');
@@ -1375,6 +1375,70 @@ window.astrorafShopReady = (async () => {
 
   function openCategoryFieldsModal(category, onFieldsChanged) {
     const { panel } = buildModal(`Prijsvelden "${category.name_nl}"`);
+
+    // Productietijd van de rubriek (bv. "3 weken") -- dezelfde velden als in
+    // het artikelformulier (renderLeadTimeInputs), maar hier met een eigen
+    // opslaan-knop, zodat je de standaardwaarde ook kan wijzigen zonder een
+    // artikel te moeten aanmaken/bewerken.
+    const leadTimeHeading = document.createElement('p');
+    leadTimeHeading.className = 'admin-status';
+    leadTimeHeading.textContent = 'Productietijd bij 0 voorraad (optioneel, leeg = geen melding):';
+    panel.appendChild(leadTimeHeading);
+
+    const leadTimeForm = document.createElement('form');
+    leadTimeForm.className = 'checkout-form';
+    const leadTimeInputs = {};
+    [['lead_time_nl', 'Productietijd (NL)'], ['lead_time_en', 'Productietijd (EN)'], ['lead_time_fr', 'Productietijd (FR)'], ['lead_time_de', 'Productietijd (DE)']]
+      .forEach(([key, labelText]) => {
+        const field = document.createElement('label');
+        field.className = 'form-field';
+        const span = document.createElement('span');
+        span.textContent = labelText;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 40;
+        input.placeholder = key === 'lead_time_nl' ? 'bv. 3 weken' : '';
+        input.value = category[key] || '';
+        field.append(span, input);
+        leadTimeForm.appendChild(field);
+        leadTimeInputs[key] = input;
+      });
+
+    const leadTimeSaveBtn = document.createElement('button');
+    leadTimeSaveBtn.type = 'submit';
+    leadTimeSaveBtn.className = 'checkout-submit';
+    leadTimeSaveBtn.textContent = 'Productietijd opslaan';
+    leadTimeForm.appendChild(leadTimeSaveBtn);
+
+    const leadTimeStatus = document.createElement('p');
+    leadTimeStatus.className = 'admin-status';
+    leadTimeForm.appendChild(leadTimeStatus);
+
+    leadTimeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      leadTimeSaveBtn.disabled = true;
+      try {
+        const updates = {};
+        Object.keys(leadTimeInputs).forEach((key) => { updates[key] = leadTimeInputs[key].value.trim() || null; });
+        const { error } = await supabaseClient.from('shop_categories').update(updates).eq('id', category.id);
+        if (error) throw error;
+        Object.assign(category, updates);
+        if (onFieldsChanged) onFieldsChanged();
+        leadTimeStatus.textContent = 'Opgeslagen.';
+      } catch (err) {
+        console.error('AstroRaf: productietijd opslaan mislukt', err);
+        leadTimeStatus.textContent = `Mislukt: ${err.message || err}`;
+      } finally {
+        leadTimeSaveBtn.disabled = false;
+      }
+    });
+
+    panel.appendChild(leadTimeForm);
+
+    const fieldsHeading = document.createElement('p');
+    fieldsHeading.className = 'admin-status';
+    fieldsHeading.textContent = 'Prijsvelden:';
+    panel.appendChild(fieldsHeading);
 
     const list = document.createElement('div');
     list.className = 'shop-category-fields-list';
