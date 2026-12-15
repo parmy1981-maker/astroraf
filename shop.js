@@ -219,7 +219,7 @@ window.astrorafShopReady = (async () => {
         .select(
           'id,category_id,album_photo_id,sort_order,title_nl,title_en,title_fr,title_de,' +
           'description_nl,description_en,description_fr,description_de,price_cents,stock_qty,product_number,active,' +
-          'shop_product_images(storage_path,sort_order),shop_product_field_prices(field_id,price_cents,stock_qty)'
+          'shop_product_images(id,storage_path,sort_order),shop_product_field_prices(field_id,price_cents,stock_qty)'
         )
         .eq('active', true)
         .order('sort_order', { ascending: true }),
@@ -1055,19 +1055,105 @@ window.astrorafShopReady = (async () => {
       if (!photos?.length) photoResults.textContent = 'Geen foto\'s gevonden.';
     });
 
-    // Mockup-foto's
-    const mockupField = document.createElement('label');
+    // Mockup-foto's -- opgebouwd als een eigen lijst (i.p.v. enkel het kale
+    // bestandskiezer-element) zodat je voor het opslaan nog foto's kan
+    // toevoegen/verwijderen/herordenen, ook als je de kiezer meermaals open
+    // doet (anders vervangt elke nieuwe keuze gewoon de vorige).
+    const mockupField = document.createElement('div');
     mockupField.className = 'form-field';
     const mockupSpan = document.createElement('span');
     mockupSpan.textContent = "Mockup-foto's (bv. deze foto gedrukt op een T-shirt) — voeg er gerust 2 of meer toe";
-    const mockupInput = document.createElement('input');
-    mockupInput.type = 'file';
-    mockupInput.accept = 'image/jpeg,image/png,image/webp';
-    mockupInput.multiple = true;
-    if (!isEdit) mockupInput.required = true;
     mockupField.appendChild(mockupSpan);
-    mockupField.appendChild(mockupInput);
+
+    const mockupPickBtn = document.createElement('button');
+    mockupPickBtn.type = 'button';
+    mockupPickBtn.className = 'back-link shop-manage-fields-btn';
+    mockupPickBtn.textContent = "Foto's kiezen...";
+    mockupField.appendChild(mockupPickBtn);
+
+    const mockupFilePicker = document.createElement('input');
+    mockupFilePicker.type = 'file';
+    mockupFilePicker.accept = 'image/jpeg,image/png,image/webp';
+    mockupFilePicker.multiple = true;
+    mockupFilePicker.hidden = true;
+    mockupField.appendChild(mockupFilePicker);
+
+    const mockupList = document.createElement('div');
+    mockupList.className = 'shop-mockup-list';
+    mockupField.appendChild(mockupList);
+
     form.appendChild(mockupField);
+
+    let pendingMockupFiles = [];
+    let dragMockupIndex = null;
+
+    function renderMockupList() {
+      mockupList.innerHTML = '';
+      pendingMockupFiles.forEach((entry, index) => {
+        const row = document.createElement('div');
+        row.className = 'shop-mockup-row';
+        row.draggable = true;
+
+        const handle = document.createElement('span');
+        handle.className = 'shop-category-field-handle';
+        handle.setAttribute('aria-label', 'Verslepen om volgorde te wijzigen');
+        handle.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>';
+        row.appendChild(handle);
+
+        const thumb = document.createElement('img');
+        thumb.className = 'shop-mockup-thumb';
+        thumb.src = entry.previewUrl;
+        row.appendChild(thumb);
+
+        const name = document.createElement('span');
+        name.className = 'shop-mockup-name';
+        name.textContent = entry.file.name;
+        row.appendChild(name);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'shop-category-field-remove';
+        removeBtn.setAttribute('aria-label', 'Foto verwijderen');
+        removeBtn.innerHTML = trashSvg();
+        removeBtn.addEventListener('click', () => {
+          URL.revokeObjectURL(entry.previewUrl);
+          pendingMockupFiles.splice(index, 1);
+          renderMockupList();
+        });
+        row.appendChild(removeBtn);
+
+        row.addEventListener('dragstart', () => {
+          dragMockupIndex = index;
+          row.classList.add('is-dragging');
+        });
+        row.addEventListener('dragend', () => row.classList.remove('is-dragging'));
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (dragMockupIndex !== null && dragMockupIndex !== index) row.classList.add('is-drag-over');
+        });
+        row.addEventListener('dragleave', () => row.classList.remove('is-drag-over'));
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('is-drag-over');
+          if (dragMockupIndex === null || dragMockupIndex === index) return;
+          const [moved] = pendingMockupFiles.splice(dragMockupIndex, 1);
+          pendingMockupFiles.splice(index, 0, moved);
+          dragMockupIndex = null;
+          renderMockupList();
+        });
+
+        mockupList.appendChild(row);
+      });
+    }
+
+    mockupPickBtn.addEventListener('click', () => mockupFilePicker.click());
+    mockupFilePicker.addEventListener('change', () => {
+      Array.from(mockupFilePicker.files || []).forEach((file) => {
+        pendingMockupFiles.push({ file, previewUrl: URL.createObjectURL(file) });
+      });
+      mockupFilePicker.value = '';
+      renderMockupList();
+    });
 
     // Knop + statusregel staan NIET in het formulier zelf -- ze worden
     // helemaal onderaan het paneel geplaatst (zie panel.appendChild
@@ -1084,6 +1170,7 @@ window.astrorafShopReady = (async () => {
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isEdit && !pendingMockupFiles.length) { status.textContent = 'Voeg minstens 1 mockup-foto toe.'; return; }
       submitBtn.disabled = true;
       try {
         let categoryId = categorySelect.value;
@@ -1172,18 +1259,17 @@ window.astrorafShopReady = (async () => {
             .then(() => {}, () => {}); // dubbele koppeling (al gelinkt) stil negeren
         }
 
-        const files = Array.from(mockupInput.files || []);
-        if (files.length) {
+        if (pendingMockupFiles.length) {
           const { count } = await supabaseClient
             .from('shop_product_images')
             .select('id', { count: 'exact', head: true })
             .eq('product_id', savedProduct.id);
           const base = count || 0;
-          for (let i = 0; i < files.length; i += 1) {
-            status.textContent = `Mockup-foto ${i + 1}/${files.length} comprimeren...`;
-            const compressed = await compressImage(files[i]);
+          for (let i = 0; i < pendingMockupFiles.length; i += 1) {
+            status.textContent = `Mockup-foto ${i + 1}/${pendingMockupFiles.length} comprimeren...`;
+            const compressed = await compressImage(pendingMockupFiles[i].file);
             const path = `shop/${categoryId}/${crypto.randomUUID()}.jpg`;
-            status.textContent = `Mockup-foto ${i + 1}/${files.length} uploaden...`;
+            status.textContent = `Mockup-foto ${i + 1}/${pendingMockupFiles.length} uploaden...`;
             const { error: uploadError } = await supabaseClient.storage
               .from(STORAGE_BUCKET)
               .upload(path, compressed, { contentType: 'image/jpeg' });
