@@ -145,7 +145,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       qtyRow.append(decreaseBtn, qtyLabel, increaseBtn);
       info.append(materialEl, qtyRow);
-      row.append(img, info);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'cart-item-remove';
+      removeBtn.setAttribute('aria-label', 'Artikel verwijderen');
+      removeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0-.8 12.1a2 2 0 0 1-2 1.9H9.8a2 2 0 0 1-2-1.9L7 7"/></svg>';
+      removeBtn.addEventListener('click', () => removeItem(item.id));
+
+      row.append(img, info, removeBtn);
       cartItems.appendChild(row);
     });
   }
@@ -172,6 +180,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (item.qty <= 0) {
       cart = cart.filter((entry) => entry.id !== id);
     }
+    saveCart(cart);
+    renderCart();
+  }
+
+  function removeItem(id) {
+    const cart = loadCart().filter((entry) => entry.id !== id);
     saveCart(cart);
     renderCart();
   }

@@ -217,6 +217,26 @@ img { max-width: 100%; display: block; }
 
 .cart-item:last-child { border-bottom: none; }
 
+.cart-item-remove {
+  align-self: end;
+  justify-self: end;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: none;
+  color: #ff5d7a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-item-remove svg { width: 14px; height: 14px; }
+
+.cart-item-remove:hover { border-color: #ff5d7a; }
+
 .cart-item img {
   width: 44px;
   height: 44px;
@@ -685,13 +705,6 @@ img { max-width: 100%; display: block; }
   margin: 2rem 0;
 }
 
-.placeholder-note {
-  margin-top: 1.25rem;
-  font-size: 0.8rem;
-  color: var(--accent);
-  opacity: 0.8;
-}
-
 /* ---------- Photo grid ---------- */
 .photo-grid {
   display: grid;
@@ -770,12 +783,6 @@ img { max-width: 100%; display: block; }
 }
 
 .photo-placeholder svg { width: 28px; height: 28px; margin-bottom: 0.5rem; opacity: 0.6; }
-
-.photo-placeholder-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
 
 .cta-link {
   display: inline-block;
@@ -1058,11 +1065,6 @@ img { max-width: 100%; display: block; }
   color: var(--text-dim);
 }
 
-.shop-detail-price {
-  font-size: 1rem;
-  margin: -0.5rem 0 0.5rem;
-}
-
 .shop-personal-note {
   margin: 0;
   max-width: 640px;
@@ -1153,28 +1155,6 @@ img { max-width: 100%; display: block; }
   flex-direction: column;
   gap: 1.5rem;
 }
-
-.poster-thumbs { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-
-.poster-thumb {
-  width: 60px;
-  height: 60px;
-  padding: 0;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 2px solid var(--border);
-  background: none;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.poster-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.poster-thumb.is-active { border-color: var(--accent); }
 
 .poster-option-group {
   display: flex;
@@ -1327,30 +1307,6 @@ img { max-width: 100%; display: block; }
 .qty-input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
-}
-
-.format-select {
-  width: 100%;
-  background: var(--bg-1);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.55rem 0.7rem;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.format-select:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.format-dims {
-  display: block;
-  margin-top: 0.4rem;
-  font-size: 0.72rem;
-  color: var(--text-dim);
 }
 
 .poster-notes {
