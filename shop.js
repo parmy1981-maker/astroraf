@@ -450,6 +450,8 @@ window.astrorafShopReady = (async () => {
   const shopLightbox = document.getElementById('shopLightbox');
   const shopLightboxImg = document.getElementById('shopLightboxImg');
   const shopLightboxClose = document.getElementById('shopLightboxClose');
+  const shopLightboxPrev = document.getElementById('shopLightboxPrev');
+  const shopLightboxNext = document.getElementById('shopLightboxNext');
 
   let selectedMaterial = 'mat';
   let currentVariantRows = [];
@@ -642,6 +644,8 @@ window.astrorafShopReady = (async () => {
     // pijltjestoetsen terwijl je ingezoomd was), meteen mee bijwerken.
     if (shopLightboxImg && shopLightbox && !shopLightbox.hidden) {
       shopLightboxImg.src = currentImages[currentImageIndex];
+      if (shopLightboxPrev) shopLightboxPrev.hidden = !showNav;
+      if (shopLightboxNext) shopLightboxNext.hidden = !showNav;
     }
 
     sizePreviewToImage();
@@ -659,6 +663,9 @@ window.astrorafShopReady = (async () => {
     if (!shopLightbox || !shopLightboxImg || !currentImages.length) return;
     shopLightboxImg.src = currentImages[currentImageIndex];
     shopLightboxImg.alt = shopDetailImg ? shopDetailImg.alt : '';
+    const showNav = currentImages.length > 1;
+    if (shopLightboxPrev) shopLightboxPrev.hidden = !showNav;
+    if (shopLightboxNext) shopLightboxNext.hidden = !showNav;
     shopLightbox.hidden = false;
   }
 
@@ -713,6 +720,8 @@ window.astrorafShopReady = (async () => {
   if (shopDetailNext) shopDetailNext.addEventListener('click', () => showImageAtIndex(currentImageIndex + 1));
   if (shopDetailImg) shopDetailImg.addEventListener('click', openShopLightbox);
   if (shopLightboxClose) shopLightboxClose.addEventListener('click', closeShopLightbox);
+  if (shopLightboxPrev) shopLightboxPrev.addEventListener('click', () => showImageAtIndex(currentImageIndex - 1));
+  if (shopLightboxNext) shopLightboxNext.addEventListener('click', () => showImageAtIndex(currentImageIndex + 1));
   if (shopLightbox) {
     shopLightbox.addEventListener('click', (e) => {
       if (e.target === shopLightbox) closeShopLightbox();

@@ -1675,6 +1675,29 @@ img { max-width: 100%; display: block; }
   color: var(--accent);
 }
 
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-nav:hover { border-color: var(--accent); color: var(--accent); }
+
+.lightbox-prev { left: 1rem; }
+.lightbox-next { right: 1rem; }
+
 .lightbox-like {
   position: absolute;
   top: 1.5rem;
