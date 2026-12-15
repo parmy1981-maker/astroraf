@@ -1144,6 +1144,7 @@ img { max-width: 100%; display: block; }
   object-fit: contain;
   object-position: center;
   display: block;
+  cursor: zoom-in;
 }
 
 .poster-options {

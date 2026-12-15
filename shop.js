@@ -447,6 +447,9 @@ window.astrorafShopReady = (async () => {
   const shopDetailBack = document.getElementById('shopDetailBack');
   const shopDetailPrev = document.getElementById('shopDetailPrev');
   const shopDetailNext = document.getElementById('shopDetailNext');
+  const shopLightbox = document.getElementById('shopLightbox');
+  const shopLightboxImg = document.getElementById('shopLightboxImg');
+  const shopLightboxClose = document.getElementById('shopLightboxClose');
 
   let selectedMaterial = 'mat';
   let currentVariantRows = [];
@@ -635,6 +638,12 @@ window.astrorafShopReady = (async () => {
     if (shopDetailPrev) shopDetailPrev.hidden = !showNav;
     if (shopDetailNext) shopDetailNext.hidden = !showNav;
 
+    // Als de grote lightbox al open staat (bv. je navigeerde met de
+    // pijltjestoetsen terwijl je ingezoomd was), meteen mee bijwerken.
+    if (shopLightboxImg && shopLightbox && !shopLightbox.hidden) {
+      shopLightboxImg.src = currentImages[currentImageIndex];
+    }
+
     sizePreviewToImage();
   }
 
@@ -642,6 +651,21 @@ window.astrorafShopReady = (async () => {
     if (!currentImages.length) return;
     currentImageIndex = (index + currentImages.length) % currentImages.length;
     renderCurrentImage();
+  }
+
+  // Klikken op de foto zelf (niet op de pijltjes ernaast) toont ze in het
+  // groot, zelfde lightbox-opmaak als bij de albums.
+  function openShopLightbox() {
+    if (!shopLightbox || !shopLightboxImg || !currentImages.length) return;
+    shopLightboxImg.src = currentImages[currentImageIndex];
+    shopLightboxImg.alt = shopDetailImg ? shopDetailImg.alt : '';
+    shopLightbox.hidden = false;
+  }
+
+  function closeShopLightbox() {
+    if (!shopLightbox) return;
+    shopLightbox.hidden = true;
+    shopLightboxImg.src = '';
   }
 
   function openProductDetail(product, category, images) {
@@ -676,6 +700,7 @@ window.astrorafShopReady = (async () => {
     shopDetail.hidden = true;
     shopSections.hidden = false;
     if (shopEmpty) shopEmpty.hidden = shopSections.children.length > 0;
+    closeShopLightbox();
   }
 
   if (shopDetailBack) shopDetailBack.addEventListener('click', closeProductDetail);
@@ -686,8 +711,16 @@ window.astrorafShopReady = (async () => {
   }
   if (shopDetailPrev) shopDetailPrev.addEventListener('click', () => showImageAtIndex(currentImageIndex - 1));
   if (shopDetailNext) shopDetailNext.addEventListener('click', () => showImageAtIndex(currentImageIndex + 1));
+  if (shopDetailImg) shopDetailImg.addEventListener('click', openShopLightbox);
+  if (shopLightboxClose) shopLightboxClose.addEventListener('click', closeShopLightbox);
+  if (shopLightbox) {
+    shopLightbox.addEventListener('click', (e) => {
+      if (e.target === shopLightbox) closeShopLightbox();
+    });
+  }
 
   document.addEventListener('keydown', (e) => {
+    if (shopLightbox && !shopLightbox.hidden && e.key === 'Escape') { closeShopLightbox(); return; }
     if (shopDetail.hidden) return;
     if (e.key === 'ArrowRight') showImageAtIndex(currentImageIndex + 1);
     if (e.key === 'ArrowLeft') showImageAtIndex(currentImageIndex - 1);
