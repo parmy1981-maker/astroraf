@@ -204,12 +204,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 0);
   }
 
-  // Weergave-only: dezelfde "één keer per aanwezige rubriek"-logica als
-  // api/checkout/create-payment.js server-side toepast. De server herberekent
-  // dit gezaghebbend uit de database en vertrouwt dit cliëntgetal nooit.
+  // Weergave-only: dezelfde "duurste rubriek wint, geen dubbele verzending"-
+  // logica als api/checkout/create-payment.js server-side toepast. De server
+  // herberekent dit gezaghebbend uit de database en vertrouwt dit
+  // cliëntgetal nooit.
   function totalSurchargeCents(cart) {
     const categoryIds = [...new Set(cart.map((item) => item.categoryId).filter(Boolean))];
-    return categoryIds.reduce((sum, id) => sum + categorySurchargeCentsFor(id, cart), 0);
+    return categoryIds.reduce((max, id) => Math.max(max, categorySurchargeCentsFor(id, cart)), 0);
   }
 
   function totalsRow(label, cents, strong) {
@@ -399,6 +400,11 @@ document.addEventListener('DOMContentLoaded', () => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
     }
 
+    // Nooit de order=-parameter laten hangen na een timeout/netwerkfout --
+    // anders herstart elke page reload (bv. na het opslaan van een artikel)
+    // deze bevestigingsmelding opnieuw, voor een bestelling die allang niet
+    // meer relevant is.
+    history.replaceState(null, '', window.location.pathname);
     shopOrderStatus.textContent = t('checkout_order_confirming');
   }
 
