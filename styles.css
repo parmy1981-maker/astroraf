@@ -450,6 +450,7 @@ img { max-width: 100%; display: block; }
     radial-gradient(1px 1px at 60px 190px, var(--star), transparent);
   background-size: 260px 260px;
   opacity: 0.9;
+  --drift-distance: -260px;
 }
 
 .stars2 {
@@ -460,6 +461,7 @@ img { max-width: 100%; display: block; }
   opacity: 0.5;
   animation-duration: 300s;
   animation-direction: reverse;
+  --drift-distance: -340px;
 }
 
 .stars3 {
@@ -469,11 +471,12 @@ img { max-width: 100%; display: block; }
   background-size: 400px 400px;
   opacity: 0.6;
   animation-duration: 260s;
+  --drift-distance: -400px;
 }
 
 @keyframes drift {
-  from { transform: translateY(0); }
-  to { transform: translateY(-1000px); }
+  from { background-position: 0 0; }
+  to { background-position: 0 var(--drift-distance); }
 }
 
 .planet-slot {
@@ -1407,6 +1410,14 @@ img { max-width: 100%; display: block; }
 
 .album-search-empty {
   margin-top: 2rem;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.albums-login-hint {
+  max-width: 560px;
+  margin: 1.5rem auto 2.5rem;
+  text-align: center;
   color: var(--text-dim);
   font-size: 0.9rem;
 }

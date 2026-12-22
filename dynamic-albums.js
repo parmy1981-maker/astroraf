@@ -10,6 +10,7 @@ window.astrorafDynamicAlbumsReady = (async () => {
 
   let albums = [];
   let photosByAlbum = {};
+  let likeCounts = {};
   let isEditor = false;
   let shopLinksByPhoto = {};
   let photoLinkedProductIds = {};
@@ -140,6 +141,15 @@ window.astrorafDynamicAlbumsReady = (async () => {
     return btn;
   }
 
+  function pickCoverPhoto(photos) {
+    if (!photos.length) return null;
+    return photos.reduce((best, photo) => {
+      const bestCount = likeCounts[best.like_id || best.id] || 0;
+      const count = likeCounts[photo.like_id || photo.id] || 0;
+      return count > bestCount ? photo : best;
+    }, photos[0]);
+  }
+
   function buildAlbumCard(album, photos) {
     const card = document.createElement('button');
     card.type = 'button';
@@ -148,9 +158,10 @@ window.astrorafDynamicAlbumsReady = (async () => {
 
     const cover = document.createElement('span');
     cover.className = 'album-cover';
-    if (photos.length) {
+    const coverPhoto = pickCoverPhoto(photos);
+    if (coverPhoto) {
       const coverImg = document.createElement('img');
-      coverImg.src = publicPhotoUrl(photos[0].storage_path);
+      coverImg.src = publicPhotoUrl(coverPhoto.storage_path);
       registerLangRef(coverImg, 'alt', () => albumName(album));
       cover.appendChild(coverImg);
     }
@@ -803,6 +814,7 @@ window.astrorafDynamicAlbumsReady = (async () => {
   try {
     isEditor = await checkIsEditor();
     await loadData();
+    likeCounts = await fetchLikeCounts();
     await loadPublicShopLinks();
     if (isEditor) await loadShopData();
     buildAll();
