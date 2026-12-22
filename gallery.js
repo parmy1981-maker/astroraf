@@ -92,7 +92,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       albumCards.forEach((card) => {
         const name = card.querySelector('.album-name');
-        const matches = !query || (name && name.textContent.toLowerCase().includes(query));
+        const copyright = card.querySelector('.album-card-copyright');
+        const matches = !query
+          || (name && name.textContent.toLowerCase().includes(query))
+          || (copyright && copyright.textContent.toLowerCase().includes(query));
         card.hidden = !matches;
         if (matches) visibleCount += 1;
       });
