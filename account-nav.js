@@ -25,6 +25,36 @@ const accountLink = document.getElementById('accountLink');
 const accountEmailEl = document.getElementById('accountEmail');
 let accountIsLoggedIn = false;
 
+// Willekeurige, lokale id per bezoeker (geen IP/persoonsgegevens) om unieke
+// bezoekers te tellen. Eén insert-poging per dag per tabblad-sessie volstaat,
+// de database negeert toch elke extra poging dezelfde dag (zie 0018).
+const VISITOR_KEY_STORAGE = 'astroraf-visitor-key';
+
+function getVisitorKey() {
+  let key = localStorage.getItem(VISITOR_KEY_STORAGE);
+  if (!key) {
+    key = crypto.randomUUID();
+    localStorage.setItem(VISITOR_KEY_STORAGE, key);
+  }
+  return key;
+}
+
+async function logVisit() {
+  const today = new Date().toISOString().slice(0, 10);
+  const sessionFlag = `astroraf-visit-logged-${today}`;
+  if (sessionStorage.getItem(sessionFlag)) return;
+  sessionStorage.setItem(sessionFlag, '1');
+  // Gewone insert i.p.v. upsert/on_conflict: Postgres RLS vereist voor een
+  // "ON CONFLICT DO NOTHING" ook een SELECT-policy om het conflict te mogen
+  // checken (los van een gewone GRANT) -- die policy willen we net niet
+  // toevoegen (zie 0018). De verwachte dubbele-rij-fout (23505, al gelogd
+  // vandaag) is dus geen echte fout en wordt genegeerd.
+  const { error } = await accountSupabase.from('site_visits').insert({ visitor_key: getVisitorKey() });
+  if (error && error.code !== '23505') {
+    console.error('AstroRaf: bezoek loggen mislukt', error);
+  }
+}
+
 function renderAccountLabel() {
   if (!accountLink) return;
   accountLink.textContent = accountLabelFor(accountIsLoggedIn ? 'logout' : 'login');
@@ -72,6 +102,8 @@ async function initAccountNav() {
   }
   renderAccountLabel();
   renderAccountEmail(session?.user?.email || null);
+
+  await logVisit();
 
   if (accountIsLoggedIn) {
     accountLink.setAttribute('href', '#');

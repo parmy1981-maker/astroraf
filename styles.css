@@ -871,6 +871,11 @@ img { max-width: 100%; display: block; }
   font-size: 0.72rem;
 }
 
+.visitor-count {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+
 .account-admin-icon {
   position: relative;
   background: transparent;
@@ -908,10 +913,18 @@ img { max-width: 100%; display: block; }
 
 .access-requests-panel { width: min(640px, 100%); }
 
+.access-requests-hint-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: -0.5rem 0 0.75rem;
+}
+
 .access-requests-hint {
   color: var(--text-dim);
   font-size: 0.8rem;
-  margin: -0.5rem 0 0.75rem;
+  margin: 0;
 }
 
 
