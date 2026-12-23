@@ -55,29 +55,9 @@ async function requireAdmin(req, res) {
   return { email: user.email.toLowerCase() };
 }
 
-async function fetchAllAuthUsers(serviceKey) {
-  const map = {};
-  let page = 1;
-  for (;;) {
-    const r = await fetch(
-      `${SUPABASE_URL}/auth/v1/admin/users?page=${page}&per_page=200`,
-      { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } }
-    );
-    if (!r.ok) break;
-    const body = await r.json();
-    const users = body.users || [];
-    for (const u of users) {
-      if (u.email) map[u.email.toLowerCase()] = u.last_sign_in_at || null;
-    }
-    if (users.length < 200) break;
-    page += 1;
-  }
-  return map;
-}
-
 async function handleList(req, res, serviceKey) {
   const [editorsRes, requestsRes] = await Promise.all([
-    fetch(`${SUPABASE_URL}/rest/v1/editors?select=email,role`, {
+    fetch(`${SUPABASE_URL}/rest/v1/editors?select=email,role,last_seen_at`, {
       headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
     }),
     fetch(`${SUPABASE_URL}/rest/v1/access_requests?select=*`, {
@@ -91,8 +71,12 @@ async function handleList(req, res, serviceKey) {
   }
   const editors = await editorsRes.json();
   const requests = await requestsRes.json();
-  const lastLogins = await fetchAllAuthUsers(serviceKey);
 
+  // Laatste-login komt uit onze eigen tabellen (editors.last_seen_at /
+  // access_requests.last_login_at, bijgewerkt via touch_login() bij elke
+  // echte Google-login), niet meer uit Supabase's volledige auth-
+  // gebruikerslijst -- die groeit mee met elke anonieme like-sessie en heeft
+  // niets te maken met wie hier te zien moet zijn.
   const byEmail = new Map();
   for (const r of requests) {
     byEmail.set(r.email, {
@@ -102,17 +86,15 @@ async function handleList(req, res, serviceKey) {
       requested_at: r.requested_at,
       status: r.status === 'blocked' ? 'blocked' : 'pending',
       role: null,
+      last_sign_in_at: r.last_login_at,
     });
   }
   for (const e of editors) {
     const existing = byEmail.get(e.email) || { email: e.email, display_name: null, message: null, requested_at: null };
-    byEmail.set(e.email, { ...existing, status: 'accepted', role: e.role });
+    byEmail.set(e.email, { ...existing, status: 'accepted', role: e.role, last_sign_in_at: e.last_seen_at });
   }
 
-  const list = Array.from(byEmail.values()).map((row) => ({
-    ...row,
-    last_sign_in_at: lastLogins[row.email] || null,
-  }));
+  const list = Array.from(byEmail.values());
   list.sort((a, b) => new Date(b.last_sign_in_at || 0) - new Date(a.last_sign_in_at || 0));
 
   res.status(200).json({ requests: list });

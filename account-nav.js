@@ -39,7 +39,14 @@ function getVisitorKey() {
   return key;
 }
 
+const PRODUCTION_HOSTNAMES = ['astroraf.be', 'www.astroraf.be'];
+
 async function logVisit() {
+  // Enkel echte bezoeken op het live domein tellen -- testen via een
+  // preview-URL (andere hostname, dus sowieso een andere lokale bezoeker-id)
+  // mag de bezoekersteller niet kunnen opblazen.
+  if (!PRODUCTION_HOSTNAMES.includes(window.location.hostname)) return;
+
   const today = new Date().toISOString().slice(0, 10);
   const sessionFlag = `astroraf-visit-logged-${today}`;
   if (sessionStorage.getItem(sessionFlag)) return;
@@ -99,6 +106,12 @@ async function initAccountNav() {
   if (hasGoogleSession) {
     const { data: isEditor } = await accountSupabase.rpc('is_editor');
     accountIsLoggedIn = Boolean(isEditor);
+    // Enkel UPDATE op onze eigen tabellen (zie 0020) -- geeft niemand die nog
+    // nooit editor was of nooit een toegangsaanvraag indiende zichtbaarheid
+    // in het gebruikersbeheer-paneel, vervangt enkel de laatste-logindatum.
+    accountSupabase.rpc('touch_login').then(({ error }) => {
+      if (error) console.error('AstroRaf: login-moment bijwerken mislukt', error);
+    });
   }
   renderAccountLabel();
   renderAccountEmail(session?.user?.email || null);
