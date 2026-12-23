@@ -39,7 +39,14 @@ function getVisitorKey() {
   return key;
 }
 
+const PRODUCTION_HOSTNAMES = ['astroraf.be', 'www.astroraf.be'];
+
 async function logVisit() {
+  // Enkel echte bezoeken op het live domein tellen -- testen via een
+  // preview-URL (andere hostname, dus sowieso een andere lokale bezoeker-id)
+  // mag de bezoekersteller niet kunnen opblazen.
+  if (!PRODUCTION_HOSTNAMES.includes(window.location.hostname)) return;
+
   const today = new Date().toISOString().slice(0, 10);
   const sessionFlag = `astroraf-visit-logged-${today}`;
   if (sessionStorage.getItem(sessionFlag)) return;
