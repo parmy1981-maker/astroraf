@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   const lang = ['nl', 'en', 'fr', 'de'].includes(req.body?.lang) ? req.body.lang : 'nl';
   const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 50) : [];
 
-  if (!name || !email || !address || !method || !items.length) {
+  if (!name || !email || !method || !items.length) {
     res.status(400).json({ error: 'Ongeldige bestelling' });
     return;
   }
@@ -106,6 +106,7 @@ export default async function handler(req, res) {
 
       return {
         product_id: item.productId,
+        field_id: variantFields.length ? item.fieldId : null,
         category_slug: product.shop_categories?.slug || null,
         product_title: product.title_nl || '',
         format: fieldLabel,
@@ -119,19 +120,34 @@ export default async function handler(req, res) {
     const subtotalCents = orderItems.reduce((sum, i) => sum + i.line_total_cents, 0);
 
     // Toeslagen (vroeger: shop_settings.shipping_fee_cents, één keer per
-    // bestelling) worden nu één keer per AANWEZIGE rubriek opgeteld, nooit
-    // per lijn/qty. Verplichte algemene kosten tellen altijd mee; optionele
-    // enkel als minstens één item van die rubriek ze aanvaard heeft
-    // (acceptedSurchargeFieldIds, ingevuld op de productpagina).
+    // bestelling) worden per AANWEZIGE rubriek samengeteld, maar tussen de
+    // rubrieken onderling wordt enkel de DUURSTE rubriek aangerekend -- één
+    // zending voor de hele bestelling, nooit dubbele verzendkosten omdat er
+    // producten uit meerdere rubrieken besteld zijn. Binnen één rubriek
+    // tellen meerdere kosten wel nog samen. Verplichte algemene kosten
+    // tellen altijd mee; optionele enkel als minstens één item van die
+    // rubriek ze aanvaard heeft (acceptedSurchargeFieldIds, ingevuld op de
+    // productpagina).
     const presentCategoryIds = [...new Set(validItems.map((i) => productsById.get(i.productId)?.category_id).filter(Boolean))];
-    const surchargeCents = presentCategoryIds.reduce((sum, catId) => {
+    const surchargePerCategory = presentCategoryIds.map((catId) => {
       const fields = (fieldsByCategory.get(catId) || []).filter((f) => f.field_type === 'surcharge');
       const itemsInCategory = validItems.filter((i) => productsById.get(i.productId)?.category_id === catId);
-      return sum + fields.reduce((s, f) => {
+      const labels = [];
+      const cents = fields.reduce((s, f) => {
         const accepted = f.mandatory || itemsInCategory.some((i) => i.acceptedSurchargeFieldIds.includes(f.id));
+        if (accepted) labels.push(f.label);
         return s + (accepted ? f.price_cents : 0);
       }, 0);
-    }, 0);
+      return { cents, labels };
+    });
+    const winningSurcharge = surchargePerCategory.reduce(
+      (max, cur) => (cur.cents > max.cents ? cur : max),
+      { cents: 0, labels: [] }
+    );
+    const surchargeCents = winningSurcharge.cents;
+    // Echte naam (bv. "Verzendkosten") i.p.v. het generieke "Toeslagen" in de
+    // bevestigingsmails -- null als er geen toeslag van toepassing was.
+    const shippingLabel = [...new Set(winningSurcharge.labels)].join(', ') || null;
 
     const totalCents = subtotalCents + surchargeCents;
 
@@ -176,7 +192,7 @@ export default async function handler(req, res) {
         redirectUrl: `${baseUrl(req)}/shop.html?order=${order.id}`,
         webhookUrl: `${baseUrl(req)}/api/checkout/webhook`,
         method,
-        metadata: { orderId: order.id },
+        metadata: { orderId: order.id, shippingLabel: shippingLabel || '' },
         locale: { nl: 'nl_BE', fr: 'fr_BE', de: 'de_DE' }[lang] || 'en_US',
       }),
     });

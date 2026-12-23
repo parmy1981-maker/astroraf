@@ -1,0 +1,12 @@
+-- AstroRaf.be — "Mislukt: permission denied for sequence
+-- shop_products_product_number_seq" bij het aanmaken van een nieuw
+-- shop-artikel.
+--
+-- shop_products.product_number is ooit (buiten de migraties in deze map om,
+-- vermoedelijk via de Supabase Studio table editor) als identity-kolom
+-- aangemaakt. Postgres maakt daar zelf een sequence bij aan met de
+-- standaardnaam <tabel>_<kolom>_seq, maar geeft die -- net als een gewone
+-- tabel (zie 0007/0012) -- nooit automatisch GRANTs aan anon/authenticated.
+-- Zonder USAGE op die sequence kan authenticated geen rij invoegen in
+-- shop_products zolang de kolom zijn default (nextval(...)) moet aanspreken.
+grant usage, select on sequence public.shop_products_product_number_seq to authenticated;

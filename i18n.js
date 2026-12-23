@@ -27,16 +27,13 @@ const translations = {
     shop_note: `Je mag mij altijd contacteren, ik hou ervan als jullie mij bij jullie bezorgdheden betrekken.`,
     shop_personal_note: `Alle winst van deze shop gaat rechtstreeks naar de website, om ze online te houden en om projecten te verwezenlijken. Waar ik nu mee bezig ben, is een raketlanceerder maken. Dat gaat best moeilijk, omdat ik het wil doen zonder chemische stoffen te gebruiken &mdash; ik wil het doen met middelpuntvliedende kracht. Ik hou jullie zeker op de hoogte van dit project. Eén van mijn vorige projecten was deze foto's nemen met mijn telescoop en deze website bouwen. Heb je interesse in iets specifieks, zoals een poster met een bepaalde foto? Ik heb er genoeg &mdash; ze staan zeker niet allemaal online &mdash; dus ik kan zeker voor iets specifieks zorgen. Ik bedank jullie alvast voor het bezoeken van mijn website. Als jongere ben ik jullie zeker dankbaar, want doordat jij dit leest, kan ik hiermee voortdoen :)`,
     back_to_shop: `Terug naar shop`,
-    poster_format_label: `Formaat`,
-    format_a3: `A3 — populair`,
-    format_a1: `A1 — populair`,
-    format_a0: `A0 — populair`,
     poster_material_label: `Materiaal`,
     poster_material_mat: `Mat`,
     poster_material_glans: `Glans`,
-    poster_qty_label: `Aantal`,
     poster_quality_note: `Deze posters worden professioneel gemaakt: de foto's gaan zonder watermerk en in de best beschikbare kwaliteit naar de printer. Zijn er problemen? Neem gerust contact met me op.`,
     poster_shipping_note: `Verzonden binnen 1 werkweek.`,
+    shop_lead_time_note: `Artikelen die niet op voorraad zijn, kunnen een langere levertijd hebben omdat ze eerst in productie moeten gaan. Hiervoor zijn we afhankelijk van externe partners, waarop we niet altijd invloed hebben.`,
+    stock_available_suffix: `op voorraad`,
     cart_title: `Winkelmandje`,
     cart_empty: `Je winkelmandje is leeg.`,
     cart_add: `Toevoegen aan winkelmandje`,
@@ -44,7 +41,7 @@ const translations = {
     checkout_title: `Bestelling afronden`,
     checkout_name: `Naam`,
     checkout_email: `E-mailadres`,
-    checkout_address: `Adres`,
+    checkout_address: `Adres (enkel bij verzending)`,
     checkout_notes: `Opmerkingen (optioneel)`,
     checkout_submit: `Doorgaan naar betaling`,
     checkout_method_label: `Betaalmethode`,
@@ -53,7 +50,7 @@ const translations = {
     checkout_summary_total: `Totaal`,
     checkout_order_failed: `Betaling mislukt, probeer opnieuw.`,
     checkout_order_confirming: `We bevestigen je betaling...`,
-    checkout_order_success: `Bedankt! Je betaling is ontvangen, je krijgt een bevestiging per e-mail.`,
+    checkout_order_success: `Je bestelling is in goede orde geplaatst. We gaan zo snel als mogelijk aan de slag voor jou.`,
     shop_price_from: `vanaf`,
     price_vat_note: `Alle prijzen zijn inclusief 21% btw.`,
     alt_story_bende: `De campinggroep, bijgenaamd De Bende`,
@@ -103,6 +100,7 @@ const translations = {
       <p>Betalen kan via de betaalmethoden die in de kassa worden aangeboden (via Mollie). Je betaalgegevens worden rechtstreeks door Mollie verwerkt; wij zien of bewaren je kaart- of rekeningnummer niet.</p>
 
       <h3>6. Levering</h3>
+      <p>Artikelen die niet op voorraad zijn, kunnen een langere levertijd hebben omdat ze eerst in productie moeten gaan. Hiervoor zijn we afhankelijk van externe partners, waarop we niet altijd invloed hebben.</p>
       <p>We streven ernaar bestellingen binnen de op de productpagina vermelde termijn te verzenden. Leveringstermijnen zijn indicatief. Het risico op verlies of beschadiging tijdens het transport blijft bij ons tot jij (of een door jou aangewezen derde, niet de vervoerder) het pakket fysiek in ontvangst neemt.</p>
       <p>Komt je bestelling niet of niet volledig aan, laat het ons binnen 30 dagen na de verwachte leverdatum weten via <a href="mailto:info@astroraf.be">info@astroraf.be</a>. We onderzoeken dit dan bij de vervoerder op basis van de verzendgegevens (track&amp;trace, eventueel een leveringsbewijs); bevestigt de vervoerder dat de levering wel degelijk correct op het opgegeven adres gebeurde, dan kunnen we je vragen eerst navraag te doen (bv. bij huisgenoten, buren of het lokale postpunt) voordat we een nieuwe verzending of terugbetaling voorzien. Werd door jou een fout of onvolledig afleveradres doorgegeven, dan is de vertraging of meerkost die daaruit voortvloeit voor jouw rekening.</p>
 
@@ -183,16 +181,13 @@ const translations = {
     shop_note: `You're always welcome to contact me — I love it when you bring me into whatever's on your mind.`,
     shop_personal_note: `All profit from this shop goes straight back into the website, to keep it online and to make new projects happen. What I'm working on right now is building a rocket launcher. That's turning out to be quite hard, because I want to do it without using any chemicals &mdash; I want to do it using centrifugal force. I'll definitely keep you posted on this project. One of my previous projects was taking these photos with my telescope and building this website. Interested in something specific, like a poster with a particular photo? I have plenty &mdash; they're definitely not all online &mdash; so I can arrange something specific for you. Thank you already for visiting my website. As a young person, I'm truly grateful to you, because you reading this is what lets me keep going with all of this :)`,
     back_to_shop: `Back to shop`,
-    poster_format_label: `Size`,
-    format_a3: `A3 — popular`,
-    format_a1: `A1 — popular`,
-    format_a0: `A0 — popular`,
     poster_material_label: `Material`,
     poster_material_mat: `Matte`,
     poster_material_glans: `Glossy`,
-    poster_qty_label: `Quantity`,
     poster_quality_note: `These posters are made professionally: the photos go to print without any watermark and in the best available quality. Any issues? Feel free to get in touch with me.`,
     poster_shipping_note: `Shipped within 1 business week.`,
+    shop_lead_time_note: `Items that are not in stock may have a longer delivery time, as they first need to go into production. For this we depend on external partners, over whom we don't always have control.`,
+    stock_available_suffix: `in stock`,
     cart_title: `Cart`,
     cart_empty: `Your cart is empty.`,
     cart_add: `Add to cart`,
@@ -200,7 +195,7 @@ const translations = {
     checkout_title: `Complete your order`,
     checkout_name: `Name`,
     checkout_email: `Email address`,
-    checkout_address: `Address`,
+    checkout_address: `Address (only for shipping)`,
     checkout_notes: `Notes (optional)`,
     checkout_submit: `Proceed to payment`,
     checkout_method_label: `Payment method`,
@@ -209,7 +204,7 @@ const translations = {
     checkout_summary_total: `Total`,
     checkout_order_failed: `Payment failed, please try again.`,
     checkout_order_confirming: `Confirming your payment...`,
-    checkout_order_success: `Thank you! Your payment has been received, you'll get a confirmation by email.`,
+    checkout_order_success: `Your order has been placed successfully. We'll get started on it for you as soon as possible.`,
     shop_price_from: `from`,
     price_vat_note: `All prices include 21% VAT.`,
     alt_hero_corona: `Total solar eclipse, astrophotography by AstroRaf`,
@@ -262,6 +257,7 @@ const translations = {
       <p>You can pay using the payment methods offered at checkout (via Mollie). Your payment details are processed directly by Mollie; we never see or store your card or account number.</p>
 
       <h3>6. Delivery</h3>
+      <p>Items that are not in stock may have a longer delivery time, as they first need to go into production. For this we depend on external partners, over whom we don't always have control.</p>
       <p>We aim to ship orders within the timeframe stated on the product page. Delivery times are indicative. The risk of loss or damage during transport remains with us until you (or a third party you designate, other than the carrier) physically take possession of the package.</p>
       <p>If your order does not arrive, or arrives incomplete, let us know within 30 days of the expected delivery date at <a href="mailto:info@astroraf.be">info@astroraf.be</a>. We will then investigate with the carrier based on the shipping details (tracking, and where available a proof of delivery); if the carrier confirms the delivery was indeed made correctly to the address provided, we may ask you to check further (e.g. with housemates, neighbours or the local parcel point) before we arrange a replacement shipment or refund. If you provided an incorrect or incomplete delivery address, any resulting delay or extra cost is your responsibility.</p>
 
@@ -345,16 +341,13 @@ const translations = {
     shop_note: `Tu peux toujours me contacter, j'aime que vous m'impliquiez dans ce qui vous préoccupe.`,
     shop_personal_note: `Tous les bénéfices de cette boutique vont directement vers le site, pour le garder en ligne et pour réaliser des projets. Ce sur quoi je travaille en ce moment, c'est un lance-fusée. C'est assez difficile, parce que je veux le faire sans utiliser de produits chimiques &mdash; je veux le faire avec la force centrifuge. Je vous tiendrai certainement au courant de ce projet. Un de mes projets précédents a été de prendre ces photos avec mon télescope et de construire ce site. Tu as envie de quelque chose de spécifique, comme un poster avec une photo particulière ? J'en ai plein &mdash; elles ne sont certainement pas toutes en ligne &mdash; donc je peux sûrement arranger quelque chose de spécifique. Je vous remercie déjà d'avoir visité mon site. En tant que jeune, je vous suis vraiment reconnaissant, car le fait que tu lises ceci me permet de continuer :)`,
     back_to_shop: `Retour à la boutique`,
-    poster_format_label: `Format`,
-    format_a3: `A3 — populaire`,
-    format_a1: `A1 — populaire`,
-    format_a0: `A0 — populaire`,
     poster_material_label: `Matériau`,
     poster_material_mat: `Mat`,
     poster_material_glans: `Brillant`,
-    poster_qty_label: `Quantité`,
     poster_quality_note: `Ces posters sont réalisés de façon professionnelle : les photos sont imprimées sans filigrane et dans la meilleure qualité disponible. Un souci ? N'hésite pas à me contacter.`,
     poster_shipping_note: `Envoi sous 1 semaine ouvrable.`,
+    shop_lead_time_note: `Les articles non disponibles en stock peuvent avoir un délai de livraison plus long, car ils doivent d'abord être mis en production. Pour cela, nous dépendons de partenaires externes sur lesquels nous n'avons pas toujours le contrôle.`,
+    stock_available_suffix: `en stock`,
     cart_title: `Panier`,
     cart_empty: `Ton panier est vide.`,
     cart_add: `Ajouter au panier`,
@@ -362,7 +355,7 @@ const translations = {
     checkout_title: `Finaliser la commande`,
     checkout_name: `Nom`,
     checkout_email: `Adresse e-mail`,
-    checkout_address: `Adresse`,
+    checkout_address: `Adresse (uniquement en cas de livraison)`,
     checkout_notes: `Remarques (facultatif)`,
     checkout_submit: `Passer au paiement`,
     checkout_method_label: `Mode de paiement`,
@@ -371,7 +364,7 @@ const translations = {
     checkout_summary_total: `Total`,
     checkout_order_failed: `Paiement échoué, réessaie.`,
     checkout_order_confirming: `Nous confirmons ton paiement...`,
-    checkout_order_success: `Merci ! Ton paiement a été reçu, tu recevras une confirmation par e-mail.`,
+    checkout_order_success: `Ta commande a bien été enregistrée. Nous allons nous en occuper au plus vite.`,
     shop_price_from: `à partir de`,
     price_vat_note: `Tous les prix incluent la TVA à 21 %.`,
     alt_hero_corona: `Éclipse solaire totale, astrophotographie par AstroRaf`,
@@ -421,6 +414,7 @@ const translations = {
       <p>Le paiement se fait via les méthodes proposées lors du passage en caisse (via Mollie). Vos données de paiement sont traitées directement par Mollie ; nous ne voyons ni ne conservons jamais votre numéro de carte ou de compte.</p>
 
       <h3>6. Livraison</h3>
+      <p>Les articles non disponibles en stock peuvent avoir un délai de livraison plus long, car ils doivent d'abord être mis en production. Pour cela, nous dépendons de partenaires externes sur lesquels nous n'avons pas toujours le contrôle.</p>
       <p>Nous nous efforçons d'expédier les commandes dans le délai indiqué sur la page du produit. Les délais de livraison sont indicatifs. Le risque de perte ou de dommage pendant le transport reste à notre charge jusqu'à ce que vous (ou un tiers que vous avez désigné, autre que le transporteur) preniez physiquement possession du colis.</p>
       <p>Si votre commande n'arrive pas, ou arrive incomplète, prévenez-nous dans les 30 jours suivant la date de livraison prévue à <a href="mailto:info@astroraf.be">info@astroraf.be</a>. Nous mènerons alors une enquête auprès du transporteur sur la base des données d'expédition (suivi, et si disponible une preuve de livraison) ; si le transporteur confirme que la livraison a bien été effectuée correctement à l'adresse indiquée, nous pourrons vous demander de vérifier davantage (par ex. auprès de vos colocataires, voisins ou du point relais local) avant de procéder à un nouvel envoi ou à un remboursement. Si vous avez communiqué une adresse de livraison erronée ou incomplète, tout retard ou coût supplémentaire qui en résulte reste à votre charge.</p>
 
@@ -504,16 +498,13 @@ const translations = {
     shop_note: `Du darfst mich immer kontaktieren, ich freue mich, wenn ihr mich bei euren Anliegen einbezieht.`,
     shop_personal_note: `Der gesamte Gewinn aus diesem Shop fließt direkt zurück in die Website, um sie online zu halten und um Projekte zu verwirklichen. Woran ich gerade arbeite, ist ein Raketenwerfer. Das ist ziemlich schwierig, weil ich es ohne chemische Stoffe machen möchte &mdash; ich will es mit Fliehkraft machen. Ich halte euch auf jeden Fall über dieses Projekt auf dem Laufenden. Eines meiner vorherigen Projekte war es, diese Fotos mit meinem Teleskop zu machen und diese Website zu bauen. Hast du Interesse an etwas Bestimmtem, wie einem Poster mit einem bestimmten Foto? Ich habe genug davon &mdash; sie stehen bestimmt nicht alle online &mdash; also kann ich sicher etwas Bestimmtes für dich organisieren. Ich danke euch schon jetzt für den Besuch meiner Website. Als Jugendlicher bin ich euch wirklich dankbar, denn dass du das hier liest, ermöglicht es mir, damit weiterzumachen :)`,
     back_to_shop: `Zurück zum Shop`,
-    poster_format_label: `Format`,
-    format_a3: `A3 — beliebt`,
-    format_a1: `A1 — beliebt`,
-    format_a0: `A0 — beliebt`,
     poster_material_label: `Material`,
     poster_material_mat: `Matt`,
     poster_material_glans: `Glänzend`,
-    poster_qty_label: `Anzahl`,
     poster_quality_note: `Diese Poster werden professionell hergestellt: Die Fotos werden ohne Wasserzeichen und in bestmöglicher Qualität gedruckt. Gibt es Probleme? Kontaktiere mich gerne.`,
     poster_shipping_note: `Versand innerhalb von 1 Werkwoche.`,
+    shop_lead_time_note: `Artikel, die nicht auf Lager sind, können eine längere Lieferzeit haben, da sie zunächst produziert werden müssen. Dabei sind wir von externen Partnern abhängig, auf die wir nicht immer Einfluss haben.`,
+    stock_available_suffix: `auf Lager`,
     cart_title: `Warenkorb`,
     cart_empty: `Dein Warenkorb ist leer.`,
     cart_add: `In den Warenkorb`,
@@ -521,7 +512,7 @@ const translations = {
     checkout_title: `Bestellung abschließen`,
     checkout_name: `Name`,
     checkout_email: `E-Mail-Adresse`,
-    checkout_address: `Adresse`,
+    checkout_address: `Adresse (nur bei Versand)`,
     checkout_notes: `Anmerkungen (optional)`,
     checkout_submit: `Weiter zur Zahlung`,
     checkout_method_label: `Zahlungsmethode`,
@@ -530,7 +521,7 @@ const translations = {
     checkout_summary_total: `Gesamt`,
     checkout_order_failed: `Zahlung fehlgeschlagen, bitte erneut versuchen.`,
     checkout_order_confirming: `Wir bestätigen deine Zahlung...`,
-    checkout_order_success: `Danke! Deine Zahlung ist eingegangen, du erhältst eine Bestätigung per E-Mail.`,
+    checkout_order_success: `Deine Bestellung wurde erfolgreich aufgenommen. Wir machen uns so schnell wie möglich für dich an die Arbeit.`,
     shop_price_from: `ab`,
     price_vat_note: `Alle Preise beinhalten 21 % Mehrwertsteuer.`,
     alt_hero_corona: `Totale Sonnenfinsternis, Astrofotografie von AstroRaf`,
@@ -580,6 +571,7 @@ const translations = {
       <p>Die Zahlung erfolgt über die an der Kasse angebotenen Zahlungsmethoden (über Mollie). Deine Zahlungsdaten werden direkt von Mollie verarbeitet; wir sehen oder speichern deine Karten- oder Kontonummer niemals.</p>
 
       <h3>6. Lieferung</h3>
+      <p>Artikel, die nicht auf Lager sind, können eine längere Lieferzeit haben, da sie zunächst produziert werden müssen. Dabei sind wir von externen Partnern abhängig, auf die wir nicht immer Einfluss haben.</p>
       <p>Wir bemühen uns, Bestellungen innerhalb der auf der Produktseite angegebenen Frist zu versenden. Lieferzeiten sind unverbindlich. Das Risiko für Verlust oder Beschädigung während des Transports bleibt bei uns, bis du (oder ein von dir benannter Dritter, nicht der Zusteller) das Paket physisch in Besitz nimmst.</p>
       <p>Kommt deine Bestellung nicht oder nicht vollständig an, teile uns dies bitte innerhalb von 30 Tagen nach dem erwarteten Liefertermin unter <a href="mailto:info@astroraf.be">info@astroraf.be</a> mit. Wir prüfen die Angelegenheit dann beim Zustelldienst anhand der Versanddaten (Sendungsverfolgung, sofern vorhanden ein Zustellnachweis); bestätigt der Zustelldienst, dass die Lieferung tatsächlich korrekt an die angegebene Adresse erfolgt ist, können wir dich bitten, zunächst weiter nachzuforschen (z. B. bei Mitbewohnern, Nachbarn oder der örtlichen Paketstelle), bevor wir eine Ersatzsendung oder Rückerstattung veranlassen. Hast du eine falsche oder unvollständige Lieferadresse angegeben, gehen eine daraus entstehende Verzögerung oder Mehrkosten zu deinen Lasten.</p>
 

@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const checkoutMethods = document.getElementById('checkoutMethods');
   const checkoutSubmitBtn = document.getElementById('checkoutSubmitBtn');
   const checkoutStatusMessage = document.getElementById('checkoutStatusMessage');
+  const shopOrderStatusModal = document.getElementById('shopOrderStatusModal');
   const shopOrderStatus = document.getElementById('shopOrderStatus');
 
   let selectedMethod = null;
@@ -144,7 +145,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       qtyRow.append(decreaseBtn, qtyLabel, increaseBtn);
       info.append(materialEl, qtyRow);
-      row.append(img, info);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'cart-item-remove';
+      removeBtn.setAttribute('aria-label', 'Artikel verwijderen');
+      removeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0-.8 12.1a2 2 0 0 1-2 1.9H9.8a2 2 0 0 1-2-1.9L7 7"/></svg>';
+      removeBtn.addEventListener('click', () => removeItem(item.id));
+
+      row.append(img, info, removeBtn);
       cartItems.appendChild(row);
     });
   }
@@ -175,6 +184,12 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCart();
   }
 
+  function removeItem(id) {
+    const cart = loadCart().filter((entry) => entry.id !== id);
+    saveCart(cart);
+    renderCart();
+  }
+
   // Verplichte algemene kosten komen altijd bij. Optionele kosten (bv.
   // Verzendkosten als afhaling ook kan) tellen enkel mee als minstens één
   // item van die rubriek in het winkelmandje ze aanvaard heeft op de
@@ -189,12 +204,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 0);
   }
 
-  // Weergave-only: dezelfde "één keer per aanwezige rubriek"-logica als
-  // api/checkout/create-payment.js server-side toepast. De server herberekent
-  // dit gezaghebbend uit de database en vertrouwt dit cliëntgetal nooit.
+  // Weergave-only: dezelfde "duurste rubriek wint, geen dubbele verzending"-
+  // logica als api/checkout/create-payment.js server-side toepast. De server
+  // herberekent dit gezaghebbend uit de database en vertrouwt dit
+  // cliëntgetal nooit.
   function totalSurchargeCents(cart) {
     const categoryIds = [...new Set(cart.map((item) => item.categoryId).filter(Boolean))];
-    return categoryIds.reduce((sum, id) => sum + categorySurchargeCentsFor(id, cart), 0);
+    return categoryIds.reduce((max, id) => Math.max(max, categorySurchargeCentsFor(id, cart)), 0);
   }
 
   function totalsRow(label, cents, strong) {
@@ -298,6 +314,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  if (shopOrderStatusModal) {
+    shopOrderStatusModal.querySelectorAll('[data-order-status-close]').forEach((el) => {
+      el.addEventListener('click', () => { shopOrderStatusModal.hidden = true; });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !shopOrderStatusModal.hidden) shopOrderStatusModal.hidden = true;
+    });
+  }
+
   if (checkoutForm) {
     checkoutForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -336,9 +361,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function handleOrderReturn() {
     const orderId = new URLSearchParams(window.location.search).get('order');
-    if (!orderId || !shopOrderStatus) return;
+    if (!orderId || !shopOrderStatus || !shopOrderStatusModal) return;
 
-    shopOrderStatus.hidden = false;
+    shopOrderStatusModal.hidden = false;
     shopOrderStatus.textContent = t('checkout_order_confirming');
 
     const deadline = Date.now() + 15000;
@@ -358,10 +383,14 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCart();
         shopOrderStatus.textContent = t('checkout_order_success');
         history.replaceState(null, '', window.location.pathname);
+        // Voorraad is intussen door de webhook afgetrokken -- shop.js'
+        // gegevens herladen zodat de juiste aantallen zonder handmatige
+        // paginaherlaad verschijnen.
+        window.astrorafShopRefresh?.();
         return;
       }
       if (status === 'failed' || status === 'canceled' || status === 'expired') {
-        shopOrderStatus.hidden = true;
+        shopOrderStatusModal.hidden = true;
         history.replaceState(null, '', window.location.pathname);
         openCheckoutModal();
         showCheckoutStatus(t('checkout_order_failed'));
@@ -371,6 +400,11 @@ document.addEventListener('DOMContentLoaded', () => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
     }
 
+    // Nooit de order=-parameter laten hangen na een timeout/netwerkfout --
+    // anders herstart elke page reload (bv. na het opslaan van een artikel)
+    // deze bevestigingsmelding opnieuw, voor een bestelling die allang niet
+    // meer relevant is.
+    history.replaceState(null, '', window.location.pathname);
     shopOrderStatus.textContent = t('checkout_order_confirming');
   }
 

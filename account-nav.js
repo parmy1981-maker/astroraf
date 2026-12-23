@@ -49,6 +49,10 @@ async function accountLogoutClick(e) {
 
 function accountLoginClick(e) {
   e.preventDefault();
+  // Bewaard over de Google-redirect heen (zelfde origin, sessionStorage
+  // blijft dus intact) zodat admin.js na een geslaagde login teruggaat naar
+  // de pagina waar de bezoeker vandaan kwam i.p.v. altijd fotos.html.
+  sessionStorage.setItem('astroraf-login-return', window.location.href);
   accountSupabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: new URL('admin.html', window.location.href).toString() },

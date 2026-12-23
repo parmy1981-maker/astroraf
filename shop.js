@@ -48,6 +48,13 @@ window.astrorafShopReady = (async () => {
     return category['name_' + currentLang()] || category.name_nl;
   }
 
+  // Productietijd van de rubriek (bv. "3 weken"), getoond i.p.v. de groene
+  // voorraad-badge zodra een type/artikel op 0 staat. Leeg/niet ingesteld
+  // (door de editor) = geen melding.
+  function categoryLeadTime(category) {
+    return (category && (category['lead_time_' + currentLang()] || category.lead_time_nl)) || '';
+  }
+
   function productTitle(product, category) {
     return product['title_' + currentLang()] || product.title_nl || categoryName(category);
   }
@@ -82,6 +89,73 @@ window.astrorafShopReady = (async () => {
 
   function centsToEuroInputValue(cents) {
     return ((cents || 0) / 100).toFixed(2).replace('.', ',');
+  }
+
+  // Voorraad-steller voor het admin-bewerkvenster: leeg = niet bijgehouden
+  // (geen badge/gedragswijziging op de publieke shoppagina, het bestaande
+  // gedrag voor artikelen waar niemand ooit een voorraad voor instelde);
+  // een getal (ook 0) = effectief bijgehouden. "niet bijhouden" zet het
+  // terug leeg zodra er toch een getal staat.
+  function buildStockStepper(initialValue) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'shop-stock-stepper';
+
+    const label = document.createElement('span');
+    label.className = 'shop-stock-stepper-label';
+    label.textContent = 'Voorraad';
+    wrapper.appendChild(label);
+
+    const stepper = document.createElement('div');
+    stepper.className = 'qty-stepper';
+    const decBtn = document.createElement('button');
+    decBtn.type = 'button';
+    decBtn.className = 'qty-btn';
+    decBtn.setAttribute('aria-label', '-');
+    decBtn.textContent = '−';
+    const numInput = document.createElement('input');
+    numInput.type = 'number';
+    numInput.className = 'qty-input';
+    numInput.min = 0;
+    numInput.inputMode = 'numeric';
+    numInput.placeholder = '—';
+    numInput.value = initialValue === null || initialValue === undefined ? '' : String(initialValue);
+    const incBtn = document.createElement('button');
+    incBtn.type = 'button';
+    incBtn.className = 'qty-btn';
+    incBtn.setAttribute('aria-label', '+');
+    incBtn.textContent = '+';
+    stepper.append(decBtn, numInput, incBtn);
+    wrapper.appendChild(stepper);
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'back-link shop-stock-clear-btn';
+    clearBtn.textContent = 'niet bijhouden';
+    wrapper.appendChild(clearBtn);
+
+    function currentValue() {
+      return numInput.value === '' ? null : Math.max(0, parseInt(numInput.value, 10) || 0);
+    }
+
+    function syncClearVisibility() {
+      clearBtn.hidden = numInput.value === '';
+    }
+    syncClearVisibility();
+
+    decBtn.addEventListener('click', () => {
+      const v = currentValue();
+      numInput.value = v === null ? 0 : Math.max(0, v - 1);
+      syncClearVisibility();
+    });
+    incBtn.addEventListener('click', () => {
+      const v = currentValue();
+      numInput.value = v === null ? 1 : v + 1;
+      syncClearVisibility();
+    });
+    numInput.addEventListener('input', syncClearVisibility);
+    clearBtn.addEventListener('click', () => { numInput.value = ''; syncClearVisibility(); });
+
+    return { wrapper, getValue: currentValue };
   }
 
   function categoryVariantFields(category) {
@@ -130,7 +204,7 @@ window.astrorafShopReady = (async () => {
   async function loadData() {
     const { data: catRows, error: catError } = await supabaseClient
       .from('shop_categories')
-      .select('id,slug,name_nl,name_en,name_fr,name_de,sort_order')
+      .select('id,slug,name_nl,name_en,name_fr,name_de,sort_order,lead_time_nl,lead_time_en,lead_time_fr,lead_time_de')
       .order('sort_order', { ascending: true });
     if (catError) throw catError;
     categories = catRows || [];
@@ -144,8 +218,8 @@ window.astrorafShopReady = (async () => {
         .from('shop_products')
         .select(
           'id,category_id,album_photo_id,sort_order,title_nl,title_en,title_fr,title_de,' +
-          'description_nl,description_en,description_fr,description_de,price_cents,product_number,active,' +
-          'shop_product_images(storage_path,sort_order),shop_product_field_prices(field_id,price_cents)'
+          'description_nl,description_en,description_fr,description_de,price_cents,stock_qty,product_number,active,' +
+          'shop_product_images(id,storage_path,sort_order),shop_product_field_prices(field_id,price_cents,stock_qty)'
         )
         .eq('active', true)
         .order('sort_order', { ascending: true }),
@@ -373,6 +447,11 @@ window.astrorafShopReady = (async () => {
   const shopDetailBack = document.getElementById('shopDetailBack');
   const shopDetailPrev = document.getElementById('shopDetailPrev');
   const shopDetailNext = document.getElementById('shopDetailNext');
+  const shopLightbox = document.getElementById('shopLightbox');
+  const shopLightboxImg = document.getElementById('shopLightboxImg');
+  const shopLightboxClose = document.getElementById('shopLightboxClose');
+  const shopLightboxPrev = document.getElementById('shopLightboxPrev');
+  const shopLightboxNext = document.getElementById('shopLightboxNext');
 
   let selectedMaterial = 'mat';
   let currentVariantRows = [];
@@ -407,10 +486,10 @@ window.astrorafShopReady = (async () => {
     shopVariantRows.innerHTML = '';
     const configured = configuredFieldPrices(product, category);
     const rowDefs = configured.length
-      ? configured.map(({ field, row }) => ({ field, unitCents: row.price_cents }))
-      : [{ field: null, unitCents: product.price_cents ?? 0 }];
+      ? configured.map(({ field, row }) => ({ field, unitCents: row.price_cents, stockQty: row.stock_qty }))
+      : [{ field: null, unitCents: product.price_cents ?? 0, stockQty: product.stock_qty }];
 
-    return rowDefs.map(({ field, unitCents }) => {
+    return rowDefs.map(({ field, unitCents, stockQty }) => {
       const rowEl = document.createElement('div');
       rowEl.className = 'shop-variant-row';
 
@@ -418,6 +497,23 @@ window.astrorafShopReady = (async () => {
       label.className = 'shop-variant-row-label';
       label.textContent = field ? `${field.label} — ${formatEuro(unitCents)}` : formatEuro(unitCents);
       rowEl.appendChild(label);
+
+      // stockQty null/onbekend = niet bijgehouden door de editor -- dan
+      // blijft dit gewoon weg, exact het gedrag van vóór deze functie.
+      if (stockQty !== null && stockQty !== undefined) {
+        const stockNote = document.createElement('span');
+        if (stockQty > 0) {
+          stockNote.className = 'stock-note stock-note--available';
+          stockNote.textContent = `(${stockQty} ${t('stock_available_suffix')})`;
+        } else {
+          const leadTime = categoryLeadTime(category);
+          if (leadTime) {
+            stockNote.className = 'stock-note stock-note--lead-time';
+            stockNote.textContent = `(${leadTime})`;
+          }
+        }
+        if (stockNote.textContent) label.appendChild(stockNote);
+      }
 
       const stepper = document.createElement('div');
       stepper.className = 'qty-stepper';
@@ -440,10 +536,6 @@ window.astrorafShopReady = (async () => {
       stepper.append(decBtn, qtyInput, incBtn);
       rowEl.appendChild(stepper);
 
-      const rowTotal = document.createElement('span');
-      rowTotal.className = 'shop-variant-row-total';
-      rowEl.appendChild(rowTotal);
-
       function currentQty() {
         return Math.max(0, parseInt(qtyInput.value, 10) || 0);
       }
@@ -451,7 +543,6 @@ window.astrorafShopReady = (async () => {
       function refreshRow() {
         const qty = currentQty();
         qtyInput.value = qty;
-        rowTotal.textContent = qty > 0 ? `= ${formatEuro(unitCents * qty)}` : '';
         updateDetailTotal();
       }
 
@@ -549,6 +640,14 @@ window.astrorafShopReady = (async () => {
     if (shopDetailPrev) shopDetailPrev.hidden = !showNav;
     if (shopDetailNext) shopDetailNext.hidden = !showNav;
 
+    // Als de grote lightbox al open staat (bv. je navigeerde met de
+    // pijltjestoetsen terwijl je ingezoomd was), meteen mee bijwerken.
+    if (shopLightboxImg && shopLightbox && !shopLightbox.hidden) {
+      shopLightboxImg.src = currentImages[currentImageIndex];
+      if (shopLightboxPrev) shopLightboxPrev.hidden = !showNav;
+      if (shopLightboxNext) shopLightboxNext.hidden = !showNav;
+    }
+
     sizePreviewToImage();
   }
 
@@ -556,6 +655,24 @@ window.astrorafShopReady = (async () => {
     if (!currentImages.length) return;
     currentImageIndex = (index + currentImages.length) % currentImages.length;
     renderCurrentImage();
+  }
+
+  // Klikken op de foto zelf (niet op de pijltjes ernaast) toont ze in het
+  // groot, zelfde lightbox-opmaak als bij de albums.
+  function openShopLightbox() {
+    if (!shopLightbox || !shopLightboxImg || !currentImages.length) return;
+    shopLightboxImg.src = currentImages[currentImageIndex];
+    shopLightboxImg.alt = shopDetailImg ? shopDetailImg.alt : '';
+    const showNav = currentImages.length > 1;
+    if (shopLightboxPrev) shopLightboxPrev.hidden = !showNav;
+    if (shopLightboxNext) shopLightboxNext.hidden = !showNav;
+    shopLightbox.hidden = false;
+  }
+
+  function closeShopLightbox() {
+    if (!shopLightbox) return;
+    shopLightbox.hidden = true;
+    shopLightboxImg.src = '';
   }
 
   function openProductDetail(product, category, images) {
@@ -590,6 +707,7 @@ window.astrorafShopReady = (async () => {
     shopDetail.hidden = true;
     shopSections.hidden = false;
     if (shopEmpty) shopEmpty.hidden = shopSections.children.length > 0;
+    closeShopLightbox();
   }
 
   if (shopDetailBack) shopDetailBack.addEventListener('click', closeProductDetail);
@@ -600,8 +718,18 @@ window.astrorafShopReady = (async () => {
   }
   if (shopDetailPrev) shopDetailPrev.addEventListener('click', () => showImageAtIndex(currentImageIndex - 1));
   if (shopDetailNext) shopDetailNext.addEventListener('click', () => showImageAtIndex(currentImageIndex + 1));
+  if (shopDetailImg) shopDetailImg.addEventListener('click', openShopLightbox);
+  if (shopLightboxClose) shopLightboxClose.addEventListener('click', closeShopLightbox);
+  if (shopLightboxPrev) shopLightboxPrev.addEventListener('click', () => showImageAtIndex(currentImageIndex - 1));
+  if (shopLightboxNext) shopLightboxNext.addEventListener('click', () => showImageAtIndex(currentImageIndex + 1));
+  if (shopLightbox) {
+    shopLightbox.addEventListener('click', (e) => {
+      if (e.target === shopLightbox) closeShopLightbox();
+    });
+  }
 
   document.addEventListener('keydown', (e) => {
+    if (shopLightbox && !shopLightbox.hidden && e.key === 'Escape') { closeShopLightbox(); return; }
     if (shopDetail.hidden) return;
     if (e.key === 'ArrowRight') showImageAtIndex(currentImageIndex + 1);
     if (e.key === 'ArrowLeft') showImageAtIndex(currentImageIndex - 1);
@@ -701,6 +829,7 @@ window.astrorafShopReady = (async () => {
 
     const form = document.createElement('form');
     form.className = 'checkout-form';
+    form.id = `shopProductForm-${product ? product.id : 'new'}`;
 
     // Rubriek kiezen/aanmaken
     const categoryField = document.createElement('label');
@@ -793,17 +922,22 @@ window.astrorafShopReady = (async () => {
     // Prijs per variant-veld van de gekozen rubriek (vervangt de vlakke
     // prijs hierboven zodra de rubriek eigen velden heeft).
     const priceCentsFieldWrapper = textInputs.price_cents.parentElement;
+    const flatStockStepper = buildStockStepper(isEdit ? product.stock_qty : null);
+    priceCentsFieldWrapper.insertAdjacentElement('afterend', flatStockStepper.wrapper);
     const priceFieldsContainer = document.createElement('div');
-    form.insertBefore(priceFieldsContainer, priceCentsFieldWrapper.nextSibling);
+    form.insertBefore(priceFieldsContainer, flatStockStepper.wrapper.nextSibling);
     let fieldPriceInputs = {};
+    let fieldStockSteppers = {};
 
     function renderFieldPriceInputs(categoryId) {
       priceFieldsContainer.innerHTML = '';
       fieldPriceInputs = {};
+      fieldStockSteppers = {};
       const fields = categoryId && categoryId !== '__new__'
         ? (categoryFieldsById[categoryId] || []).filter((f) => f.field_type === 'variant').slice().sort((a, b) => a.sort_order - b.sort_order)
         : [];
       priceCentsFieldWrapper.hidden = fields.length > 0;
+      flatStockStepper.wrapper.hidden = fields.length > 0;
 
       fields.forEach((field) => {
         const wrapper = document.createElement('label');
@@ -817,12 +951,54 @@ window.astrorafShopReady = (async () => {
         wrapper.append(span, input);
         priceFieldsContainer.appendChild(wrapper);
         fieldPriceInputs[field.id] = input;
+
+        const stockStepper = buildStockStepper(existing ? existing.stock_qty : null);
+        priceFieldsContainer.appendChild(stockStepper.wrapper);
+        fieldStockSteppers[field.id] = stockStepper;
       });
     }
 
     function syncFieldsBtnState() {
       const val = categorySelect.value;
       categoryFieldsBtn.disabled = !val || val === '__new__';
+    }
+
+    // Productietijd van de GEKOZEN rubriek (bv. "3 weken") -- getoond op de
+    // shoppagina i.p.v. de groene voorraad-badge zodra een type/artikel op
+    // 0 staat. Hier naast de voorraad zelf, want dat is het moment waarop je
+    // dit nodig hebt -- niet verstopt in een apart "Velden beheren"-scherm.
+    const leadTimeContainer = document.createElement('div');
+    form.insertBefore(leadTimeContainer, priceFieldsContainer.nextSibling);
+    let leadTimeInputs = {};
+
+    // Geen eigen opslaan-knop hier -- de velden worden gewoon mee bewaard
+    // door de ene opslaan-knop onderaan het hele formulier.
+    function renderLeadTimeInputs(categoryId) {
+      leadTimeContainer.innerHTML = '';
+      leadTimeInputs = {};
+      const cat = categories.find((c) => c.id === categoryId);
+      if (!cat) return;
+
+      const heading = document.createElement('p');
+      heading.className = 'admin-status';
+      heading.textContent = `Productietijd bij 0 voorraad voor rubriek "${cat.name_nl}" (optioneel, leeg = geen melding):`;
+      leadTimeContainer.appendChild(heading);
+
+      [['lead_time_nl', 'Productietijd (NL)'], ['lead_time_en', 'Productietijd (EN)'], ['lead_time_fr', 'Productietijd (FR)'], ['lead_time_de', 'Productietijd (DE)']]
+        .forEach(([key, labelText]) => {
+          const field = document.createElement('label');
+          field.className = 'form-field';
+          const span = document.createElement('span');
+          span.textContent = labelText;
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.maxLength = 40;
+          input.placeholder = key === 'lead_time_nl' ? 'bv. 3 weken' : '';
+          input.value = cat[key] || '';
+          field.append(span, input);
+          leadTimeContainer.appendChild(field);
+          leadTimeInputs[key] = input;
+        });
     }
 
     categoryFieldsBtn.addEventListener('click', () => {
@@ -833,11 +1009,13 @@ window.astrorafShopReady = (async () => {
     categorySelect.addEventListener('change', () => {
       syncNewCategoryVisibility();
       renderFieldPriceInputs(categorySelect.value);
+      renderLeadTimeInputs(categorySelect.value);
       syncFieldsBtnState();
     });
     if (!categories.length) categorySelect.value = '__new__';
     syncNewCategoryVisibility();
     renderFieldPriceInputs(categorySelect.value);
+    renderLeadTimeInputs(categorySelect.value);
     syncFieldsBtnState();
 
     // Optionele basisfoto (zoeken op bijschrift)
@@ -845,7 +1023,7 @@ window.astrorafShopReady = (async () => {
     const photoField = document.createElement('div');
     photoField.className = 'form-field';
     const photoLabel = document.createElement('span');
-    photoLabel.textContent = 'Basisfoto (optioneel, enkel voor eigen referentie)';
+    photoLabel.textContent = 'Koppel artikel met bestaande albumfoto (optioneel, enkel voor eigen referentie)';
     const photoSearchRow = document.createElement('div');
     photoSearchRow.className = 'shop-photo-search-row';
     const photoSearchInput = document.createElement('input');
@@ -919,32 +1097,122 @@ window.astrorafShopReady = (async () => {
       if (!photos?.length) photoResults.textContent = 'Geen foto\'s gevonden.';
     });
 
-    // Mockup-foto's
-    const mockupField = document.createElement('label');
+    // Mockup-foto's -- opgebouwd als een eigen lijst (i.p.v. enkel het kale
+    // bestandskiezer-element) zodat je voor het opslaan nog foto's kan
+    // toevoegen/verwijderen/herordenen, ook als je de kiezer meermaals open
+    // doet (anders vervangt elke nieuwe keuze gewoon de vorige).
+    const mockupField = document.createElement('div');
     mockupField.className = 'form-field';
     const mockupSpan = document.createElement('span');
     mockupSpan.textContent = "Mockup-foto's (bv. deze foto gedrukt op een T-shirt) — voeg er gerust 2 of meer toe";
-    const mockupInput = document.createElement('input');
-    mockupInput.type = 'file';
-    mockupInput.accept = 'image/jpeg,image/png,image/webp';
-    mockupInput.multiple = true;
-    if (!isEdit) mockupInput.required = true;
     mockupField.appendChild(mockupSpan);
-    mockupField.appendChild(mockupInput);
+
+    const mockupPickBtn = document.createElement('button');
+    mockupPickBtn.type = 'button';
+    mockupPickBtn.className = 'back-link shop-manage-fields-btn';
+    mockupPickBtn.textContent = "Foto's kiezen...";
+    mockupField.appendChild(mockupPickBtn);
+
+    const mockupFilePicker = document.createElement('input');
+    mockupFilePicker.type = 'file';
+    mockupFilePicker.accept = 'image/jpeg,image/png,image/webp';
+    mockupFilePicker.multiple = true;
+    mockupFilePicker.hidden = true;
+    mockupField.appendChild(mockupFilePicker);
+
+    const mockupList = document.createElement('div');
+    mockupList.className = 'shop-mockup-list';
+    mockupField.appendChild(mockupList);
+
     form.appendChild(mockupField);
 
+    let pendingMockupFiles = [];
+    let dragMockupIndex = null;
+
+    function renderMockupList() {
+      mockupList.innerHTML = '';
+      pendingMockupFiles.forEach((entry, index) => {
+        const row = document.createElement('div');
+        row.className = 'shop-mockup-row';
+        row.draggable = true;
+
+        const handle = document.createElement('span');
+        handle.className = 'shop-category-field-handle';
+        handle.setAttribute('aria-label', 'Verslepen om volgorde te wijzigen');
+        handle.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>';
+        row.appendChild(handle);
+
+        const thumb = document.createElement('img');
+        thumb.className = 'shop-mockup-thumb';
+        thumb.src = entry.previewUrl;
+        row.appendChild(thumb);
+
+        const name = document.createElement('span');
+        name.className = 'shop-mockup-name';
+        name.textContent = entry.file.name;
+        row.appendChild(name);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'shop-category-field-remove';
+        removeBtn.setAttribute('aria-label', 'Foto verwijderen');
+        removeBtn.innerHTML = trashSvg();
+        removeBtn.addEventListener('click', () => {
+          URL.revokeObjectURL(entry.previewUrl);
+          pendingMockupFiles.splice(index, 1);
+          renderMockupList();
+        });
+        row.appendChild(removeBtn);
+
+        row.addEventListener('dragstart', () => {
+          dragMockupIndex = index;
+          row.classList.add('is-dragging');
+        });
+        row.addEventListener('dragend', () => row.classList.remove('is-dragging'));
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (dragMockupIndex !== null && dragMockupIndex !== index) row.classList.add('is-drag-over');
+        });
+        row.addEventListener('dragleave', () => row.classList.remove('is-drag-over'));
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('is-drag-over');
+          if (dragMockupIndex === null || dragMockupIndex === index) return;
+          const [moved] = pendingMockupFiles.splice(dragMockupIndex, 1);
+          pendingMockupFiles.splice(index, 0, moved);
+          dragMockupIndex = null;
+          renderMockupList();
+        });
+
+        mockupList.appendChild(row);
+      });
+    }
+
+    mockupPickBtn.addEventListener('click', () => mockupFilePicker.click());
+    mockupFilePicker.addEventListener('change', () => {
+      Array.from(mockupFilePicker.files || []).forEach((file) => {
+        pendingMockupFiles.push({ file, previewUrl: URL.createObjectURL(file) });
+      });
+      mockupFilePicker.value = '';
+      renderMockupList();
+    });
+
+    // Knop + statusregel staan NIET in het formulier zelf -- ze worden
+    // helemaal onderaan het paneel geplaatst (zie panel.appendChild
+    // hieronder), onder de bestaande mockup-foto's. Het "form"-attribuut
+    // koppelt de knop toch aan dit formulier, inclusief validatie/submit.
     const submitBtn = document.createElement('button');
     submitBtn.type = 'submit';
     submitBtn.className = 'checkout-submit';
     submitBtn.textContent = isEdit ? 'Opslaan' : 'Artikel aanmaken';
-    form.appendChild(submitBtn);
+    submitBtn.setAttribute('form', form.id);
 
     const status = document.createElement('p');
     status.className = 'admin-status';
-    form.appendChild(status);
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isEdit && !pendingMockupFiles.length) { status.textContent = 'Voeg minstens 1 mockup-foto toe.'; return; }
       submitBtn.disabled = true;
       try {
         let categoryId = categorySelect.value;
@@ -970,12 +1238,29 @@ window.astrorafShopReady = (async () => {
           categoryId = newCategory.id;
         }
 
+        // Productietijd van de rubriek wordt mee bewaard door deze ene knop
+        // (geen apart "Productietijd opslaan"-knopje) -- leeg bij een nieuwe
+        // rubriek, want die bestaat nog niet op het moment dat de velden
+        // gebouwd werden; gewoon op een volgende bewerking in te vullen.
+        if (Object.keys(leadTimeInputs).length) {
+          const leadTimeUpdates = {};
+          Object.keys(leadTimeInputs).forEach((key) => { leadTimeUpdates[key] = leadTimeInputs[key].value.trim() || null; });
+          const { error: leadTimeError } = await supabaseClient.from('shop_categories').update(leadTimeUpdates).eq('id', categoryId);
+          if (leadTimeError) throw leadTimeError;
+          const cat = categories.find((c) => c.id === categoryId);
+          if (cat) Object.assign(cat, leadTimeUpdates);
+        }
+
         const fields = {};
         Object.keys(textInputs).forEach((key) => {
           fields[key] = key === 'price_cents'
             ? eurosToCents(textInputs[key].value)
             : textInputs[key].value.trim() || null;
         });
+        // Enkel betekenisvol zolang de rubriek geen eigen variant-velden heeft
+        // (zie flatStockStepper.wrapper.hidden hierboven) -- anders blijft dit
+        // gewoon ongebruikt staan in de database, de velden-stock geldt dan.
+        fields.stock_qty = flatStockStepper.getValue();
 
         let savedProduct;
         if (isEdit) {
@@ -1002,6 +1287,7 @@ window.astrorafShopReady = (async () => {
           product_id: savedProduct.id,
           field_id: fieldId,
           price_cents: eurosToCents(input.value),
+          stock_qty: fieldStockSteppers[fieldId] ? fieldStockSteppers[fieldId].getValue() : null,
         }));
         if (fieldPriceRows.length) {
           const { error: fieldPriceError } = await supabaseClient.from('shop_product_field_prices').insert(fieldPriceRows);
@@ -1015,18 +1301,17 @@ window.astrorafShopReady = (async () => {
             .then(() => {}, () => {}); // dubbele koppeling (al gelinkt) stil negeren
         }
 
-        const files = Array.from(mockupInput.files || []);
-        if (files.length) {
+        if (pendingMockupFiles.length) {
           const { count } = await supabaseClient
             .from('shop_product_images')
             .select('id', { count: 'exact', head: true })
             .eq('product_id', savedProduct.id);
           const base = count || 0;
-          for (let i = 0; i < files.length; i += 1) {
-            status.textContent = `Mockup-foto ${i + 1}/${files.length} comprimeren...`;
-            const compressed = await compressImage(files[i]);
+          for (let i = 0; i < pendingMockupFiles.length; i += 1) {
+            status.textContent = `Mockup-foto ${i + 1}/${pendingMockupFiles.length} comprimeren...`;
+            const compressed = await compressImage(pendingMockupFiles[i].file);
             const path = `shop/${categoryId}/${crypto.randomUUID()}.jpg`;
-            status.textContent = `Mockup-foto ${i + 1}/${files.length} uploaden...`;
+            status.textContent = `Mockup-foto ${i + 1}/${pendingMockupFiles.length} uploaden...`;
             const { error: uploadError } = await supabaseClient.storage
               .from(STORAGE_BUCKET)
               .upload(path, compressed, { contentType: 'image/jpeg' });
@@ -1069,7 +1354,19 @@ window.astrorafShopReady = (async () => {
           removeShopProductImage(image, () => window.location.reload())));
         imagesGrid.appendChild(thumb);
       });
+    }
 
+    // Helemaal onderaan: de opslaan-knop staat na de bestaande mockup-foto's
+    // (zie het "form"-attribuut hierboven), de verwijderknop blijft als
+    // allerlaatste (destructieve actie, bewust niet vóór "Opslaan"). Rechts
+    // uitgelijnd, net als de "Zoeken"-knop bij de basisfoto hierboven.
+    const submitRow = document.createElement('div');
+    submitRow.className = 'shop-save-row';
+    submitRow.appendChild(submitBtn);
+    panel.appendChild(submitRow);
+    panel.appendChild(status);
+
+    if (isEdit) {
       const deleteBtn = document.createElement('button');
       deleteBtn.type = 'button';
       deleteBtn.className = 'shop-edit-remove-all';
@@ -1206,6 +1503,70 @@ window.astrorafShopReady = (async () => {
 
   function openCategoryFieldsModal(category, onFieldsChanged) {
     const { panel } = buildModal(`Prijsvelden "${category.name_nl}"`);
+
+    // Productietijd van de rubriek (bv. "3 weken") -- dezelfde velden als in
+    // het artikelformulier (renderLeadTimeInputs), maar hier met een eigen
+    // opslaan-knop, zodat je de standaardwaarde ook kan wijzigen zonder een
+    // artikel te moeten aanmaken/bewerken.
+    const leadTimeHeading = document.createElement('p');
+    leadTimeHeading.className = 'admin-status';
+    leadTimeHeading.textContent = 'Productietijd bij 0 voorraad (optioneel, leeg = geen melding):';
+    panel.appendChild(leadTimeHeading);
+
+    const leadTimeForm = document.createElement('form');
+    leadTimeForm.className = 'checkout-form';
+    const leadTimeInputs = {};
+    [['lead_time_nl', 'Productietijd (NL)'], ['lead_time_en', 'Productietijd (EN)'], ['lead_time_fr', 'Productietijd (FR)'], ['lead_time_de', 'Productietijd (DE)']]
+      .forEach(([key, labelText]) => {
+        const field = document.createElement('label');
+        field.className = 'form-field';
+        const span = document.createElement('span');
+        span.textContent = labelText;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 40;
+        input.placeholder = key === 'lead_time_nl' ? 'bv. 3 weken' : '';
+        input.value = category[key] || '';
+        field.append(span, input);
+        leadTimeForm.appendChild(field);
+        leadTimeInputs[key] = input;
+      });
+
+    const leadTimeSaveBtn = document.createElement('button');
+    leadTimeSaveBtn.type = 'submit';
+    leadTimeSaveBtn.className = 'checkout-submit';
+    leadTimeSaveBtn.textContent = 'Productietijd opslaan';
+    leadTimeForm.appendChild(leadTimeSaveBtn);
+
+    const leadTimeStatus = document.createElement('p');
+    leadTimeStatus.className = 'admin-status';
+    leadTimeForm.appendChild(leadTimeStatus);
+
+    leadTimeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      leadTimeSaveBtn.disabled = true;
+      try {
+        const updates = {};
+        Object.keys(leadTimeInputs).forEach((key) => { updates[key] = leadTimeInputs[key].value.trim() || null; });
+        const { error } = await supabaseClient.from('shop_categories').update(updates).eq('id', category.id);
+        if (error) throw error;
+        Object.assign(category, updates);
+        if (onFieldsChanged) onFieldsChanged();
+        leadTimeStatus.textContent = 'Opgeslagen.';
+      } catch (err) {
+        console.error('AstroRaf: productietijd opslaan mislukt', err);
+        leadTimeStatus.textContent = `Mislukt: ${err.message || err}`;
+      } finally {
+        leadTimeSaveBtn.disabled = false;
+      }
+    });
+
+    panel.appendChild(leadTimeForm);
+
+    const fieldsHeading = document.createElement('p');
+    fieldsHeading.className = 'admin-status';
+    fieldsHeading.textContent = 'Prijsvelden:';
+    panel.appendChild(fieldsHeading);
 
     const list = document.createElement('div');
     list.className = 'shop-category-fields-list';
@@ -1488,6 +1849,26 @@ window.astrorafShopReady = (async () => {
       renderFiltered(ids);
     }
   }
+
+  // Na een betaalde bestelling (zie cart.js, handleOrderReturn) roept dit de
+  // shopgegevens opnieuw op -- de voorraad/stock-badges staan anders nog op
+  // de waarde van bij het laden van de pagina (ruim vóór de webhook de
+  // voorraad al kon aftrekken) tot een handmatige herlaad.
+  async function refreshShopData() {
+    try {
+      await loadData();
+      if (currentProduct) {
+        const found = findProductById(currentProduct.id);
+        if (found) openProductDetail(found.product, found.category, productImageUrls(found.product));
+      } else {
+        buildAll();
+      }
+      window.astrorafShopPricing = { categoryFields: categoryFieldsById };
+    } catch (e) {
+      console.error('AstroRaf: shopgegevens herladen mislukt', e);
+    }
+  }
+  window.astrorafShopRefresh = refreshShopData;
 
   try {
     isEditor = await checkIsEditor();
