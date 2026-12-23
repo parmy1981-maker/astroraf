@@ -23,7 +23,6 @@ function accountLabelFor(key) {
 
 const accountLink = document.getElementById('accountLink');
 const accountEmailEl = document.getElementById('accountEmail');
-const visitorCountEl = document.getElementById('visitorCount');
 let accountIsLoggedIn = false;
 
 // Willekeurige, lokale id per bezoeker (geen IP/persoonsgegevens) om unieke
@@ -54,17 +53,6 @@ async function logVisit() {
   if (error && error.code !== '23505') {
     console.error('AstroRaf: bezoek loggen mislukt', error);
   }
-}
-
-function renderVisitorCount(stats) {
-  if (!visitorCountEl) return;
-  if (!accountIsLoggedIn || !stats) {
-    visitorCountEl.hidden = true;
-    visitorCountEl.textContent = '';
-    return;
-  }
-  visitorCountEl.textContent = `${stats.total_visitors} bezoekers (${stats.visitors_today} vandaag)`;
-  visitorCountEl.hidden = false;
 }
 
 function renderAccountLabel() {
@@ -120,8 +108,6 @@ async function initAccountNav() {
   if (accountIsLoggedIn) {
     accountLink.setAttribute('href', '#');
     accountLink.addEventListener('click', accountLogoutClick);
-    const { data: stats } = await accountSupabase.rpc('get_visitor_stats');
-    renderVisitorCount(Array.isArray(stats) ? stats[0] : stats);
   } else {
     accountLink.addEventListener('click', accountLoginClick);
   }
