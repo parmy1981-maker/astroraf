@@ -264,7 +264,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'material-btn checkout-method-btn';
-        btn.textContent = method.label;
+        if (method.icon) {
+          const icon = document.createElement('img');
+          icon.src = method.icon;
+          icon.alt = '';
+          btn.appendChild(icon);
+        }
+        btn.appendChild(document.createTextNode(method.label));
         btn.addEventListener('click', () => {
           checkoutMethods.querySelectorAll('.checkout-method-btn').forEach((b) => b.classList.remove('is-active'));
           btn.classList.add('is-active');
@@ -282,10 +288,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function showCheckoutStatus(message) {
+  function showCheckoutStatus(message, isError = true) {
     if (!checkoutStatusMessage) return;
     checkoutStatusMessage.hidden = !message;
     checkoutStatusMessage.textContent = message || '';
+    checkoutStatusMessage.classList.toggle('is-error', Boolean(message) && isError);
   }
 
   function openCheckoutModal() {

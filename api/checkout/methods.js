@@ -18,7 +18,11 @@ export default async function handler(req, res) {
     });
     if (!mollieRes.ok) throw new Error(await mollieRes.text());
     const body = await mollieRes.json();
-    const methods = (body._embedded?.methods || []).map((m) => ({ id: m.id, label: m.description }));
+    const methods = (body._embedded?.methods || []).map((m) => ({
+      id: m.id,
+      label: m.description,
+      icon: m.image?.svg || m.image?.size2x || null,
+    }));
     res.status(200).json({ methods });
   } catch (err) {
     console.error('checkout/methods: Mollie-methodes ophalen mislukt', err);

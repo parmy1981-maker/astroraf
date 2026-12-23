@@ -450,6 +450,12 @@ img { max-width: 100%; display: block; }
   text-align: center;
 }
 
+.checkout-form-note.is-error {
+  color: #ff5d7a;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
 /* ---------- Hero ---------- */
 .hero {
   position: relative;
@@ -1188,6 +1194,18 @@ img { max-width: 100%; display: block; }
 }
 
 .material-btn:hover { color: var(--text); }
+
+.checkout-method-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.checkout-method-btn img {
+  width: 28px;
+  height: 21px;
+  object-fit: contain;
+}
 
 .material-btn.is-active {
   border-color: var(--accent);
