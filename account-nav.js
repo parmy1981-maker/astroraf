@@ -113,6 +113,8 @@ async function initAccountNav() {
   renderAccountLabel();
   renderAccountEmail(session?.user?.email || null);
 
+  await logVisit();
+
   if (accountIsLoggedIn) {
     accountLink.setAttribute('href', '#');
     accountLink.addEventListener('click', accountLogoutClick);
@@ -121,8 +123,6 @@ async function initAccountNav() {
   } else {
     accountLink.addEventListener('click', accountLoginClick);
   }
-
-  logVisit();
 }
 
 document.addEventListener('astroraf-lang-changed', renderAccountLabel);

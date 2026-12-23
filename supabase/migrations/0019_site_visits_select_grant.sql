@@ -1,0 +1,11 @@
+-- AstroRaf.be — "permission denied for table site_visits" bij het loggen
+-- van een bezoek (upsert met on_conflict/ignore-duplicates).
+--
+-- PostgREST heeft voor een upsert met "Prefer: resolution=ignore-duplicates"
+-- ook SELECT-rechten op de tabel nodig (naast INSERT), ongeacht of de
+-- aanroeper effectief iets teruggeeft -- zelfde terugkerend patroon als bij
+-- shop_orders/keep_alive_log/access_requests (nieuwe tabellen krijgen nooit
+-- automatisch GRANTs). RLS blijft de bezoeker-rijen zelf alsnog volledig
+-- afschermen: er is geen enkele SELECT-policy op site_visits, dus deze GRANT
+-- geeft op zich geen leesrechten, enkel PostgREST mag intern de check doen.
+grant select on public.site_visits to anon, authenticated;
