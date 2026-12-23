@@ -23,7 +23,47 @@ function accountLabelFor(key) {
 
 const accountLink = document.getElementById('accountLink');
 const accountEmailEl = document.getElementById('accountEmail');
+const visitorCountEl = document.getElementById('visitorCount');
 let accountIsLoggedIn = false;
+
+// Willekeurige, lokale id per bezoeker (geen IP/persoonsgegevens) om unieke
+// bezoekers te tellen. Eén insert-poging per dag per tabblad-sessie volstaat,
+// de database negeert toch elke extra poging dezelfde dag (zie 0018).
+const VISITOR_KEY_STORAGE = 'astroraf-visitor-key';
+
+function getVisitorKey() {
+  let key = localStorage.getItem(VISITOR_KEY_STORAGE);
+  if (!key) {
+    key = crypto.randomUUID();
+    localStorage.setItem(VISITOR_KEY_STORAGE, key);
+  }
+  return key;
+}
+
+async function logVisit() {
+  const today = new Date().toISOString().slice(0, 10);
+  const sessionFlag = `astroraf-visit-logged-${today}`;
+  if (sessionStorage.getItem(sessionFlag)) return;
+  sessionStorage.setItem(sessionFlag, '1');
+  try {
+    await accountSupabase
+      .from('site_visits')
+      .upsert({ visitor_key: getVisitorKey() }, { onConflict: 'visitor_key,day', ignoreDuplicates: true });
+  } catch (e) {
+    console.error('AstroRaf: bezoek loggen mislukt', e);
+  }
+}
+
+function renderVisitorCount(stats) {
+  if (!visitorCountEl) return;
+  if (!accountIsLoggedIn || !stats) {
+    visitorCountEl.hidden = true;
+    visitorCountEl.textContent = '';
+    return;
+  }
+  visitorCountEl.textContent = `${stats.total_visitors} bezoekers (${stats.visitors_today} vandaag)`;
+  visitorCountEl.hidden = false;
+}
 
 function renderAccountLabel() {
   if (!accountLink) return;
@@ -76,9 +116,13 @@ async function initAccountNav() {
   if (accountIsLoggedIn) {
     accountLink.setAttribute('href', '#');
     accountLink.addEventListener('click', accountLogoutClick);
+    const { data: stats } = await accountSupabase.rpc('get_visitor_stats');
+    renderVisitorCount(Array.isArray(stats) ? stats[0] : stats);
   } else {
     accountLink.addEventListener('click', accountLoginClick);
   }
+
+  logVisit();
 }
 
 document.addEventListener('astroraf-lang-changed', renderAccountLabel);
