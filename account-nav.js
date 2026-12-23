@@ -99,6 +99,12 @@ async function initAccountNav() {
   if (hasGoogleSession) {
     const { data: isEditor } = await accountSupabase.rpc('is_editor');
     accountIsLoggedIn = Boolean(isEditor);
+    // Enkel UPDATE op onze eigen tabellen (zie 0020) -- geeft niemand die nog
+    // nooit editor was of nooit een toegangsaanvraag indiende zichtbaarheid
+    // in het gebruikersbeheer-paneel, vervangt enkel de laatste-logindatum.
+    accountSupabase.rpc('touch_login').then(({ error }) => {
+      if (error) console.error('AstroRaf: login-moment bijwerken mislukt', error);
+    });
   }
   renderAccountLabel();
   renderAccountEmail(session?.user?.email || null);
