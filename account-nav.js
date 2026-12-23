@@ -45,12 +45,14 @@ async function logVisit() {
   const sessionFlag = `astroraf-visit-logged-${today}`;
   if (sessionStorage.getItem(sessionFlag)) return;
   sessionStorage.setItem(sessionFlag, '1');
-  try {
-    await accountSupabase
-      .from('site_visits')
-      .upsert({ visitor_key: getVisitorKey() }, { onConflict: 'visitor_key,day', ignoreDuplicates: true });
-  } catch (e) {
-    console.error('AstroRaf: bezoek loggen mislukt', e);
+  // Gewone insert i.p.v. upsert/on_conflict: Postgres RLS vereist voor een
+  // "ON CONFLICT DO NOTHING" ook een SELECT-policy om het conflict te mogen
+  // checken (los van een gewone GRANT) -- die policy willen we net niet
+  // toevoegen (zie 0018). De verwachte dubbele-rij-fout (23505, al gelogd
+  // vandaag) is dus geen echte fout en wordt genegeerd.
+  const { error } = await accountSupabase.from('site_visits').insert({ visitor_key: getVisitorKey() });
+  if (error && error.code !== '23505') {
+    console.error('AstroRaf: bezoek loggen mislukt', error);
   }
 }
 
