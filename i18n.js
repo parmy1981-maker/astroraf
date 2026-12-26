@@ -21,6 +21,13 @@ const translations = {
     album_search_placeholder: `Zoek een album of auteur...`,
     album_search_empty: `Geen albums gevonden.`,
     albums_login_hint: `Wens je je eigen foto's toe te voegen als een album of aan de shop? Vraag je persoonlijke google login aan, onderaan de menu "Inloggen".`,
+    newsletter_text: `Wil je als eerste weten wanneer er een nieuw album online staat?\nLaat je e‑mailadres achter en we houden je op de hoogte.`,
+    newsletter_placeholder: `Je e-mailadres`,
+    newsletter_submit: `Verzenden`,
+    newsletter_success: `Bedankt! Je bent ingeschreven. Binnen enkele minuten ontvang je een welkomstmail; kijk eventueel ook in je map met ongewenste e-mail.`,
+    newsletter_invalid: `Vul een geldig e-mailadres in.`,
+    newsletter_error: `Inschrijven is niet gelukt. Probeer het later opnieuw.`,
+    newsletter_note: `We gebruiken je adres enkel om nieuwe albums te melden. Uitschrijven kan altijd via de uitschrijflink van de ontvangen mails.`,
     stub_shop_title: `Shop`,
     shop_specials_title: `Specials`,
     shop_empty: `Binnenkort verschijnen hier de eerste producten.`,
@@ -139,13 +146,14 @@ const translations = {
         <li><strong>Likes op foto's:</strong> om misbruik tegen te gaan (bv. automatisch massaal liken), houden we per like een anonieme sessie-ID, je IP-adres en je land bij. Dit gebeurt op basis van ons gerechtvaardigd belang om de werking van de website te beschermen; we gebruiken dit niet voor profilering of reclame.</li>
         <li><strong>Toegangsaanvragen tot het beheerpaneel:</strong> naam, e-mailadres en eventueel bericht, enkel om jouw aanvraag te kunnen beoordelen en beantwoorden.</li>
         <li><strong>Technische/functionele gegevens in je browser:</strong> je taalkeuze en de inhoud van je winkelmandje worden lokaal in je browser bewaard (geen reclame- of trackingcookies); als je inlogt als beheerder, bewaart je browser ook een inlogsessie.</li>
+        <li><strong>Berichten over nieuwe albums:</strong> als je je hiervoor inschrijft, bewaren we je e-mailadres en taalkeuze om je een welkomstmail en berichten over nieuwe albums te sturen. Dit gebeurt op basis van je toestemming. Je kan je altijd uitschrijven via de link in de e-mail; je adres wordt dan verwijderd.</li>
       </ul>
 
       <h3>3. Hoe lang bewaren we je gegevens?</h3>
       <p>We bewaren bestelgegevens zolang wettelijk vereist (o.a. boekhoudkundige verplichtingen, doorgaans 7 jaar), en andere gegevens niet langer dan nodig voor het doel waarvoor ze verzameld werden.</p>
 
       <h3>4. Met wie delen we je gegevens?</h3>
-      <p>We schakelen enkele dienstverleners in die je gegevens uitsluitend in onze opdracht verwerken: Mollie (betalingen), Supabase (databank), Vercel (webhosting), Resend (transactionele e-mails) en Cloudflare (beveiliging/detectie van je land). We verkopen je gegevens nooit aan derden.</p>
+      <p>We schakelen enkele dienstverleners in die je gegevens uitsluitend in onze opdracht verwerken: Mollie (betalingen), Supabase (databank), Vercel (webhosting), Resend (verzenden van e-mails) en Cloudflare (beveiliging/detectie van je land). We verkopen je gegevens nooit aan derden.</p>
 
       <h3>5. Jouw rechten</h3>
       <p>Je hebt het recht op inzage, verbetering, verwijdering en beperking van je gegevens, en je kan bezwaar maken tegen verwerking op basis van ons gerechtvaardigd belang. Contacteer ons via <a href="mailto:info@astroraf.be">info@astroraf.be</a>. Je kan ook steeds een klacht indienen bij de Belgische Gegevensbeschermingsautoriteit (<a href="https://www.gegevensbeschermingsautoriteit.be" target="_blank" rel="noopener noreferrer">gegevensbeschermingsautoriteit.be</a>).</p>
@@ -153,7 +161,7 @@ const translations = {
       <h3>6. Beveiliging</h3>
       <p>We nemen redelijke technische en organisatorische maatregelen om je gegevens te beschermen tegen verlies of onrechtmatige toegang.</p>
 
-      <p class="legal-updated">Laatst bijgewerkt: november 2026.</p>
+      <p class="legal-updated">Laatst bijgewerkt: december 2026.</p>
     `,
   },
   en: {
@@ -175,6 +183,13 @@ const translations = {
     album_search_placeholder: `Search for an album or author...`,
     album_search_empty: `No albums found.`,
     albums_login_hint: `Want to add your own photos to an album or to the shop? Request your personal Google login via the "Login" menu at the bottom.`,
+    newsletter_text: `Want to be the first to know when a new album goes online?\nLeave your e‑mail address and we'll keep you posted.`,
+    newsletter_placeholder: `Your e-mail address`,
+    newsletter_submit: `Send`,
+    newsletter_success: `Thank you! You are signed up. You will receive a welcome e-mail within a few minutes; please check your spam folder too.`,
+    newsletter_invalid: `Please enter a valid e-mail address.`,
+    newsletter_error: `Signing up did not work. Please try again later.`,
+    newsletter_note: `We only use your address to announce new albums. You can unsubscribe at any time via the unsubscribe link in the e‑mails you receive.`,
     stub_shop_title: `Shop`,
     shop_specials_title: `Specials`,
     shop_empty: `The first products will appear here soon.`,
@@ -296,13 +311,14 @@ const translations = {
         <li><strong>Likes on photos:</strong> to prevent abuse (e.g. automated mass liking), we keep an anonymous session ID, your IP address and your country for each like. This is based on our legitimate interest in protecting the website's operation; we do not use this for profiling or advertising.</li>
         <li><strong>Access requests for the admin panel:</strong> name, e-mail address and an optional message, solely to review and respond to your request.</li>
         <li><strong>Technical/functional data in your browser:</strong> your language choice and the contents of your shopping cart are stored locally in your browser (no advertising or tracking cookies); if you log in as an administrator, your browser also stores a login session.</li>
+        <li><strong>Messages about new albums:</strong> if you sign up for these, we keep your e-mail address and language choice to send you a welcome e-mail and messages about new albums. This is based on your consent. You can unsubscribe at any time via the link in the e-mail; your address is then deleted.</li>
       </ul>
 
       <h3>3. How long do we keep your data?</h3>
       <p>We keep order data for as long as legally required (e.g. accounting obligations, typically 7 years), and other data no longer than necessary for the purpose it was collected for.</p>
 
       <h3>4. Who do we share your data with?</h3>
-      <p>We use a number of service providers who process your data solely on our instructions: Mollie (payments), Supabase (database), Vercel (web hosting), Resend (transactional e-mails) and Cloudflare (security/country detection). We never sell your data to third parties.</p>
+      <p>We use a number of service providers who process your data solely on our instructions: Mollie (payments), Supabase (database), Vercel (web hosting), Resend (sending e-mails) and Cloudflare (security/country detection). We never sell your data to third parties.</p>
 
       <h3>5. Your rights</h3>
       <p>You have the right to access, correct, delete and restrict your data, and you can object to processing based on our legitimate interest. Contact us at <a href="mailto:info@astroraf.be">info@astroraf.be</a>. You can also file a complaint with the Belgian Data Protection Authority (<a href="https://www.gegevensbeschermingsautoriteit.be" target="_blank" rel="noopener noreferrer">gegevensbeschermingsautoriteit.be</a>).</p>
@@ -310,7 +326,7 @@ const translations = {
       <h3>6. Security</h3>
       <p>We take reasonable technical and organisational measures to protect your data against loss or unauthorised access.</p>
 
-      <p class="legal-updated">Last updated: November 2026.</p>
+      <p class="legal-updated">Last updated: December 2026.</p>
     `,
   },
   fr: {
@@ -335,6 +351,13 @@ const translations = {
     album_search_placeholder: `Rechercher un album ou un auteur...`,
     album_search_empty: `Aucun album trouvé.`,
     albums_login_hint: `Vous souhaitez ajouter vos propres photos à un album ou à la boutique ? Demandez votre connexion Google personnelle via le menu « Connexion » en bas de page.`,
+    newsletter_text: `Vous souhaitez être informé dès qu'un nouvel album est en ligne ?\nLaissez-nous votre adresse e‑mail et nous vous tiendrons au courant.`,
+    newsletter_placeholder: `Votre adresse e-mail`,
+    newsletter_submit: `Envoyer`,
+    newsletter_success: `Merci ! Votre inscription est enregistrée. Vous recevrez un e-mail de bienvenue dans quelques minutes ; vérifiez aussi vos courriers indésirables.`,
+    newsletter_invalid: `Veuillez saisir une adresse e-mail valide.`,
+    newsletter_error: `L'inscription a échoué. Veuillez réessayer plus tard.`,
+    newsletter_note: `Nous utilisons votre adresse uniquement pour annoncer les nouveaux albums. Vous pouvez vous désinscrire à tout moment via le lien de désinscription dans les e‑mails reçus.`,
     stub_shop_title: `Boutique`,
     shop_specials_title: `Specials`,
     shop_empty: `Les premiers produits apparaîtront bientôt ici.`,
@@ -453,13 +476,14 @@ const translations = {
         <li><strong>« J'aime » sur les photos :</strong> afin d'éviter les abus (par ex. des « j'aime » automatisés en masse), nous conservons, pour chaque « j'aime », un identifiant de session anonyme, votre adresse IP et votre pays. Ce traitement repose sur notre intérêt légitime à protéger le bon fonctionnement du site ; nous ne l'utilisons pas à des fins de profilage ou de publicité.</li>
         <li><strong>Demandes d'accès au panneau de gestion :</strong> nom, adresse e-mail et message facultatif, uniquement afin d'examiner et de répondre à votre demande.</li>
         <li><strong>Données techniques/fonctionnelles dans votre navigateur :</strong> votre choix de langue et le contenu de votre panier sont conservés localement dans votre navigateur (aucun cookie publicitaire ou de suivi) ; si vous vous connectez en tant qu'administrateur, votre navigateur conserve également une session de connexion.</li>
+        <li><strong>Messages sur les nouveaux albums :</strong> si vous vous y inscrivez, nous conservons votre adresse e-mail et votre choix de langue afin de vous envoyer un e-mail de bienvenue et des messages sur les nouveaux albums. Ce traitement repose sur votre consentement. Vous pouvez vous désinscrire à tout moment via le lien dans l'e-mail ; votre adresse est alors supprimée.</li>
       </ul>
 
       <h3>3. Combien de temps conservons-nous vos données ?</h3>
       <p>Nous conservons les données de commande aussi longtemps que la loi l'exige (notamment les obligations comptables, généralement 7 ans), et les autres données pas plus longtemps que nécessaire pour la finalité pour laquelle elles ont été collectées.</p>
 
       <h3>4. Avec qui partageons-nous vos données ?</h3>
-      <p>Nous faisons appel à plusieurs prestataires qui traitent vos données uniquement sur nos instructions : Mollie (paiements), Supabase (base de données), Vercel (hébergement web), Resend (e-mails transactionnels) et Cloudflare (sécurité/détection du pays). Nous ne vendons jamais vos données à des tiers.</p>
+      <p>Nous faisons appel à plusieurs prestataires qui traitent vos données uniquement sur nos instructions : Mollie (paiements), Supabase (base de données), Vercel (hébergement web), Resend (envoi d'e-mails) et Cloudflare (sécurité/détection du pays). Nous ne vendons jamais vos données à des tiers.</p>
 
       <h3>5. Vos droits</h3>
       <p>Vous avez le droit d'accéder à vos données, de les corriger, de les supprimer et d'en limiter le traitement, et vous pouvez vous opposer au traitement fondé sur notre intérêt légitime. Contactez-nous à <a href="mailto:info@astroraf.be">info@astroraf.be</a>. Vous pouvez également déposer une plainte auprès de l'Autorité de protection des données belge (<a href="https://www.gegevensbeschermingsautoriteit.be" target="_blank" rel="noopener noreferrer">gegevensbeschermingsautoriteit.be</a>).</p>
@@ -467,7 +491,7 @@ const translations = {
       <h3>6. Sécurité</h3>
       <p>Nous prenons des mesures techniques et organisationnelles raisonnables pour protéger vos données contre la perte ou l'accès non autorisé.</p>
 
-      <p class="legal-updated">Dernière mise à jour : novembre 2026.</p>
+      <p class="legal-updated">Dernière mise à jour : décembre 2026.</p>
     `,
   },
   de: {
@@ -492,6 +516,13 @@ const translations = {
     album_search_placeholder: `Album oder Autor suchen...`,
     album_search_empty: `Keine Alben gefunden.`,
     albums_login_hint: `Möchtest du deine eigenen Fotos zu einem Album oder zum Shop hinzufügen? Fordere deinen persönlichen Google-Zugang unten über das Menü „Anmelden" an.`,
+    newsletter_text: `Möchtest du als Erste oder Erster erfahren, wenn ein neues Album online ist?\nHinterlasse deine E‑Mail‑Adresse und wir halten dich auf dem Laufenden.`,
+    newsletter_placeholder: `Deine E-Mail-Adresse`,
+    newsletter_submit: `Senden`,
+    newsletter_success: `Danke! Du bist angemeldet. In wenigen Minuten erhältst du eine Willkommensmail; sieh eventuell auch im Spam-Ordner nach.`,
+    newsletter_invalid: `Bitte gib eine gültige E-Mail-Adresse ein.`,
+    newsletter_error: `Die Anmeldung hat nicht geklappt. Bitte versuche es später erneut.`,
+    newsletter_note: `Wir verwenden deine Adresse nur, um neue Alben anzukündigen. Du kannst dich jederzeit über den Abmeldelink in den erhaltenen E‑Mails abmelden.`,
     stub_shop_title: `Shop`,
     shop_specials_title: `Specials`,
     shop_empty: `Hier erscheinen bald die ersten Produkte.`,
@@ -610,13 +641,14 @@ const translations = {
         <li><strong>„Gefällt mir“ bei Fotos:</strong> Um Missbrauch zu verhindern (z. B. automatisiertes Massen-Liken), speichern wir pro Like eine anonyme Sitzungs-ID, deine IP-Adresse und dein Land. Dies erfolgt auf Grundlage unseres berechtigten Interesses, den Betrieb der Website zu schützen; wir nutzen dies nicht zu Profiling- oder Werbezwecken.</li>
         <li><strong>Zugangsanfragen für das Verwaltungspanel:</strong> Name, E-Mail-Adresse und optionale Nachricht, ausschließlich um deine Anfrage zu prüfen und zu beantworten.</li>
         <li><strong>Technische/funktionale Daten in deinem Browser:</strong> deine Sprachauswahl und der Inhalt deines Warenkorbs werden lokal in deinem Browser gespeichert (keine Werbe- oder Tracking-Cookies); wenn du dich als Administrator anmeldest, speichert dein Browser zudem eine Anmeldesitzung.</li>
+        <li><strong>Nachrichten über neue Alben:</strong> Wenn du dich dafür anmeldest, speichern wir deine E-Mail-Adresse und Sprachauswahl, um dir eine Willkommensmail und Nachrichten über neue Alben zu senden. Dies erfolgt auf Grundlage deiner Einwilligung. Du kannst dich jederzeit über den Link in der E-Mail abmelden; deine Adresse wird dann gelöscht.</li>
       </ul>
 
       <h3>3. Wie lange speichern wir deine Daten?</h3>
       <p>Wir speichern Bestelldaten so lange, wie es gesetzlich vorgeschrieben ist (u. a. buchhalterische Pflichten, üblicherweise 7 Jahre), und andere Daten nicht länger, als für den jeweiligen Zweck erforderlich ist.</p>
 
       <h3>4. Mit wem teilen wir deine Daten?</h3>
-      <p>Wir setzen einige Dienstleister ein, die deine Daten ausschließlich in unserem Auftrag verarbeiten: Mollie (Zahlungen), Supabase (Datenbank), Vercel (Webhosting), Resend (transaktionale E-Mails) und Cloudflare (Sicherheit/Länderkennung). Wir verkaufen deine Daten niemals an Dritte.</p>
+      <p>Wir setzen einige Dienstleister ein, die deine Daten ausschließlich in unserem Auftrag verarbeiten: Mollie (Zahlungen), Supabase (Datenbank), Vercel (Webhosting), Resend (E-Mail-Versand) und Cloudflare (Sicherheit/Länderkennung). Wir verkaufen deine Daten niemals an Dritte.</p>
 
       <h3>5. Deine Rechte</h3>
       <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung deiner Daten und kannst der Verarbeitung auf Grundlage unseres berechtigten Interesses widersprechen. Kontaktiere uns unter <a href="mailto:info@astroraf.be">info@astroraf.be</a>. Du kannst außerdem jederzeit eine Beschwerde bei der belgischen Datenschutzbehörde einreichen (<a href="https://www.gegevensbeschermingsautoriteit.be" target="_blank" rel="noopener noreferrer">gegevensbeschermingsautoriteit.be</a>).</p>
@@ -624,7 +656,7 @@ const translations = {
       <h3>6. Sicherheit</h3>
       <p>Wir treffen angemessene technische und organisatorische Maßnahmen, um deine Daten vor Verlust oder unbefugtem Zugriff zu schützen.</p>
 
-      <p class="legal-updated">Zuletzt aktualisiert: November 2026.</p>
+      <p class="legal-updated">Zuletzt aktualisiert: Dezember 2026.</p>
     `,
   },
 };
