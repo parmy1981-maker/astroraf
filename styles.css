@@ -1434,17 +1434,20 @@ img { max-width: 100%; display: block; }
 
 /* Inschrijven op berichten over nieuwe albums, onder de albumkaartjes */
 .newsletter {
-  max-width: 560px;
+  max-width: 700px;
   margin: 4rem auto 0;
   text-align: center;
 }
 
-.newsletter-text { margin: 0 0 1.25rem; line-height: 1.6; }
+/* pre-line: de regelovergang in de tekst zelf wordt getoond */
+.newsletter-text { margin: 0 0 1.25rem; line-height: 1.6; white-space: pre-line; }
 .newsletter-email { margin: 0 0 1rem; font-size: 1.2rem; font-weight: 600; overflow-wrap: anywhere; }
 .newsletter a { color: var(--accent); }
 .newsletter form + .newsletter-text { margin-top: 1.25rem; }
 
 .newsletter-form {
+  max-width: 560px;
+  margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1472,7 +1475,7 @@ img { max-width: 100%; display: block; }
 
 .newsletter-status { margin: 1rem 0 0; color: var(--accent); font-size: 0.9rem; }
 .newsletter-status.is-error { color: #ff5d7a; }
-.newsletter-note { margin: 1rem 0 0; color: var(--text-dim); font-size: 0.75rem; }
+.newsletter-note { text-wrap: balance; margin: 1rem 0 0; color: var(--text-dim); font-size: 0.75rem; }
 
 .album-grid {
   display: grid;
