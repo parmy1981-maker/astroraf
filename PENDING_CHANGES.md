@@ -66,3 +66,8 @@ automatisch live gezet door Vercel.
 - De Instagram/Facebook/YouTube-icoontjes zijn bewust verborgen.
 - **Nog open:** juridische teksten (`voorwaarden.html`, `privacy.html`) laten controleren.
 - Werkafspraak: nieuwe SQL wordt als bestand in `supabase/migrations/` aangeleverd; Wouter voert die zelf uit.
+- Werkafspraak: Claude krijgt geen toegang tot Supabase en Mollie; wat daarvan afhangt, test Wouter zelf op de testversie.
+- Werkafspraak: wijzigingen gaan eerst naar `pending-changes`; pas na akkoord van Wouter naar `main` (Vercel zet `main` automatisch live).
+- Werkafspraak: commits staan op naam van `parmy1981-maker`. Een cloudsessie kan met de naam "Claude" starten; eerst git-naam en -e-mail gelijkzetten met eerdere commits.
+- Foto's voegt Wouter zelf toe via het inloggen op de website, niet via de repo.
+- **Aandachtspunt:** de SQL voor `photo_likes`, `photo_like_counts` en `keep_alive_log` zit niet in `supabase/migrations/` (en 0004 ontbreekt); de site werkt, maar de database is niet volledig uit deze bestanden herop te bouwen.
