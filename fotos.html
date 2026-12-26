@@ -14,6 +14,7 @@
 <script src="i18n.js" defer></script>
 <script src="gallery.js" defer></script>
 <script src="cart.js" defer></script>
+<script src="newsletter.js" defer></script>
 </head>
 <body>
 
@@ -97,6 +98,17 @@
       <div class="album-grid" id="albumGrid"></div>
 
       <p class="album-search-empty" id="albumSearchEmpty" hidden data-i18n="album_search_empty">Geen albums gevonden.</p>
+
+      <div class="newsletter">
+        <p class="newsletter-text" id="newsletterText" data-i18n="newsletter_text">Wil je als eerste weten wanneer er een nieuw album online staat? Laat je e-mailadres achter en we houden je op de hoogte.</p>
+        <form class="newsletter-form" id="newsletterForm">
+          <input type="email" name="email" required maxlength="254" autocomplete="email" aria-describedby="newsletterText" data-i18n-placeholder="newsletter_placeholder" placeholder="Je e-mailadres">
+          <input type="text" name="website" class="newsletter-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" class="checkout-submit" data-i18n="newsletter_submit">Verzenden</button>
+        </form>
+        <p class="newsletter-status" id="newsletterStatus" role="status" hidden></p>
+        <p class="newsletter-note"><span data-i18n="newsletter_note">We gebruiken je adres enkel om nieuwe albums te melden. Uitschrijven kan altijd.</span> <a href="privacy.html" data-i18n="footer_privacy">Privacybeleid</a></p>
+      </div>
     </div>
   </section>
 
