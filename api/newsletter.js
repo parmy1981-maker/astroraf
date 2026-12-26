@@ -23,8 +23,9 @@ const TEXT = {
     why: 'Je ontvangt deze e-mail omdat dit adres werd ingeschreven op astroraf.be. Was jij dat niet, of wil je geen berichten meer?',
     unsubscribe: 'Uitschrijven',
     pageTitle: 'Uitschrijven',
-    pageAsk: 'Wil je geen e-mails meer ontvangen over nieuwe albums? We verwijderen dan je e-mailadres.',
-    pageDone: 'Je bent uitgeschreven en je e-mailadres is verwijderd.',
+    pageAsk: 'Wil je op dit e-mailadres geen berichten over nieuwe albums meer ontvangen? We verwijderen het dan uit onze lijst.',
+    pageDone: 'Dit e-mailadres is uitgeschreven en verwijderd.',
+    pageGone: 'Dit e-mailadres staat niet (meer) in onze lijst. Je hoeft niets meer te doen.',
     pageError: 'Uitschrijven is niet gelukt. Probeer het later opnieuw of mail naar info@astroraf.be.',
     pageInvalid: 'Deze uitschrijflink is ongeldig. Mail naar info@astroraf.be, dan schrijven we je uit.',
   },
@@ -38,8 +39,9 @@ const TEXT = {
     why: 'You are receiving this e-mail because this address was registered on astroraf.be. Was this not you, or would you rather not hear from us?',
     unsubscribe: 'Unsubscribe',
     pageTitle: 'Unsubscribe',
-    pageAsk: 'Would you like to stop receiving e-mails about new albums? We will then delete your e-mail address.',
-    pageDone: 'You have been unsubscribed and your e-mail address has been deleted.',
+    pageAsk: 'Would you like to stop receiving messages about new albums at this e-mail address? We will then remove it from our list.',
+    pageDone: 'This e-mail address has been unsubscribed and deleted.',
+    pageGone: 'This e-mail address is not (or no longer) on our list. There is nothing more you need to do.',
     pageError: 'We could not unsubscribe you. Please try again later or e-mail info@astroraf.be.',
     pageInvalid: 'This unsubscribe link is not valid. E-mail info@astroraf.be and we will unsubscribe you.',
   },
@@ -53,8 +55,9 @@ const TEXT = {
     why: 'Vous recevez cet e-mail parce que cette adresse a été inscrite sur astroraf.be. Ce n’était pas vous, ou vous ne souhaitez plus recevoir de messages ?',
     unsubscribe: 'Se désinscrire',
     pageTitle: 'Se désinscrire',
-    pageAsk: 'Vous ne souhaitez plus recevoir d’e-mails sur les nouveaux albums ? Nous supprimerons alors votre adresse e-mail.',
-    pageDone: 'Vous êtes désinscrit(e) et votre adresse e-mail a été supprimée.',
+    pageAsk: 'Vous ne souhaitez plus recevoir de messages sur les nouveaux albums à cette adresse e-mail ? Nous la supprimerons alors de notre liste.',
+    pageDone: 'Cette adresse e-mail a été désinscrite et supprimée.',
+    pageGone: 'Cette adresse e-mail ne figure pas (ou plus) dans notre liste. Vous n’avez rien d’autre à faire.',
     pageError: 'La désinscription a échoué. Réessayez plus tard ou écrivez à info@astroraf.be.',
     pageInvalid: 'Ce lien de désinscription n’est pas valide. Écrivez à info@astroraf.be et nous vous désinscrirons.',
   },
@@ -68,12 +71,17 @@ const TEXT = {
     why: 'Du erhältst diese E-Mail, weil diese Adresse auf astroraf.be angemeldet wurde. Warst du das nicht, oder möchtest du keine Nachrichten mehr?',
     unsubscribe: 'Abmelden',
     pageTitle: 'Abmelden',
-    pageAsk: 'Möchtest du keine E-Mails über neue Alben mehr erhalten? Wir löschen dann deine E-Mail-Adresse.',
-    pageDone: 'Du bist abgemeldet und deine E-Mail-Adresse wurde gelöscht.',
+    pageAsk: 'Möchtest du an diese E-Mail-Adresse keine Nachrichten über neue Alben mehr erhalten? Wir entfernen sie dann aus unserer Liste.',
+    pageDone: 'Diese E-Mail-Adresse wurde abgemeldet und gelöscht.',
+    pageGone: 'Diese E-Mail-Adresse steht nicht (mehr) auf unserer Liste. Du musst nichts weiter tun.',
     pageError: 'Die Abmeldung hat nicht geklappt. Versuche es später erneut oder schreib an info@astroraf.be.',
     pageInvalid: 'Dieser Abmeldelink ist ungültig. Schreib an info@astroraf.be, dann melden wir dich ab.',
   },
 };
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 function pickLang(value) {
   return Object.hasOwn(TEXT, value) ? value : 'nl';
@@ -202,7 +210,7 @@ async function handleSubscribe(req, res) {
   res.status(200).json({ ok: true });
 }
 
-function sendPage(res, status, lang, message, withButton) {
+function sendPage(res, status, lang, message, { email, withButton } = {}) {
   const t = TEXT[lang];
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
@@ -220,6 +228,7 @@ function sendPage(res, status, lang, message, withButton) {
   <section class="gallery-page">
     <h1 class="hero-title hero-title-sm">${t.pageTitle}</h1>
     <div class="newsletter">
+      ${email ? `<p class="newsletter-email">${escapeHtml(email)}</p>` : ''}
       <p class="newsletter-text">${message}</p>
       ${withButton ? `<form method="post"><button type="submit" class="checkout-submit">${t.unsubscribe}</button></form>` : ''}
       <p class="newsletter-text"><a href="/">AstroRaf.be</a></p>
@@ -234,20 +243,24 @@ async function handleUnsubscribe(req, res) {
   const t = TEXT[lang];
   const token = req.query.token;
   if (typeof token !== 'string' || !UUID_RE.test(token)) {
-    sendPage(res, 400, lang, t.pageInvalid, false);
+    sendPage(res, 400, lang, t.pageInvalid);
     return;
   }
-  // Een GET verwijdert bewust niets: mailscanners openen links automatisch.
-  if (req.method === 'GET') {
-    sendPage(res, 200, lang, t.pageAsk, true);
-    return;
-  }
+  const byToken = `?unsubscribe_token=eq.${token}`;
   try {
-    await db(`?unsubscribe_token=eq.${token}`, { method: 'DELETE', prefer: 'return=minimal' });
-    sendPage(res, 200, lang, t.pageDone, false);
+    // Een GET verwijdert bewust niets: mailscanners openen links automatisch.
+    const isGet = req.method === 'GET';
+    const [row] = isGet
+      ? await db(`${byToken}&select=email`)
+      : await db(byToken, { method: 'DELETE', prefer: 'return=representation' });
+    if (!row) {
+      sendPage(res, 200, lang, t.pageGone);
+    } else {
+      sendPage(res, 200, lang, isGet ? t.pageAsk : t.pageDone, { email: row.email, withButton: isGet });
+    }
   } catch (err) {
     console.error('newsletter: uitschrijven mislukt', err);
-    sendPage(res, 500, lang, t.pageError, false);
+    sendPage(res, 500, lang, t.pageError);
   }
 }
 

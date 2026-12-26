@@ -1440,6 +1440,7 @@ img { max-width: 100%; display: block; }
 }
 
 .newsletter-text { margin: 0 0 1.25rem; line-height: 1.6; }
+.newsletter-email { margin: 0 0 1rem; font-size: 1.2rem; font-weight: 600; overflow-wrap: anywhere; }
 .newsletter a { color: var(--accent); }
 .newsletter form + .newsletter-text { margin-top: 1.25rem; }
 
