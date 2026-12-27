@@ -201,6 +201,7 @@ window.astrorafDynamicAlbumsReady = (async () => {
     openBtn.type = 'button';
     openBtn.className = 'photo-placeholder photo-open';
     openBtn.setAttribute('data-lightbox-src', publicPhotoUrl(photo.storage_path));
+    openBtn.setAttribute('data-photo-id', photo.id); // voor de statistieken, zie gallery.js
 
     const img = document.createElement('img');
     img.src = publicPhotoUrl(photo.storage_path);

@@ -132,6 +132,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const likeBtn = tile ? tile.querySelector('.like-btn[data-like]') : null;
       returnToOrigin = Boolean(isOriginLink);
       openLightbox(btn.getAttribute('data-lightbox-src'), img ? img.alt : '', likeBtn ? likeBtn.dataset.like : null);
+      if (btn.dataset.photoId) window.astrorafRecordStat('photo', btn.dataset.photoId);
     };
     openPhotoButtonExternal = openPhotoButton;
 

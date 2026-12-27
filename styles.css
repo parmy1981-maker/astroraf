@@ -955,6 +955,16 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 .stats-table th, .stats-table td { padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
 .stats-table th { color: var(--text-dim); font-weight: 500; white-space: nowrap; }
 .stats-table th:first-child, .stats-table td:first-child { text-align: left; overflow-wrap: anywhere; }
+.stats-album-toggle { padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.stats-album-toggle::before { content: "\25B8"; display: inline-block; width: 1.1em; color: var(--accent); }
+.stats-album-toggle[aria-expanded="true"]::before { content: "\25BE"; }
+.stats-album-toggle:hover { color: var(--accent); }
+.stats-photo-row td { color: var(--text-dim); }
+/* max-width: 0 + width: laat de titel afkappen i.p.v. de tabel te verbreden */
+.stats-photo-row td:first-child { width: 100%; max-width: 0; padding-left: 1.5rem; }
+.stats-photo { display: flex; align-items: center; gap: 0.6rem; }
+.stats-photo img { flex: none; width: 44px; height: 32px; object-fit: cover; border-radius: 4px; }
+.stats-photo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stats-sort { padding: 0; border: none; background: none; color: inherit; font: inherit; cursor: pointer; }
 .stats-sort.is-active, .stats-sort:hover { color: var(--text); }
 .modal-panel.stats-panel { max-height: 90vh; }
