@@ -29,9 +29,5 @@
     return !LIVE_HOSTNAMES.includes(new URL(document.referrer).hostname);
   }
 
-  if (isNewVisit()) {
-    window.astrorafRecordStat('visit');
-    const campaign = new URLSearchParams(window.location.search).get('via');
-    if (campaign) window.astrorafRecordStat('campaign', campaign);
-  }
+  if (isNewVisit()) window.astrorafRecordStat('visit');
 })();

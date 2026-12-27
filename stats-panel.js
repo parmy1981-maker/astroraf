@@ -165,10 +165,6 @@
       ? buildTable(['Album', 'Bekeken'], data.albums.map((a) => [a.title, a.views]))
       : el('p', 'stats-empty', 'Nog geen albums bekeken in deze periode.'));
 
-    nodes.push(el('h3', 'stats-heading', 'Reclame'));
-    if (data.campaigns.length) nodes.push(buildTable(['Link', 'Bezoeken'], data.campaigns.map((c) => [`?via=${c.name}`, c.total])));
-    nodes.push(el('p', 'stats-empty', 'Zet ?via=naam achter de link in je reclame, bv. astroraf.be/?via=flyer. Dan zie je hier hoeveel bezoeken die opleverde.'));
-
     if (data.since) {
       nodes.push(el('p', 'stats-empty', `Bezoeken en weergaven worden geteld sinds ${dayLabel(data.since, { dateStyle: 'long' })}. Beheerders en editors tellen niet mee.`));
     }
