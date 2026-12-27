@@ -64,6 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       albumDetails.forEach((section) => {
         section.hidden = section.getAttribute('data-album-detail') !== id;
       });
+      window.astrorafRecordStat('album', id);
     };
 
     document.querySelectorAll('[data-open-album]').forEach((btn) => {

@@ -7,8 +7,10 @@
 <meta name="description" content="Bestel unieke astrofotografie prints van AstroRaf: foto's van de sterrenhemel en zonsverduisteringen als wanddecoratie voor thuis.">
 <link rel="stylesheet" href="styles.css">
 <script src="vendor/supabase.js" defer></script>
+<script src="site-stats.js" defer></script>
 <script src="shop.js" defer></script>
 <script src="account-nav.js" defer></script>
+<script src="stats-panel.js" defer></script>
 <script src="access-requests-panel.js" defer></script>
 <script src="i18n.js" defer></script>
 <script src="cart.js" defer></script>
@@ -107,6 +109,7 @@
         &larr; <span data-i18n="back_to_shop">Terug naar shop</span>
       </button>
       <h2 class="section-title" id="shopDetailTitle"></h2>
+      <div class="shop-detail-like" id="shopDetailLike"></div>
       <p class="admin-status" id="shopDetailProductNumber" hidden></p>
       <button type="button" class="back-link" id="shopDetailEditBtn" hidden>Bewerken</button>
 

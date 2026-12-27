@@ -177,6 +177,72 @@ window.astrorafShopReady = (async () => {
       .filter(({ row }) => row);
   }
 
+  // ---------- Hartjes op artikelen (zelfde principe als likes.js bij foto's) ----------
+
+  const LOCAL_LIKES_KEY = 'astroraf-shop-likes';
+  let likeCounts = {};
+
+  function likedProductIds() {
+    try {
+      const likes = JSON.parse(localStorage.getItem(LOCAL_LIKES_KEY) || '[]');
+      return Array.isArray(likes) ? likes : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function loadLikeCounts() {
+    const { data, error } = await supabaseClient.rpc('get_shop_like_counts');
+    if (error) { console.error('AstroRaf: hartjes opvragen mislukt', error); return; }
+    likeCounts = {};
+    (data || []).forEach((row) => { likeCounts[row.product_id] = row.like_count; });
+  }
+
+  function refreshLikeButtons(productId) {
+    const liked = likedProductIds().includes(productId);
+    document.querySelectorAll(`[data-product-like="${productId}"]`).forEach((btn) => {
+      btn.classList.toggle('is-liked', liked);
+      btn.setAttribute('aria-pressed', String(liked));
+      btn.querySelector('.like-count').textContent = String(likeCounts[productId] || 0);
+    });
+  }
+
+  async function toggleProductLike(productId) {
+    let { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) {
+      const { data, error } = await supabaseClient.auth.signInAnonymously();
+      if (error) { console.error('AstroRaf: anonieme sessie mislukt', error); return; }
+      session = data.session;
+    }
+
+    const likes = likedProductIds();
+    const wasLiked = likes.includes(productId);
+    const { error } = wasLiked
+      ? await supabaseClient.from('shop_product_likes').delete().eq('product_id', productId).eq('visitor_id', session.user.id)
+      : await supabaseClient.from('shop_product_likes').insert({ product_id: productId, visitor_id: session.user.id });
+    // 23505 = stond al in de database (bv. lokale opslag gewist): gewoon als "geliket" tonen.
+    if (error && error.code !== '23505') { console.error('AstroRaf: hartje bewaren mislukt', error); return; }
+
+    localStorage.setItem(LOCAL_LIKES_KEY, JSON.stringify(wasLiked ? likes.filter((id) => id !== productId) : [...likes, productId]));
+    await loadLikeCounts();
+    refreshLikeButtons(productId);
+  }
+
+  function buildLikeButton(productId) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'like-btn';
+    btn.setAttribute('data-product-like', productId);
+    btn.setAttribute('aria-label', 'Like');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.6-9.8-9.1C.6 8.1 2 4.8 5.2 4.1c2-.4 3.9.5 5 2.1a5.6 5.6 0 0 1 1.8-2c2.8-1.9 6.4-.6 7.6 2.4 1.6 3.9-1.1 8.5-7.6 13.9z"/></svg><span class="like-count">0</span>';
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      await toggleProductLike(productId);
+      btn.disabled = false;
+    });
+    return btn;
+  }
+
   function tilePriceLabel(product, category) {
     const configured = configuredFieldPrices(product, category);
     if (categoryVariantFields(category).length) {
@@ -370,7 +436,12 @@ window.astrorafShopReady = (async () => {
     price.className = 'shop-product-price';
     registerLangRef(price, 'text', () => tilePriceLabel(product, category));
 
-    item.appendChild(btn);
+    const media = document.createElement('div');
+    media.className = 'photo-media';
+    media.appendChild(btn);
+    if (images.length) media.appendChild(buildLikeButton(product.id));
+
+    item.appendChild(media);
     item.appendChild(label);
     item.appendChild(price);
 
@@ -408,6 +479,7 @@ window.astrorafShopReady = (async () => {
     section.appendChild(grid);
 
     shopSections.appendChild(section);
+    products.forEach(({ product }) => refreshLikeButtons(product.id));
   }
 
   function hasPhoto(product) {
@@ -448,6 +520,7 @@ window.astrorafShopReady = (async () => {
 
   // ---------- Product detail ----------
 
+  const shopDetailLike = document.getElementById('shopDetailLike');
   const shopDetailTitle = document.getElementById('shopDetailTitle');
   const shopDetailImg = document.getElementById('shopDetailImg');
   const shopPreviewBox = document.getElementById('shopPreviewBox');
@@ -695,9 +768,15 @@ window.astrorafShopReady = (async () => {
   }
 
   function openProductDetail(product, category, images) {
+    // Enkel echt openen telt, niet het verversen van een al geopend artikel.
+    if (!currentProduct || currentProduct.id !== product.id) window.astrorafRecordStat('product', product.id);
     currentProduct = product;
     currentCategory = category;
     currentImages = images;
+    if (shopDetailLike) {
+      shopDetailLike.replaceChildren(buildLikeButton(product.id));
+      refreshLikeButtons(product.id);
+    }
     currentImageIndex = 0;
 
     refreshDetailLanguage();
@@ -2003,7 +2082,7 @@ window.astrorafShopReady = (async () => {
 
   try {
     isEditor = await checkIsEditor();
-    await loadData();
+    await Promise.all([loadData(), loadLikeCounts()]);
     buildAdminTiles();
     await applyQueryParamFilter();
     window.astrorafShopPricing = { categoryFields: categoryFieldsById };

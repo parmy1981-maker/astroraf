@@ -213,6 +213,7 @@ async function initAccessRequestsPanel() {
   if (!isAdmin) return;
 
   accessReqIcon.hidden = false;
+  document.dispatchEvent(new Event('astroraf-admin-ready')); // zie stats-panel.js
   accessReqIcon.addEventListener('click', accessReqOpenModal);
   try {
     const rows = await accessReqFetchList();
