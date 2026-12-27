@@ -1058,6 +1058,18 @@ img { max-width: 100%; display: block; }
   transition: transform 0.3s ease;
 }
 
+/* Enkel zichtbaar voor editors: artikel zonder foto */
+.shop-product-no-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 1rem;
+  color: #ff5d7a;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
 .shop-product-cover:hover img { transform: scale(1.03); }
 
 .shop-note { margin: 3rem auto 0; }
@@ -1917,6 +1929,9 @@ img { max-width: 100%; display: block; }
   object-fit: cover;
 }
 
+.shop-edit-thumb.is-removed { border-color: #ff5d7a; }
+.shop-edit-thumb.is-removed img { opacity: 0.25; }
+
 .shop-edit-remove-all {
   display: block;
   margin-top: 1.25rem;
@@ -2032,6 +2047,9 @@ img { max-width: 100%; display: block; }
 
 .shop-photo-search-btn { white-space: nowrap; }
 
+.shop-photo-link-label { white-space: pre-line; }
+.shop-add-photo-row { display: flex; justify-content: flex-end; }
+
 .shop-photo-results {
   display: flex;
   flex-wrap: wrap;
@@ -2098,8 +2116,8 @@ img { max-width: 100%; display: block; }
 
 .shop-mockup-thumb {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 56px;
+  height: 56px;
   object-fit: cover;
   border-radius: 4px;
 }

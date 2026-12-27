@@ -334,7 +334,6 @@ window.astrorafShopReady = (async () => {
 
   function buildProductTile(product, category, categoryTag) {
     const images = productImageUrls(product);
-    if (!images.length) return null;
 
     const item = document.createElement('div');
     item.className = 'photo-grid-item';
@@ -343,16 +342,25 @@ window.astrorafShopReady = (async () => {
     btn.type = 'button';
     btn.className = 'shop-product-cover photo-open';
 
-    const img = document.createElement('img');
-    img.src = images[0];
-    registerLangRef(img, 'alt', () => productTitle(product, category));
-    btn.appendChild(img);
+    if (images.length) {
+      const img = document.createElement('img');
+      img.src = images[0];
+      registerLangRef(img, 'alt', () => productTitle(product, category));
+      btn.appendChild(img);
 
-    if (images.length > 1) {
-      btn.addEventListener('mouseenter', () => { img.src = images[1]; });
-      btn.addEventListener('mouseleave', () => { img.src = images[0]; });
+      if (images.length > 1) {
+        btn.addEventListener('mouseenter', () => { img.src = images[1]; });
+        btn.addEventListener('mouseleave', () => { img.src = images[0]; });
+      }
+      btn.addEventListener('click', () => openProductDetail(product, category, images));
+    } else {
+      // Enkel editors krijgen deze tegel te zien (zie visibleProducts).
+      const noPhoto = document.createElement('span');
+      noPhoto.className = 'shop-product-no-photo';
+      noPhoto.textContent = 'Geen foto — niet zichtbaar voor bezoekers. Klik om te bewerken.';
+      btn.appendChild(noPhoto);
+      btn.addEventListener('click', () => openShopProductModal(product, category));
     }
-    btn.addEventListener('click', () => openProductDetail(product, category, images));
 
     const label = document.createElement('span');
     label.className = 'shop-product-label';
@@ -395,12 +403,21 @@ window.astrorafShopReady = (async () => {
     const grid = document.createElement('div');
     grid.className = 'shop-grid';
     products.forEach(({ product, category }) => {
-      const tile = buildProductTile(product, category, categoryTag);
-      if (tile) grid.appendChild(tile);
+      grid.appendChild(buildProductTile(product, category, categoryTag));
     });
     section.appendChild(grid);
 
     shopSections.appendChild(section);
+  }
+
+  function hasPhoto(product) {
+    return (product.shop_product_images || []).length > 0;
+  }
+
+  // Een artikel zonder foto is onzichtbaar voor bezoekers, maar een editor
+  // moet het wel kunnen terugvinden om het te herstellen of te verwijderen.
+  function visibleProducts(category) {
+    return (productsByCategory[category.id] || []).filter((p) => isEditor || hasPhoto(p));
   }
 
   function buildAll() {
@@ -409,11 +426,13 @@ window.astrorafShopReady = (async () => {
     let anyProducts = false;
 
     categories.forEach((category) => {
-      const products = productsByCategory[category.id] || [];
+      const products = visibleProducts(category);
       if (!products.length) return;
       anyProducts = true;
 
-      if (products.length >= MIN_PRODUCTS_FOR_OWN_SECTION) {
+      // Alle artikelen tellen mee, ook die zonder foto (die enkel een editor
+      // ziet): zo kan een rubriek bewust een eigen plaats krijgen.
+      if (productsByCategory[category.id].length >= MIN_PRODUCTS_FOR_OWN_SECTION) {
         buildSection(() => categoryName(category), products.map((product) => ({ product, category })), false);
       } else {
         products.forEach((product) => specials.push({ product, category }));
@@ -784,19 +803,6 @@ window.astrorafShopReady = (async () => {
 
   // ---------- Admin: artikelen/rubrieken/instellingen (enkel editors) ----------
 
-  async function removeShopProductImage(image, refreshFn) {
-    if (!window.confirm('Deze foto verwijderen?')) return;
-    try {
-      await supabaseClient.storage.from(STORAGE_BUCKET).remove([image.storage_path]);
-      const { error } = await supabaseClient.from('shop_product_images').delete().eq('id', image.id);
-      if (error) throw error;
-      refreshFn();
-    } catch (err) {
-      console.error('AstroRaf: artikel-foto verwijderen mislukt', err);
-      window.alert(`Mislukt: ${err.message || err}`);
-    }
-  }
-
   async function deleteShopProduct(product) {
     if (!window.confirm('Dit artikel volledig verwijderen? Dit kan niet ongedaan gemaakt worden.')) return;
     try {
@@ -1023,7 +1029,8 @@ window.astrorafShopReady = (async () => {
     const photoField = document.createElement('div');
     photoField.className = 'form-field';
     const photoLabel = document.createElement('span');
-    photoLabel.textContent = 'Koppel artikel met bestaande albumfoto (optioneel, enkel voor eigen referentie)';
+    photoLabel.className = 'shop-photo-link-label';
+    photoLabel.textContent = 'Koppel artikel met bestaande albumfoto\n(optioneel, enkel voor eigen referentie)';
     const photoSearchRow = document.createElement('div');
     photoSearchRow.className = 'shop-photo-search-row';
     const photoSearchInput = document.createElement('input');
@@ -1043,7 +1050,6 @@ window.astrorafShopReady = (async () => {
     photoField.appendChild(photoSearchRow);
     photoField.appendChild(photoResults);
     photoField.appendChild(photoSelected);
-    form.appendChild(photoField);
 
     function renderPhotoSelection(label) {
       selectedPhotoId = label ? selectedPhotoId : null;
@@ -1066,6 +1072,13 @@ window.astrorafShopReady = (async () => {
           if (data) { selectedPhotoId = data.id; renderPhotoSelection(data.caption_nl || '(zonder bijschrift)'); }
         });
     }
+
+    // Enter zoekt, i.p.v. het hele artikel al op te slaan.
+    photoSearchInput.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      photoSearchBtn.click();
+    });
 
     photoSearchBtn.addEventListener('click', async () => {
       const term = photoSearchInput.value.trim();
@@ -1104,14 +1117,16 @@ window.astrorafShopReady = (async () => {
     const mockupField = document.createElement('div');
     mockupField.className = 'form-field';
     const mockupSpan = document.createElement('span');
-    mockupSpan.textContent = "Mockup-foto's (bv. deze foto gedrukt op een T-shirt) — voeg er gerust 2 of meer toe";
+    mockupSpan.textContent = "Mockup-foto's (bv. deze foto gedrukt op een T-shirt) — voeg er gerust 2 of meer toe. Zonder foto is het artikel niet zichtbaar voor bezoekers.";
     mockupField.appendChild(mockupSpan);
 
     const mockupPickBtn = document.createElement('button');
     mockupPickBtn.type = 'button';
-    mockupPickBtn.className = 'back-link shop-manage-fields-btn';
-    mockupPickBtn.textContent = "Foto's kiezen...";
-    mockupField.appendChild(mockupPickBtn);
+    mockupPickBtn.className = 'checkout-submit';
+    mockupPickBtn.textContent = 'Foto toevoegen';
+    const mockupPickRow = document.createElement('div');
+    mockupPickRow.className = 'shop-add-photo-row';
+    mockupPickRow.appendChild(mockupPickBtn);
 
     const mockupFilePicker = document.createElement('input');
     mockupFilePicker.type = 'file';
@@ -1122,11 +1137,21 @@ window.astrorafShopReady = (async () => {
 
     const mockupList = document.createElement('div');
     mockupList.className = 'shop-mockup-list';
-    mockupField.appendChild(mockupList);
+    const existingImagesHolder = document.createElement('div');
+    mockupField.append(existingImagesHolder, mockupList, mockupPickRow);
 
     form.appendChild(mockupField);
+    form.appendChild(photoField);
 
     let pendingMockupFiles = [];
+    // Bestaande foto's die bij het opslaan weg moeten. Pas dan, zodat sluiten
+    // zonder opslaan niets verandert.
+    const existingImages = isEdit ? (product.shop_product_images || []).slice().sort((a, b) => a.sort_order - b.sort_order) : [];
+    const imagesToRemove = new Set();
+    // Mislukt een nieuw artikel halverwege (bv. bij het uploaden), dan werkt
+    // een tweede poging hiermee verder i.p.v. een dubbel artikel te maken.
+    let savedProduct = isEdit ? product : null;
+    let uploadedCount = 0;
     let dragMockupIndex = null;
 
     function renderMockupList() {
@@ -1212,7 +1237,6 @@ window.astrorafShopReady = (async () => {
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!isEdit && !pendingMockupFiles.length) { status.textContent = 'Voeg minstens 1 mockup-foto toe.'; return; }
       submitBtn.disabled = true;
       try {
         let categoryId = categorySelect.value;
@@ -1225,6 +1249,7 @@ window.astrorafShopReady = (async () => {
             .from('shop_categories')
             .insert({
               slug: slugify(nameNl),
+              sort_order: nextCategorySortOrder(),
               name_nl: nameNl,
               name_en: newNameInputs.name_en.value.trim() || null,
               name_fr: newNameInputs.name_fr.value.trim() || null,
@@ -1236,6 +1261,14 @@ window.astrorafShopReady = (async () => {
           if (categoryError) throw categoryError;
           categories.push(newCategory);
           categoryId = newCategory.id;
+          // Meteen selecteren, zodat een tweede poging ze niet nog eens aanmaakt.
+          const createdOpt = document.createElement('option');
+          createdOpt.value = categoryId;
+          createdOpt.textContent = nameNl;
+          categorySelect.insertBefore(createdOpt, newOpt);
+          categorySelect.value = categoryId;
+          syncNewCategoryVisibility();
+          syncFieldsBtnState();
         }
 
         // Productietijd van de rubriek wordt mee bewaard door deze ene knop
@@ -1262,14 +1295,13 @@ window.astrorafShopReady = (async () => {
         // gewoon ongebruikt staan in de database, de velden-stock geldt dan.
         fields.stock_qty = flatStockStepper.getValue();
 
-        let savedProduct;
-        if (isEdit) {
+        const alreadySaved = Boolean(savedProduct);
+        if (alreadySaved) {
           const { error } = await supabaseClient
             .from('shop_products')
             .update({ ...fields, category_id: categoryId, album_photo_id: selectedPhotoId || null })
-            .eq('id', product.id);
+            .eq('id', savedProduct.id);
           if (error) throw error;
-          savedProduct = product;
         } else {
           const { data: newProduct, error } = await supabaseClient
             .from('shop_products')
@@ -1280,7 +1312,7 @@ window.astrorafShopReady = (async () => {
           savedProduct = newProduct;
         }
 
-        if (isEdit) {
+        if (alreadySaved) {
           await supabaseClient.from('shop_product_field_prices').delete().eq('product_id', savedProduct.id);
         }
         const fieldPriceRows = Object.entries(fieldPriceInputs).map(([fieldId, input]) => ({
@@ -1302,25 +1334,43 @@ window.astrorafShopReady = (async () => {
         }
 
         if (pendingMockupFiles.length) {
-          const { count } = await supabaseClient
-            .from('shop_product_images')
-            .select('id', { count: 'exact', head: true })
-            .eq('product_id', savedProduct.id);
-          const base = count || 0;
-          for (let i = 0; i < pendingMockupFiles.length; i += 1) {
-            status.textContent = `Mockup-foto ${i + 1}/${pendingMockupFiles.length} comprimeren...`;
-            const compressed = await compressImage(pendingMockupFiles[i].file);
+          // Na de hoogste bestaande volgorde: na verwijderingen kan die hoger
+          // liggen dan het aantal foto's.
+          const base = existingImages.reduce((max, img) => Math.max(max, img.sort_order + 1), 0);
+          const total = pendingMockupFiles.length;
+          for (let i = 0; i < total; i += 1) {
+            status.textContent = `Mockup-foto ${i + 1}/${total} comprimeren...`;
+            const compressed = await compressImage(pendingMockupFiles[0].file);
             const path = `shop/${categoryId}/${crypto.randomUUID()}.jpg`;
-            status.textContent = `Mockup-foto ${i + 1}/${pendingMockupFiles.length} uploaden...`;
+            status.textContent = `Mockup-foto ${i + 1}/${total} uploaden...`;
             const { error: uploadError } = await supabaseClient.storage
               .from(STORAGE_BUCKET)
               .upload(path, compressed, { contentType: 'image/jpeg' });
             if (uploadError) throw uploadError;
             const { error: imageError } = await supabaseClient
               .from('shop_product_images')
-              .insert({ product_id: savedProduct.id, storage_path: path, sort_order: base + i });
+              .insert({ product_id: savedProduct.id, storage_path: path, sort_order: base + uploadedCount });
             if (imageError) throw imageError;
+            uploadedCount += 1;
+            URL.revokeObjectURL(pendingMockupFiles.shift().previewUrl);
+            renderMockupList();
           }
+        }
+
+        // Pas nu de oude foto's weg: de nieuwe staan er al.
+        if (imagesToRemove.size) {
+          status.textContent = "Oude foto's verwijderen...";
+          const toRemove = existingImages.filter((img) => imagesToRemove.has(img.id));
+          const { error: removeError } = await supabaseClient
+            .from('shop_product_images')
+            .delete()
+            .in('id', toRemove.map((img) => img.id));
+          if (removeError) throw removeError;
+          const { error: storageError } = await supabaseClient.storage
+            .from(STORAGE_BUCKET)
+            .remove(toRemove.map((img) => img.storage_path));
+          // Niet blokkerend: het bestand is nergens meer aan gekoppeld.
+          if (storageError) console.error('AstroRaf: oud fotobestand opruimen mislukt', storageError);
         }
 
         status.textContent = 'Opgeslagen, pagina wordt herladen...';
@@ -1334,24 +1384,31 @@ window.astrorafShopReady = (async () => {
 
     panel.appendChild(form);
 
-    if (isEdit) {
+    if (existingImages.length) {
       const imagesHeading = document.createElement('p');
       imagesHeading.className = 'admin-status';
-      imagesHeading.textContent = "Bestaande mockup-foto's:";
-      panel.appendChild(imagesHeading);
+      imagesHeading.textContent = "Bestaande mockup-foto's (vuilbakje = verwijderen bij het opslaan, nog eens klikken = toch behouden):";
+      existingImagesHolder.appendChild(imagesHeading);
 
       const imagesGrid = document.createElement('div');
       imagesGrid.className = 'shop-edit-images';
-      panel.appendChild(imagesGrid);
+      existingImagesHolder.appendChild(imagesGrid);
 
-      (product.shop_product_images || []).forEach((image) => {
+      existingImages.forEach((image) => {
         const thumb = document.createElement('div');
         thumb.className = 'shop-edit-thumb';
         const img = document.createElement('img');
         img.src = mockupUrl(image.storage_path);
         thumb.appendChild(img);
-        thumb.appendChild(makeIconButton('icon-btn-delete', trashSvg(), 'Foto verwijderen', () =>
-          removeShopProductImage(image, () => window.location.reload())));
+        const removeBtn = makeIconButton('icon-btn-delete', trashSvg(), 'Foto verwijderen', () => {
+          const remove = !imagesToRemove.has(image.id);
+          if (remove) imagesToRemove.add(image.id);
+          else imagesToRemove.delete(image.id);
+          thumb.classList.toggle('is-removed', remove);
+          removeBtn.setAttribute('aria-pressed', String(remove));
+        });
+        removeBtn.setAttribute('aria-pressed', 'false');
+        thumb.appendChild(removeBtn);
         imagesGrid.appendChild(thumb);
       });
     }
@@ -1408,19 +1465,92 @@ window.astrorafShopReady = (async () => {
     if (shopAdminTiles) shopAdminTiles.appendChild(tile);
   }
 
+  // Een nieuwe rubriek komt achteraan te staan.
+  function nextCategorySortOrder() {
+    return categories.reduce((max, c) => Math.max(max, c.sort_order + 1), 0);
+  }
+
   function openCategoriesModal() {
     const { panel } = buildModal('Rubrieken beheren');
+
+    const orderHint = document.createElement('p');
+    orderHint.className = 'admin-status';
+    orderHint.textContent = 'Versleep een rubriek om de volgorde in de shop te wijzigen. De Specials blijven altijd onderaan.';
+    panel.appendChild(orderHint);
 
     const list = document.createElement('div');
     list.className = 'shop-category-fields-list';
     panel.appendChild(list);
+
+    let dragCategoryId = null;
+    let savingOrder = false;
+
+    async function reorderCategories(draggedId, targetId) {
+      if (savingOrder) return;
+      const fromIndex = categories.findIndex((c) => c.id === draggedId);
+      const toIndex = categories.findIndex((c) => c.id === targetId);
+      if (fromIndex === -1 || toIndex === -1) return;
+
+      const previous = categories.map((c) => ({ category: c, sort_order: c.sort_order }));
+      const [moved] = categories.splice(fromIndex, 1);
+      categories.splice(toIndex, 0, moved);
+      categories.forEach((c, index) => { c.sort_order = index; });
+      renderCategoriesList();
+      buildAll();
+
+      savingOrder = true;
+      try {
+        const results = await Promise.all(categories.map((c) =>
+          supabaseClient.from('shop_categories').update({ sort_order: c.sort_order }).eq('id', c.id)
+        ));
+        const failed = results.find((r) => r.error);
+        if (failed) throw failed.error;
+      } catch (err) {
+        console.error('AstroRaf: volgorde van rubrieken opslaan mislukt', err);
+        categories = previous.map(({ category, sort_order }) => Object.assign(category, { sort_order }));
+        renderCategoriesList();
+        buildAll();
+        window.alert(`Volgorde opslaan mislukt: ${err.message || err}`);
+      } finally {
+        savingOrder = false;
+      }
+    }
 
     function renderCategoriesList() {
       list.innerHTML = '';
       categories.forEach((category) => {
         const row = document.createElement('div');
         row.className = 'shop-category-field-row';
+        row.draggable = true;
+
+        const handle = document.createElement('span');
+        handle.className = 'shop-category-field-handle';
+        handle.setAttribute('aria-label', 'Verslepen om volgorde te wijzigen');
+        handle.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>';
+        row.appendChild(handle);
+
+        row.addEventListener('dragstart', () => {
+          dragCategoryId = category.id;
+          row.classList.add('is-dragging');
+        });
+        row.addEventListener('dragend', () => {
+          dragCategoryId = null;
+          row.classList.remove('is-dragging');
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (dragCategoryId && dragCategoryId !== category.id) row.classList.add('is-drag-over');
+        });
+        row.addEventListener('dragleave', () => row.classList.remove('is-drag-over'));
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('is-drag-over');
+          if (dragCategoryId && dragCategoryId !== category.id) reorderCategories(dragCategoryId, category.id);
+          dragCategoryId = null;
+        });
+
         const label = document.createElement('span');
+        label.className = 'shop-category-field-label';
         label.textContent = category.name_nl;
         row.appendChild(label);
 
@@ -1477,6 +1607,7 @@ window.astrorafShopReady = (async () => {
           .from('shop_categories')
           .insert({
             slug: slugify(nameNl),
+            sort_order: nextCategorySortOrder(),
             name_nl: nameNl,
             name_en: newNameInputs.name_en.value.trim() || null,
             name_fr: newNameInputs.name_fr.value.trim() || null,
@@ -1823,7 +1954,7 @@ window.astrorafShopReady = (async () => {
     shopSections.appendChild(backLink);
 
     categories.forEach((category) => {
-      const products = (productsByCategory[category.id] || []).filter((p) => idSet.has(p.id));
+      const products = visibleProducts(category).filter((p) => idSet.has(p.id));
       if (!products.length) return;
       anyProducts = true;
       buildSection(() => categoryName(category), products.map((product) => ({ product, category })), true);
@@ -1841,7 +1972,7 @@ window.astrorafShopReady = (async () => {
 
     if (productId) {
       const found = findProductById(productId);
-      if (found) openProductDetail(found.product, found.category, productImageUrls(found.product));
+      if (found && hasPhoto(found.product)) openProductDetail(found.product, found.category, productImageUrls(found.product));
       return;
     }
     if (photoId) {
@@ -1859,7 +1990,7 @@ window.astrorafShopReady = (async () => {
       await loadData();
       if (currentProduct) {
         const found = findProductById(currentProduct.id);
-        if (found) openProductDetail(found.product, found.category, productImageUrls(found.product));
+        if (found && hasPhoto(found.product)) openProductDetail(found.product, found.category, productImageUrls(found.product));
       } else {
         buildAll();
       }
