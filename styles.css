@@ -909,7 +909,7 @@ img { max-width: 100%; display: block; }
 .access-requests-panel { width: min(640px, 100%); }
 
 /* ---------- Statistieken (admins) ---------- */
-.stats-panel { width: min(960px, 100%); }
+.stats-panel { width: min(760px, 100%); }
 .stats-periods { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
 .stats-period {
   padding: 0.35rem 0.8rem;
@@ -944,13 +944,12 @@ img { max-width: 100%; display: block; }
 .stats-details { margin-top: 0.75rem; color: var(--text-dim); font-size: 0.8rem; }
 .stats-details summary { cursor: pointer; }
 .stats-filter { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; color: var(--text-dim); font-size: 0.8rem; cursor: pointer; }
-.stats-table-wrap { max-height: 320px; overflow: auto; }
+/* Witruimte tussen de laatste kolom en de scrollbalk */
+.stats-table-wrap { max-height: 320px; overflow: auto; padding-right: 1.75rem; }
 .stats-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
 .stats-table th, .stats-table td { padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
 .stats-table th { color: var(--text-dim); font-weight: 500; white-space: nowrap; }
 .stats-table th:first-child, .stats-table td:first-child { text-align: left; overflow-wrap: anywhere; }
-/* Ruimte rechts, zodat een zwevende scrollbalk de laatste kolom niet bedekt */
-.stats-table th:last-child, .stats-table td:last-child { padding-right: 1.1rem; }
 .stats-sort { padding: 0; border: none; background: none; color: inherit; font: inherit; cursor: pointer; }
 .stats-sort.is-active, .stats-sort:hover { color: var(--text); }
 .modal-panel.stats-panel { max-height: 90vh; }
@@ -958,6 +957,7 @@ img { max-width: 100%; display: block; }
   .modal:has(.stats-panel) { padding: 0.5rem; }
   .modal-panel.stats-panel { padding: 1.5rem 1rem; }
   .stats-table { font-size: 0.75rem; }
+  .stats-table-wrap { padding-right: 1.25rem; }
   .stats-table th, .stats-table td { padding-inline: 0.25rem; }
 }
 
