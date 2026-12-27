@@ -147,7 +147,7 @@ const translations = {
         <li><strong>Toegangsaanvragen tot het beheerpaneel:</strong> naam, e-mailadres en eventueel bericht, enkel om jouw aanvraag te kunnen beoordelen en beantwoorden.</li>
         <li><strong>Technische/functionele gegevens in je browser:</strong> je taalkeuze en de inhoud van je winkelmandje worden lokaal in je browser bewaard (geen reclame- of trackingcookies); als je inlogt als beheerder, bewaart je browser ook een inlogsessie.</li>
         <li><strong>Berichten over nieuwe albums:</strong> als je je hiervoor inschrijft, bewaren we je e-mailadres en taalkeuze om je een welkomstmail en berichten over nieuwe albums te sturen. Dit gebeurt op basis van je toestemming. Je kan je altijd uitschrijven via de link in de e-mail; je adres wordt dan verwijderd.</li>
-        <li><strong>Statistieken en hartjes in de shop:</strong> we tellen per dag hoeveel bezoeken de website krijgt en hoe vaak albums en artikelen geopend worden. Dat zijn enkel aantallen: we houden niet bij wie dat was en herkennen je niet bij een volgend bezoek. Geef je een artikel een hartje, dan bewaren we daarvoor een anonieme sessie-ID.</li>
+        <li><strong>Statistieken en hartjes in de shop:</strong> we tellen per dag hoeveel bezoeken de website krijgt en hoe vaak albums, foto's en artikelen geopend worden. Dat zijn enkel aantallen: we houden niet bij wie dat was en herkennen je niet bij een volgend bezoek. Geef je een artikel een hartje, dan bewaren we daarvoor een anonieme sessie-ID.</li>
       </ul>
 
       <h3>3. Hoe lang bewaren we je gegevens?</h3>
@@ -313,7 +313,7 @@ const translations = {
         <li><strong>Access requests for the admin panel:</strong> name, e-mail address and an optional message, solely to review and respond to your request.</li>
         <li><strong>Technical/functional data in your browser:</strong> your language choice and the contents of your shopping cart are stored locally in your browser (no advertising or tracking cookies); if you log in as an administrator, your browser also stores a login session.</li>
         <li><strong>Messages about new albums:</strong> if you sign up for these, we keep your e-mail address and language choice to send you a welcome e-mail and messages about new albums. This is based on your consent. You can unsubscribe at any time via the link in the e-mail; your address is then deleted.</li>
-        <li><strong>Statistics and likes in the shop:</strong> we count per day how many visits the website gets and how often albums and items are opened. These are numbers only: we do not record who it was and do not recognise you on a next visit. If you like an item, we keep an anonymous session ID for it.</li>
+        <li><strong>Statistics and likes in the shop:</strong> we count per day how many visits the website gets and how often albums, photos and items are opened. These are numbers only: we do not record who it was and do not recognise you on a next visit. If you like an item, we keep an anonymous session ID for it.</li>
       </ul>
 
       <h3>3. How long do we keep your data?</h3>
@@ -479,7 +479,7 @@ const translations = {
         <li><strong>Demandes d'accès au panneau de gestion :</strong> nom, adresse e-mail et message facultatif, uniquement afin d'examiner et de répondre à votre demande.</li>
         <li><strong>Données techniques/fonctionnelles dans votre navigateur :</strong> votre choix de langue et le contenu de votre panier sont conservés localement dans votre navigateur (aucun cookie publicitaire ou de suivi) ; si vous vous connectez en tant qu'administrateur, votre navigateur conserve également une session de connexion.</li>
         <li><strong>Messages sur les nouveaux albums :</strong> si vous vous y inscrivez, nous conservons votre adresse e-mail et votre choix de langue afin de vous envoyer un e-mail de bienvenue et des messages sur les nouveaux albums. Ce traitement repose sur votre consentement. Vous pouvez vous désinscrire à tout moment via le lien dans l'e-mail ; votre adresse est alors supprimée.</li>
-        <li><strong>Statistiques et « j'aime » dans la boutique :</strong> nous comptons par jour le nombre de visites du site et le nombre d'ouvertures des albums et des articles. Il s'agit uniquement de nombres : nous n'enregistrons pas de qui il s'agit et ne vous reconnaissons pas lors d'une prochaine visite. Si vous aimez un article, nous conservons pour cela un identifiant de session anonyme.</li>
+        <li><strong>Statistiques et « j'aime » dans la boutique :</strong> nous comptons par jour le nombre de visites du site et le nombre d'ouvertures des albums, des photos et des articles. Il s'agit uniquement de nombres : nous n'enregistrons pas de qui il s'agit et ne vous reconnaissons pas lors d'une prochaine visite. Si vous aimez un article, nous conservons pour cela un identifiant de session anonyme.</li>
       </ul>
 
       <h3>3. Combien de temps conservons-nous vos données ?</h3>
@@ -645,7 +645,7 @@ const translations = {
         <li><strong>Zugangsanfragen für das Verwaltungspanel:</strong> Name, E-Mail-Adresse und optionale Nachricht, ausschließlich um deine Anfrage zu prüfen und zu beantworten.</li>
         <li><strong>Technische/funktionale Daten in deinem Browser:</strong> deine Sprachauswahl und der Inhalt deines Warenkorbs werden lokal in deinem Browser gespeichert (keine Werbe- oder Tracking-Cookies); wenn du dich als Administrator anmeldest, speichert dein Browser zudem eine Anmeldesitzung.</li>
         <li><strong>Nachrichten über neue Alben:</strong> Wenn du dich dafür anmeldest, speichern wir deine E-Mail-Adresse und Sprachauswahl, um dir eine Willkommensmail und Nachrichten über neue Alben zu senden. Dies erfolgt auf Grundlage deiner Einwilligung. Du kannst dich jederzeit über den Link in der E-Mail abmelden; deine Adresse wird dann gelöscht.</li>
-        <li><strong>Statistiken und Herzen im Shop:</strong> Wir zählen pro Tag, wie viele Besuche die Website erhält und wie oft Alben und Artikel geöffnet werden. Das sind reine Zahlen: Wir erfassen nicht, wer das war, und erkennen dich bei einem nächsten Besuch nicht wieder. Gibst du einem Artikel ein Herz, speichern wir dafür eine anonyme Sitzungs-ID.</li>
+        <li><strong>Statistiken und Herzen im Shop:</strong> Wir zählen pro Tag, wie viele Besuche die Website erhält und wie oft Alben, Fotos und Artikel geöffnet werden. Das sind reine Zahlen: Wir erfassen nicht, wer das war, und erkennen dich bei einem nächsten Besuch nicht wieder. Gibst du einem Artikel ein Herz, speichern wir dafür eine anonyme Sitzungs-ID.</li>
       </ul>
 
       <h3>3. Wie lange speichern wir deine Daten?</h3>

@@ -142,6 +142,54 @@
     return section;
   }
 
+  function photoUrl(storagePath) {
+    // Zelfde afspraak als in dynamic-albums.js: "local:" = bestand in de site zelf.
+    if (storagePath.startsWith('local:')) return storagePath.slice('local:'.length);
+    return accountSupabase.storage.from('album-photos').getPublicUrl(storagePath).data.publicUrl;
+  }
+
+  // Eén rij per album met de foto's eronder; aanklikken klapt ze in of uit.
+  // De miniaturen zijn de volledige foto's, dus pas laden als ze in beeld komen.
+  function buildAlbums(albums) {
+    const wrap = buildTable(['Album', 'Bekeken', 'Hartjes'], []);
+    const tbody = wrap.querySelector('tbody');
+    albums.forEach((album) => {
+      const photos = album.photos || [];
+      const row = el('tr');
+      const nameCell = el('td');
+      const toggle = el('button', 'stats-album-toggle', `${album.title} (${photos.length} foto${photos.length === 1 ? '' : "'s"})`);
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', 'true');
+      nameCell.append(toggle);
+      row.append(nameCell, el('td', '', nf.format(album.views)), el('td', '', nf.format(album.likes || 0)));
+      tbody.append(row);
+
+      const photoRows = photos.map((photo) => {
+        const photoRow = el('tr', 'stats-photo-row');
+        const cell = el('td');
+        const label = el('div', 'stats-photo');
+        const img = el('img');
+        img.loading = 'lazy';
+        img.src = photoUrl(photo.path);
+        img.alt = '';
+        const caption = el('span', '', photo.title || 'Foto zonder titel');
+        caption.title = photo.title || '';
+        label.append(img, caption);
+        cell.append(label);
+        photoRow.append(cell, el('td', '', nf.format(photo.views)), el('td', '', nf.format(photo.likes)));
+        return photoRow;
+      });
+      tbody.append(...photoRows);
+
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(open));
+        photoRows.forEach((photoRow) => { photoRow.hidden = !open; });
+      });
+    });
+    return wrap;
+  }
+
   function render(data) {
     const sum = (rows, key) => rows.reduce((total, r) => total + r[key], 0);
     const todayRow = data.visits.find((v) => v.day === data.today);
@@ -161,9 +209,12 @@
     nodes.push(el('h3', 'stats-heading', 'Shopartikels'), buildProducts(data.products));
 
     nodes.push(el('h3', 'stats-heading', 'Albums'));
-    nodes.push(data.albums.length
-      ? buildTable(['Album', 'Bekeken'], data.albums.map((a) => [a.title, a.views]))
-      : el('p', 'stats-empty', 'Nog geen albums bekeken in deze periode.'));
+    if (data.albums.length) {
+      nodes.push(buildAlbums(data.albums));
+      nodes.push(el('p', 'stats-empty', "Klik op een album om de foto's in of uit te klappen. Hartjes van foto's zijn altijd het totaal, los van de gekozen periode."));
+    } else {
+      nodes.push(el('p', 'stats-empty', 'Nog geen albums.'));
+    }
 
     nodes.push(el('h3', 'stats-heading', 'Reclame'));
     if (data.campaigns.length) nodes.push(buildTable(['Link', 'Bezoeken'], data.campaigns.map((c) => [`?via=${c.name}`, c.total])));
