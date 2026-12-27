@@ -148,8 +148,8 @@
     return accountSupabase.storage.from('album-photos').getPublicUrl(storagePath).data.publicUrl;
   }
 
-  // Eén rij per album; aanklikken toont de foto's eronder. De foto's worden pas
-  // dan opgebouwd, zodat er niets geladen wordt voor albums die dicht blijven.
+  // Eén rij per album met de foto's eronder; aanklikken klapt ze in of uit.
+  // De miniaturen zijn de volledige foto's, dus pas laden als ze in beeld komen.
   function buildAlbums(albums) {
     const wrap = buildTable(['Album', 'Bekeken', 'Hartjes'], []);
     const tbody = wrap.querySelector('tbody');
@@ -159,33 +159,32 @@
       const nameCell = el('td');
       const toggle = el('button', 'stats-album-toggle', `${album.title} (${photos.length} foto${photos.length === 1 ? '' : "'s"})`);
       toggle.type = 'button';
-      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-expanded', 'true');
       nameCell.append(toggle);
       row.append(nameCell, el('td', '', nf.format(album.views)), el('td', '', nf.format(album.likes || 0)));
       tbody.append(row);
 
-      let photoRows = null;
+      const photoRows = photos.map((photo) => {
+        const photoRow = el('tr', 'stats-photo-row');
+        const cell = el('td');
+        const label = el('div', 'stats-photo');
+        const img = el('img');
+        img.loading = 'lazy';
+        img.src = photoUrl(photo.path);
+        img.alt = '';
+        const caption = el('span', '', photo.title || 'Foto zonder titel');
+        caption.title = photo.title || '';
+        label.append(img, caption);
+        cell.append(label);
+        photoRow.append(cell, el('td', '', nf.format(photo.views)), el('td', '', nf.format(photo.likes)));
+        return photoRow;
+      });
+      tbody.append(...photoRows);
+
       toggle.addEventListener('click', () => {
         const open = toggle.getAttribute('aria-expanded') !== 'true';
         toggle.setAttribute('aria-expanded', String(open));
-        if (!photoRows) {
-          photoRows = photos.map((photo) => {
-            const photoRow = el('tr', 'stats-photo-row');
-            const cell = el('td');
-            const label = el('div', 'stats-photo');
-            const img = el('img');
-            img.src = photoUrl(photo.path);
-            img.alt = '';
-            const caption = el('span', '', photo.title || 'Foto zonder titel');
-            caption.title = photo.title || '';
-            label.append(img, caption);
-            cell.append(label);
-            photoRow.append(cell, el('td', '', nf.format(photo.views)), el('td', '', nf.format(photo.likes)));
-            return photoRow;
-          });
-          row.after(...photoRows);
-        }
-        photoRows.forEach((r) => { r.hidden = !open; });
+        photoRows.forEach((photoRow) => { photoRow.hidden = !open; });
       });
     });
     return wrap;
@@ -212,7 +211,7 @@
     nodes.push(el('h3', 'stats-heading', 'Albums'));
     if (data.albums.length) {
       nodes.push(buildAlbums(data.albums));
-      nodes.push(el('p', 'stats-empty', "Klik op een album om de foto's te zien. Hartjes van foto's zijn altijd het totaal, los van de gekozen periode."));
+      nodes.push(el('p', 'stats-empty', "Klik op een album om de foto's in of uit te klappen. Hartjes van foto's zijn altijd het totaal, los van de gekozen periode."));
     } else {
       nodes.push(el('p', 'stats-empty', 'Nog geen albums.'));
     }

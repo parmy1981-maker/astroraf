@@ -65,7 +65,7 @@ automatisch live gezet door Vercel.
 | 35 | Testbestellingen niet als verkoop tellen + witruimte naast kolom "Verkocht" | Bestellingen met een Mollie-testsleutel of via een Vercel-testversie krijgen `is_test` en tellen niet mee bij "Verkocht". Bestellingen worden nooit verwijderd. In het statistiekenvenster staat er witruimte tussen de kolom "Verkocht" en de schuifbalk. Migratie `0025_exclude_test_orders.sql`, uitgevoerd door Wouter, vóór 0024. | — | Live in v2.6 |
 | 36 | Alle albums in de statistieken | Het overzicht toonde enkel albums die al bekeken waren; nu ook albums met 0 weergaven, zoals bij de shopartikels. Enkel SQL: `0026_stats_all_albums.sql`, uitgevoerd door Wouter, na 0025. | — | Live in v2.6 |
 | 37 | Vensters: pagina erachter scrolt niet meer mee | Zolang een venster open is (statistieken, kassa, gebruikersbeheer, ...) blijft de pagina erachter stilstaan. Geen SQL nodig. | — | Live in v2.7 |
-| 38 | Statistieken per foto | Elke foto die groot geopend wordt telt mee (ook doorbladeren in de lightbox). In het statistiekenvenster klik je een album open voor de foto's: miniatuur, ingekorte titel, bekeken en hartjes. Migratie `0027_stats_photos.sql`, **nog uit te voeren door Wouter**, na 0026. | — | Te testen |
+| 38 | Statistieken per foto | Elke foto die groot geopend wordt telt mee (ook doorbladeren in de lightbox). In het statistiekenvenster staan de foto's onder elk album (in te klappen): miniatuur, ingekorte titel, bekeken en hartjes. Migratie `0027_stats_photos.sql`, uitgevoerd door Wouter, na 0026. | — | Live in v2.8 |
 
 ## Status (2026-12-26, bevestigd door Wouter)
 
