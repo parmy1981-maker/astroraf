@@ -39,6 +39,25 @@ function getVisitorKey() {
   return key;
 }
 
+// Gezet zodra iemand met toegang (editor/admin) in deze browser inlogde: die
+// browser telt daarna niet meer mee, ook niet na het uitloggen.
+const VISITOR_EXCLUDED_STORAGE = 'astroraf-visitor-excluded';
+
+async function excludeEditorVisits() {
+  if (localStorage.getItem(VISITOR_EXCLUDED_STORAGE)) return;
+  const key = localStorage.getItem(VISITOR_KEY_STORAGE);
+  if (key) {
+    // Al gelogde bezoeken van vóór het inloggen weer weghalen (zie 0022).
+    const { error } = await accountSupabase.rpc('forget_own_visits', { p_visitor_key: key });
+    if (error) {
+      // Niet markeren als klaar: de volgende pagina probeert het opnieuw.
+      console.error('AstroRaf: eigen bezoeken verwijderen mislukt', error);
+      return;
+    }
+  }
+  localStorage.setItem(VISITOR_EXCLUDED_STORAGE, '1');
+}
+
 const PRODUCTION_HOSTNAMES = ['astroraf.be', 'www.astroraf.be'];
 
 async function logVisit() {
@@ -46,6 +65,7 @@ async function logVisit() {
   // preview-URL (andere hostname, dus sowieso een andere lokale bezoeker-id)
   // mag de bezoekersteller niet kunnen opblazen.
   if (!PRODUCTION_HOSTNAMES.includes(window.location.hostname)) return;
+  if (localStorage.getItem(VISITOR_EXCLUDED_STORAGE)) return;
 
   const today = new Date().toISOString().slice(0, 10);
   const sessionFlag = `astroraf-visit-logged-${today}`;
@@ -103,9 +123,11 @@ async function initAccountNav() {
   const hasGoogleSession = Boolean(session && !session.user.is_anonymous && session.user.email);
 
   accountIsLoggedIn = false;
+  let accessUnknown = false;
   if (hasGoogleSession) {
-    const { data: isEditor } = await accountSupabase.rpc('is_editor');
+    const { data: isEditor, error: editorError } = await accountSupabase.rpc('is_editor');
     accountIsLoggedIn = Boolean(isEditor);
+    accessUnknown = Boolean(editorError);
     // Enkel UPDATE op onze eigen tabellen (zie 0020) -- geeft niemand die nog
     // nooit editor was of nooit een toegangsaanvraag indiende zichtbaarheid
     // in het gebruikersbeheer-paneel, vervangt enkel de laatste-logindatum.
@@ -116,7 +138,9 @@ async function initAccountNav() {
   renderAccountLabel();
   renderAccountEmail(session?.user?.email || null);
 
-  await logVisit();
+  // Kon de toegang niet nagekeken worden, dan liever niet tellen dan fout tellen.
+  if (accountIsLoggedIn) await excludeEditorVisits();
+  else if (!accessUnknown) await logVisit();
 
   if (accountIsLoggedIn) {
     accountLink.setAttribute('href', '#');
