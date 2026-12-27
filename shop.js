@@ -1249,6 +1249,7 @@ window.astrorafShopReady = (async () => {
             .from('shop_categories')
             .insert({
               slug: slugify(nameNl),
+              sort_order: nextCategorySortOrder(),
               name_nl: nameNl,
               name_en: newNameInputs.name_en.value.trim() || null,
               name_fr: newNameInputs.name_fr.value.trim() || null,
@@ -1464,19 +1465,92 @@ window.astrorafShopReady = (async () => {
     if (shopAdminTiles) shopAdminTiles.appendChild(tile);
   }
 
+  // Een nieuwe rubriek komt achteraan te staan.
+  function nextCategorySortOrder() {
+    return categories.reduce((max, c) => Math.max(max, c.sort_order + 1), 0);
+  }
+
   function openCategoriesModal() {
     const { panel } = buildModal('Rubrieken beheren');
+
+    const orderHint = document.createElement('p');
+    orderHint.className = 'admin-status';
+    orderHint.textContent = 'Versleep een rubriek om de volgorde in de shop te wijzigen. De Specials blijven altijd onderaan.';
+    panel.appendChild(orderHint);
 
     const list = document.createElement('div');
     list.className = 'shop-category-fields-list';
     panel.appendChild(list);
+
+    let dragCategoryId = null;
+    let savingOrder = false;
+
+    async function reorderCategories(draggedId, targetId) {
+      if (savingOrder) return;
+      const fromIndex = categories.findIndex((c) => c.id === draggedId);
+      const toIndex = categories.findIndex((c) => c.id === targetId);
+      if (fromIndex === -1 || toIndex === -1) return;
+
+      const previous = categories.map((c) => ({ category: c, sort_order: c.sort_order }));
+      const [moved] = categories.splice(fromIndex, 1);
+      categories.splice(toIndex, 0, moved);
+      categories.forEach((c, index) => { c.sort_order = index; });
+      renderCategoriesList();
+      buildAll();
+
+      savingOrder = true;
+      try {
+        const results = await Promise.all(categories.map((c) =>
+          supabaseClient.from('shop_categories').update({ sort_order: c.sort_order }).eq('id', c.id)
+        ));
+        const failed = results.find((r) => r.error);
+        if (failed) throw failed.error;
+      } catch (err) {
+        console.error('AstroRaf: volgorde van rubrieken opslaan mislukt', err);
+        categories = previous.map(({ category, sort_order }) => Object.assign(category, { sort_order }));
+        renderCategoriesList();
+        buildAll();
+        window.alert(`Volgorde opslaan mislukt: ${err.message || err}`);
+      } finally {
+        savingOrder = false;
+      }
+    }
 
     function renderCategoriesList() {
       list.innerHTML = '';
       categories.forEach((category) => {
         const row = document.createElement('div');
         row.className = 'shop-category-field-row';
+        row.draggable = true;
+
+        const handle = document.createElement('span');
+        handle.className = 'shop-category-field-handle';
+        handle.setAttribute('aria-label', 'Verslepen om volgorde te wijzigen');
+        handle.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>';
+        row.appendChild(handle);
+
+        row.addEventListener('dragstart', () => {
+          dragCategoryId = category.id;
+          row.classList.add('is-dragging');
+        });
+        row.addEventListener('dragend', () => {
+          dragCategoryId = null;
+          row.classList.remove('is-dragging');
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (dragCategoryId && dragCategoryId !== category.id) row.classList.add('is-drag-over');
+        });
+        row.addEventListener('dragleave', () => row.classList.remove('is-drag-over'));
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('is-drag-over');
+          if (dragCategoryId && dragCategoryId !== category.id) reorderCategories(dragCategoryId, category.id);
+          dragCategoryId = null;
+        });
+
         const label = document.createElement('span');
+        label.className = 'shop-category-field-label';
         label.textContent = category.name_nl;
         row.appendChild(label);
 
@@ -1533,6 +1607,7 @@ window.astrorafShopReady = (async () => {
           .from('shop_categories')
           .insert({
             slug: slugify(nameNl),
+            sort_order: nextCategorySortOrder(),
             name_nl: nameNl,
             name_en: newNameInputs.name_en.value.trim() || null,
             name_fr: newNameInputs.name_fr.value.trim() || null,
