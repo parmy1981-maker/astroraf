@@ -430,9 +430,9 @@ window.astrorafShopReady = (async () => {
       if (!products.length) return;
       anyProducts = true;
 
-      // Artikelen zonder foto tellen niet mee: zo ziet een editor dezelfde
-      // indeling als een bezoeker.
-      if (products.filter(hasPhoto).length >= MIN_PRODUCTS_FOR_OWN_SECTION) {
+      // Alle artikelen tellen mee, ook die zonder foto (die enkel een editor
+      // ziet): zo kan een rubriek bewust een eigen plaats krijgen.
+      if (productsByCategory[category.id].length >= MIN_PRODUCTS_FOR_OWN_SECTION) {
         buildSection(() => categoryName(category), products.map((product) => ({ product, category })), false);
       } else {
         products.forEach((product) => specials.push({ product, category }));
@@ -1029,7 +1029,8 @@ window.astrorafShopReady = (async () => {
     const photoField = document.createElement('div');
     photoField.className = 'form-field';
     const photoLabel = document.createElement('span');
-    photoLabel.textContent = 'Koppel artikel met bestaande albumfoto (optioneel, enkel voor eigen referentie)';
+    photoLabel.className = 'shop-photo-link-label';
+    photoLabel.textContent = 'Koppel artikel met bestaande albumfoto\n(optioneel, enkel voor eigen referentie)';
     const photoSearchRow = document.createElement('div');
     photoSearchRow.className = 'shop-photo-search-row';
     const photoSearchInput = document.createElement('input');
@@ -1049,7 +1050,6 @@ window.astrorafShopReady = (async () => {
     photoField.appendChild(photoSearchRow);
     photoField.appendChild(photoResults);
     photoField.appendChild(photoSelected);
-    form.appendChild(photoField);
 
     function renderPhotoSelection(label) {
       selectedPhotoId = label ? selectedPhotoId : null;
@@ -1072,6 +1072,13 @@ window.astrorafShopReady = (async () => {
           if (data) { selectedPhotoId = data.id; renderPhotoSelection(data.caption_nl || '(zonder bijschrift)'); }
         });
     }
+
+    // Enter zoekt, i.p.v. het hele artikel al op te slaan.
+    photoSearchInput.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      photoSearchBtn.click();
+    });
 
     photoSearchBtn.addEventListener('click', async () => {
       const term = photoSearchInput.value.trim();
@@ -1110,14 +1117,16 @@ window.astrorafShopReady = (async () => {
     const mockupField = document.createElement('div');
     mockupField.className = 'form-field';
     const mockupSpan = document.createElement('span');
-    mockupSpan.textContent = "Mockup-foto's (bv. deze foto gedrukt op een T-shirt) — voeg er gerust 2 of meer toe";
+    mockupSpan.textContent = "Mockup-foto's (bv. deze foto gedrukt op een T-shirt) — voeg er gerust 2 of meer toe. Zonder foto is het artikel niet zichtbaar voor bezoekers.";
     mockupField.appendChild(mockupSpan);
 
     const mockupPickBtn = document.createElement('button');
     mockupPickBtn.type = 'button';
-    mockupPickBtn.className = 'back-link shop-manage-fields-btn';
-    mockupPickBtn.textContent = "Foto's kiezen...";
-    mockupField.appendChild(mockupPickBtn);
+    mockupPickBtn.className = 'checkout-submit';
+    mockupPickBtn.textContent = 'Foto toevoegen';
+    const mockupPickRow = document.createElement('div');
+    mockupPickRow.className = 'shop-add-photo-row';
+    mockupPickRow.appendChild(mockupPickBtn);
 
     const mockupFilePicker = document.createElement('input');
     mockupFilePicker.type = 'file';
@@ -1128,13 +1137,15 @@ window.astrorafShopReady = (async () => {
 
     const mockupList = document.createElement('div');
     mockupList.className = 'shop-mockup-list';
-    mockupField.appendChild(mockupList);
+    const existingImagesHolder = document.createElement('div');
+    mockupField.append(existingImagesHolder, mockupList, mockupPickRow);
 
     form.appendChild(mockupField);
+    form.appendChild(photoField);
 
     let pendingMockupFiles = [];
     // Bestaande foto's die bij het opslaan weg moeten. Pas dan, zodat sluiten
-    // zonder opslaan niets verandert en een artikel nooit zonder foto valt.
+    // zonder opslaan niets verandert.
     const existingImages = isEdit ? (product.shop_product_images || []).slice().sort((a, b) => a.sort_order - b.sort_order) : [];
     const imagesToRemove = new Set();
     // Mislukt een nieuw artikel halverwege (bv. bij het uploaden), dan werkt
@@ -1226,10 +1237,6 @@ window.astrorafShopReady = (async () => {
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (existingImages.length - imagesToRemove.size + uploadedCount + pendingMockupFiles.length < 1) {
-        status.textContent = 'Een artikel heeft minstens 1 foto nodig. Kies eerst een nieuwe foto via "Foto\'s kiezen...".';
-        return;
-      }
       submitBtn.disabled = true;
       try {
         let categoryId = categorySelect.value;
@@ -1376,17 +1383,15 @@ window.astrorafShopReady = (async () => {
 
     panel.appendChild(form);
 
-    if (isEdit) {
+    if (existingImages.length) {
       const imagesHeading = document.createElement('p');
       imagesHeading.className = 'admin-status';
-      imagesHeading.textContent = existingImages.length
-        ? "Bestaande mockup-foto's (vuilbakje = verwijderen bij het opslaan, nog eens klikken = toch behouden):"
-        : "Dit artikel heeft nog geen foto. Voeg er een toe via \"Foto's kiezen...\".";
-      panel.appendChild(imagesHeading);
+      imagesHeading.textContent = "Bestaande mockup-foto's (vuilbakje = verwijderen bij het opslaan, nog eens klikken = toch behouden):";
+      existingImagesHolder.appendChild(imagesHeading);
 
       const imagesGrid = document.createElement('div');
       imagesGrid.className = 'shop-edit-images';
-      panel.appendChild(imagesGrid);
+      existingImagesHolder.appendChild(imagesGrid);
 
       existingImages.forEach((image) => {
         const thumb = document.createElement('div');

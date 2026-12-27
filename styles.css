@@ -2047,6 +2047,9 @@ img { max-width: 100%; display: block; }
 
 .shop-photo-search-btn { white-space: nowrap; }
 
+.shop-photo-link-label { white-space: pre-line; }
+.shop-add-photo-row { display: flex; justify-content: flex-end; }
+
 .shop-photo-results {
   display: flex;
   flex-wrap: wrap;
@@ -2113,8 +2116,8 @@ img { max-width: 100%; display: block; }
 
 .shop-mockup-thumb {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 56px;
+  height: 56px;
   object-fit: cover;
   border-radius: 4px;
 }
