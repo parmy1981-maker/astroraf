@@ -205,6 +205,20 @@ export default async function handler(req, res) {
       body: JSON.stringify({ mollie_payment_id: payment.id, mollie_method: method, status: 'pending' }),
     });
 
+    // Testbestellingen (Mollie-testsleutel of Vercel-testversie) markeren, zodat
+    // ze niet als verkoop in de statistieken staan. Mag de betaling nooit blokkeren.
+    if (payment.mode === 'test' || process.env.VERCEL_ENV === 'preview') {
+      try {
+        await sbFetch(`shop_orders?id=eq.${order.id}`, serviceKey, {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ is_test: true }),
+        });
+      } catch (testErr) {
+        console.error('checkout/create-payment: testbestelling markeren mislukt', testErr);
+      }
+    }
+
     res.status(200).json({ orderId: order.id, checkoutUrl: payment._links.checkout.href });
   } catch (err) {
     console.error('checkout/create-payment: mislukt', err);

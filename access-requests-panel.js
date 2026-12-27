@@ -22,7 +22,6 @@ function accessReqEnsureModal() {
       <h2>Gebruikersbeheer</h2>
       <div class="access-requests-hint-row">
         <p class="access-requests-hint">Nieuwste login staat boven.</p>
-        <span class="visitor-count" id="visitorCount" hidden></span>
       </div>
       <div class="access-requests-list" id="accessRequestsList"></div>
     </div>
@@ -183,20 +182,10 @@ async function accessReqLoadList() {
   }
 }
 
-async function accessReqLoadVisitorStats() {
-  const el = document.getElementById('visitorCount');
-  if (!el || typeof accountSupabase === 'undefined') return;
-  const { data } = await accountSupabase.rpc('get_visitor_stats');
-  const stats = Array.isArray(data) ? data[0] : data;
-  if (!stats) { el.hidden = true; return; }
-  el.textContent = `${stats.total_visitors} bezoekers (${stats.visitors_today} vandaag)`;
-  el.hidden = false;
-}
-
 async function accessReqOpenModal() {
   const modal = accessReqEnsureModal();
   modal.hidden = false;
-  await Promise.all([accessReqLoadList(), accessReqLoadVisitorStats()]);
+  await accessReqLoadList();
 }
 
 async function initAccessRequestsPanel() {
@@ -213,6 +202,7 @@ async function initAccessRequestsPanel() {
   if (!isAdmin) return;
 
   accessReqIcon.hidden = false;
+  document.dispatchEvent(new Event('astroraf-admin-ready')); // zie stats-panel.js
   accessReqIcon.addEventListener('click', accessReqOpenModal);
   try {
     const rows = await accessReqFetchList();
