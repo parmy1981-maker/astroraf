@@ -105,13 +105,6 @@ begin
     'since', (select min(day) from site_stats),
     'visits', (select coalesce(jsonb_agg(jsonb_build_object('day', day, 'total', total) order by day), '[]')
                from site_stats where kind = 'visit' and day >= v_from),
-    -- Nieuw = eerste dag valt in deze periode. Terugkerend = kwam in deze
-    -- periode langs op een latere dag dan zijn eerste.
-    'new_visitors', (select count(*) from (select min(day) as first_day from site_visits group by visitor_key) f
-                     where f.first_day >= v_from),
-    'returning_visitors', (select count(distinct v.visitor_key) from site_visits v
-                           where v.day >= v_from and exists (
-                             select 1 from site_visits e where e.visitor_key = v.visitor_key and e.day < v.day)),
     'campaigns', (select coalesce(jsonb_agg(jsonb_build_object('name', c.item, 'total', c.n) order by c.n desc, c.item), '[]')
                   from (select item, sum(total) as n from site_stats
                         where kind = 'campaign' and day >= v_from group by item) c),

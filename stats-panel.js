@@ -148,9 +148,9 @@
     const tiles = el('div', 'stats-tiles');
     tiles.append(
       buildTile('Bezoeken', sum(data.visits, 'total'), `${nf.format(todayRow ? todayRow.total : 0)} vandaag`),
-      buildTile('Nieuwe bezoekers', data.new_visitors),
-      buildTile('Terugkerende bezoekers', data.returning_visitors),
+      buildTile('Albums bekeken', sum(data.albums, 'views')),
       buildTile('Artikels bekeken', sum(data.products, 'views')),
+      buildTile('Artikels verkocht', sum(data.products, 'sold')),
     );
 
     const nodes = [tiles];
