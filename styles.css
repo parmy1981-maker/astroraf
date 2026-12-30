@@ -1511,7 +1511,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   font-size: 0.9rem;
 }
 
-.phone-readonly-note { margin: 0.75rem 0 1.25rem; text-align: center; color: var(--text-dim); font-size: 0.85rem; }
+.phone-readonly-note { max-width: 16rem; margin: 0.75rem auto 1.25rem; text-align: center; color: var(--text-dim); font-size: 0.85rem; }
 
 /* Inschrijven op berichten over nieuwe albums, onder de albumkaartjes */
 .newsletter {
