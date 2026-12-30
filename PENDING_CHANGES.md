@@ -68,6 +68,7 @@ automatisch live gezet door Vercel.
 | 38 | Statistieken per foto | Elke foto die groot geopend wordt telt mee (ook doorbladeren in de lightbox). In het statistiekenvenster staan de foto's onder elk album (in te klappen): miniatuur, ingekorte titel, bekeken en hartjes. Migratie `0027_stats_photos.sql`, uitgevoerd door Wouter, na 0026. | — | Live in v2.8 |
 | 39 | Gebruikersbeheer: Album, Shop en Admin apart | Per gebruiker 3 losse schuivers met de naam erboven (aan = toegang). Album = albums/foto's bewerken, Shop = shop bewerken en foto's aan artikelen koppelen, Admin = gebruikersbeheer en statistieken. De database dwingt dit zelf ook af. Alles uit = geen toegang en nieuwe aanvragen worden genegeerd, een admin kan de schuivers gewoon weer aanzetten. Bestaande gebruikers behouden Album en Shop. Migratie `0028_split_access_rights.sql`, uitgevoerd door Wouter. | — | Live in v2.9 |
 | 40 | Niet bewerken op een gsm | Albums en shop zijn op een gsm enkel te bekijken, ook voor wie toegang heeft (`phone-readonly.js`: aanraakscherm met kortste kant < 600px). Er staat een korte melding. Computer en tablet blijven werken. Geen SQL nodig. | — | Live in v2.10 |
+| 41 | Gsm: terugknop en titel | De terugknop sluit eerst de geopende foto, dan het album (en in de shop: vergrote foto, dan artikel) i.p.v. meteen naar de vorige pagina te gaan. Na herladen of bewaren blijf je in hetzelfde album/artikel. De paginatitel valt op een gsm niet meer achter het menu. Geen SQL nodig. | — | Live in v2.11 |
 
 ## Status (2026-12-26, bevestigd door Wouter)
 

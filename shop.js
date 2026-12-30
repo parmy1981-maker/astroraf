@@ -418,7 +418,11 @@ window.astrorafShopReady = (async () => {
         btn.addEventListener('mouseenter', () => { img.src = images[1]; });
         btn.addEventListener('mouseleave', () => { img.src = images[0]; });
       }
-      btn.addEventListener('click', () => openProductDetail(product, category, images));
+      btn.addEventListener('click', () => {
+        openProductDetail(product, category, images);
+        history.pushState({ product: product.id, pushed: true }, '');
+        window.astrorafRecordStat('product', product.id);
+      });
     } else {
       // Enkel editors krijgen deze tegel te zien (zie visibleProducts).
       const noPhoto = document.createElement('span');
@@ -768,8 +772,6 @@ window.astrorafShopReady = (async () => {
   }
 
   function openProductDetail(product, category, images) {
-    // Enkel echt openen telt, niet het verversen van een al geopend artikel.
-    if (!currentProduct || currentProduct.id !== product.id) window.astrorafRecordStat('product', product.id);
     currentProduct = product;
     currentCategory = category;
     currentImages = images;
@@ -808,7 +810,41 @@ window.astrorafShopReady = (async () => {
     closeShopLightbox();
   }
 
-  if (shopDetailBack) shopDetailBack.addEventListener('click', closeProductDetail);
+  // Een artikel (en de vergrote foto ervan) openen is een eigen stap in de
+  // browsergeschiedenis, zie ook gallery.js: "terug" sluit dan eerst dat, i.p.v.
+  // de shop te verlaten. history.state: { product, zoom, pushed }
+  function leaveProductDetail() {
+    closeProductDetail();
+    if (history.state?.pushed) history.back();
+    else history.replaceState(null, '', window.location.pathname);
+  }
+
+  function zoomShopImage() {
+    openShopLightbox();
+    history.pushState({ ...history.state, zoom: true }, '');
+  }
+
+  function leaveShopLightbox() {
+    closeShopLightbox();
+    if (history.state?.zoom) history.back();
+  }
+
+  function showHistoryState(state) {
+    const found = state?.product ? findProductById(state.product) : null;
+    if (!found || !hasPhoto(found.product)) {
+      if (currentProduct) closeProductDetail();
+      return;
+    }
+    if (!currentProduct || currentProduct.id !== found.product.id) {
+      openProductDetail(found.product, found.category, productImageUrls(found.product));
+    }
+    if (state.zoom) openShopLightbox();
+    else closeShopLightbox();
+  }
+
+  window.addEventListener('popstate', (e) => showHistoryState(e.state));
+
+  if (shopDetailBack) shopDetailBack.addEventListener('click', leaveProductDetail);
   if (shopDetailEditBtn) {
     shopDetailEditBtn.addEventListener('click', () => {
       if (currentProduct && currentCategory) openShopProductModal(currentProduct, currentCategory);
@@ -816,18 +852,18 @@ window.astrorafShopReady = (async () => {
   }
   if (shopDetailPrev) shopDetailPrev.addEventListener('click', () => showImageAtIndex(currentImageIndex - 1));
   if (shopDetailNext) shopDetailNext.addEventListener('click', () => showImageAtIndex(currentImageIndex + 1));
-  if (shopDetailImg) shopDetailImg.addEventListener('click', openShopLightbox);
-  if (shopLightboxClose) shopLightboxClose.addEventListener('click', closeShopLightbox);
+  if (shopDetailImg) shopDetailImg.addEventListener('click', zoomShopImage);
+  if (shopLightboxClose) shopLightboxClose.addEventListener('click', leaveShopLightbox);
   if (shopLightboxPrev) shopLightboxPrev.addEventListener('click', () => showImageAtIndex(currentImageIndex - 1));
   if (shopLightboxNext) shopLightboxNext.addEventListener('click', () => showImageAtIndex(currentImageIndex + 1));
   if (shopLightbox) {
     shopLightbox.addEventListener('click', (e) => {
-      if (e.target === shopLightbox) closeShopLightbox();
+      if (e.target === shopLightbox) leaveShopLightbox();
     });
   }
 
   document.addEventListener('keydown', (e) => {
-    if (shopLightbox && !shopLightbox.hidden && e.key === 'Escape') { closeShopLightbox(); return; }
+    if (shopLightbox && !shopLightbox.hidden && e.key === 'Escape') { leaveShopLightbox(); return; }
     if (shopDetail.hidden) return;
     if (e.key === 'ArrowRight') showImageAtIndex(currentImageIndex + 1);
     if (e.key === 'ArrowLeft') showImageAtIndex(currentImageIndex - 1);
@@ -2049,15 +2085,15 @@ window.astrorafShopReady = (async () => {
 
     buildAll();
 
-    if (productId) {
-      const found = findProductById(productId);
-      if (found && hasPhoto(found.product)) openProductDetail(found.product, found.category, productImageUrls(found.product));
-      return;
-    }
     if (photoId) {
       const ids = await loadPhotoLinkedProductIds(photoId);
       renderFiltered(ids);
     }
+    if (productId && !history.state?.product) {
+      history.replaceState({ product: productId }, '');
+      window.astrorafRecordStat('product', productId);
+    }
+    showHistoryState(history.state);
   }
 
   // Na een betaalde bestelling (zie cart.js, handleOrderReturn) roept dit de
