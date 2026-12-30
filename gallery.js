@@ -21,9 +21,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   const lightboxClose = document.getElementById('lightboxClose');
   const lightboxLike = document.getElementById('lightboxLike');
 
-  let openAlbum = null;
-  let openLightbox = null;
-  let openPhotoButtonExternal = null;
+  // Een album of foto openen is een eigen stap in de browsergeschiedenis, zodat
+  // de terugknop (gsm!) eerst de foto en dan het album sluit i.p.v. de pagina te
+  // verlaten. history.state: { album, photo, pushed, origin }
+  //   pushed = zelf toegevoegde stap: sluiten is dus gewoon "terug"
+  //   origin = via een fotolink van een andere pagina gekomen: sluiten gaat daarheen terug
+  const findPhotoButton = (src) => Array.from(document.querySelectorAll('[data-lightbox-src]'))
+    .find((btn) => btn.getAttribute('data-lightbox-src') === src);
+  const albumExists = (id) => Array.from(albumDetails).some((s) => s.getAttribute('data-album-detail') === id);
+  const albumOf = (btn) => btn.closest('[data-album-detail]')?.getAttribute('data-album-detail');
+
+  // Zonder id: het overzicht van alle albums.
+  function showAlbum(id) {
+    if (!albumView) return;
+    albumView.hidden = Boolean(id);
+    albumDetails.forEach((section) => {
+      section.hidden = section.getAttribute('data-album-detail') !== id;
+    });
+  }
 
   function setLikeUI(el, liked) {
     el.classList.toggle('is-liked', liked);
@@ -59,23 +74,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   if (albumView) {
-    openAlbum = (id) => {
-      albumView.hidden = true;
-      albumDetails.forEach((section) => {
-        section.hidden = section.getAttribute('data-album-detail') !== id;
-      });
-      window.astrorafRecordStat('album', id);
-    };
-
     document.querySelectorAll('[data-open-album]').forEach((btn) => {
-      btn.addEventListener('click', () => openAlbum(btn.getAttribute('data-open-album')));
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-open-album');
+        showAlbum(id);
+        history.pushState({ album: id, pushed: true }, '');
+        window.astrorafRecordStat('album', id);
+      });
     });
 
     document.querySelectorAll('[data-close-album]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        albumDetails.forEach((section) => { section.hidden = true; });
-        albumView.hidden = false;
-        history.replaceState(null, '', window.location.pathname);
+        showAlbum(null);
+        if (history.state?.pushed) history.back();
+        else history.replaceState(null, '', window.location.pathname);
       });
     });
   }
@@ -107,53 +119,64 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let currentPhotoButtons = [];
   let currentPhotoIndex = -1;
-  let returnToOrigin = false;
 
-  if (lightbox && lightboxImg) {
-    openLightbox = (src, alt, likeId) => {
-      lightboxImg.src = src;
-      lightboxImg.alt = alt || '';
-      lightbox.hidden = false;
+  function showPhoto(btn) {
+    const grid = btn.closest('.photo-grid');
+    currentPhotoButtons = grid ? Array.from(grid.querySelectorAll('[data-lightbox-src]')) : [btn];
+    currentPhotoIndex = currentPhotoButtons.indexOf(btn);
 
-      if (lightboxLike) {
-        const id = likeId || src.split('/').pop();
-        lightboxLike.dataset.like = id;
-        applyLikeState(id);
-        updateLikeCountDisplay(id);
-      }
-    };
+    const src = btn.getAttribute('data-lightbox-src');
+    const img = btn.querySelector('img');
+    lightboxImg.src = src;
+    lightboxImg.alt = img ? img.alt : '';
+    lightbox.hidden = false;
 
-    const openPhotoButton = (btn, isOriginLink) => {
-      const grid = btn.closest('.photo-grid');
-      currentPhotoButtons = grid ? Array.from(grid.querySelectorAll('[data-lightbox-src]')) : [btn];
-      currentPhotoIndex = currentPhotoButtons.indexOf(btn);
-      const img = btn.querySelector('img');
+    if (lightboxLike) {
       const tile = btn.closest('.photo-tile');
       const likeBtn = tile ? tile.querySelector('.like-btn[data-like]') : null;
-      returnToOrigin = Boolean(isOriginLink);
-      openLightbox(btn.getAttribute('data-lightbox-src'), img ? img.alt : '', likeBtn ? likeBtn.dataset.like : null);
-      if (btn.dataset.photoId) window.astrorafRecordStat('photo', btn.dataset.photoId);
-    };
-    openPhotoButtonExternal = openPhotoButton;
+      const id = likeBtn ? likeBtn.dataset.like : src.split('/').pop();
+      lightboxLike.dataset.like = id;
+      applyLikeState(id);
+      updateLikeCountDisplay(id);
+    }
+  }
 
+  function hidePhoto() {
+    if (!lightbox || !lightboxImg) return;
+    lightbox.hidden = true;
+    lightboxImg.src = '';
+  }
+
+  function recordPhoto(btn) {
+    if (btn.dataset.photoId) window.astrorafRecordStat('photo', btn.dataset.photoId);
+  }
+
+  if (lightbox && lightboxImg) {
     const openPhotoAt = (index) => {
       const total = currentPhotoButtons.length;
       if (!total) return;
-      currentPhotoIndex = (index + total) % total;
-      openPhotoButton(currentPhotoButtons[currentPhotoIndex]);
+      const btn = currentPhotoButtons[(index + total) % total];
+      showPhoto(btn);
+      recordPhoto(btn);
+      // Doorbladeren is geen extra stap: "terug" sluit de foto, hoe ver je ook bladerde.
+      const { album, pushed } = history.state || {};
+      history.replaceState({ album, pushed, photo: btn.getAttribute('data-lightbox-src') }, '');
     };
 
     const closeLightbox = () => {
-      lightbox.hidden = true;
-      lightboxImg.src = '';
-      if (returnToOrigin) {
-        returnToOrigin = false;
-        history.back();
-      }
+      hidePhoto();
+      const { album, photo, pushed, origin } = history.state || {};
+      if (!photo) return;
+      if (pushed || origin) history.back();
+      else history.replaceState({ album }, '');
     };
 
     document.querySelectorAll('[data-lightbox-src]').forEach((btn) => {
-      btn.addEventListener('click', () => openPhotoButton(btn));
+      btn.addEventListener('click', () => {
+        showPhoto(btn);
+        recordPhoto(btn);
+        history.pushState({ album: albumOf(btn), photo: btn.getAttribute('data-lightbox-src'), pushed: true }, '');
+      });
     });
 
     if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
@@ -170,15 +193,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  function showState(state) {
+    const { album, photo } = state || {};
+    showAlbum(albumExists(album) ? album : null);
+    const btn = photo && lightbox && lightboxImg ? findPhotoButton(photo) : null;
+    if (btn) showPhoto(btn);
+    else hidePhoto();
+  }
+
+  window.addEventListener('popstate', (e) => showState(e.state));
+
   const rawHash = decodeURIComponent(window.location.hash.replace('#', ''));
   const [hashAlbum, hashPhoto] = rawHash.split(':');
 
-  if (hashAlbum && openAlbum && document.querySelector(`[data-album-detail="${hashAlbum}"]`)) {
-    openAlbum(hashAlbum);
-
-    if (hashPhoto && openPhotoButtonExternal) {
-      const targetBtn = document.querySelector(`[data-lightbox-src$="${hashPhoto}"]`);
-      if (targetBtn) openPhotoButtonExternal(targetBtn, true);
-    }
+  if (history.state?.album || history.state?.photo) {
+    // Herladen, of teruggekomen van een andere pagina: verder waar men was.
+    showState(history.state);
+  } else if (albumView && albumExists(hashAlbum)) {
+    const btn = hashPhoto && lightbox && document.querySelector(`[data-lightbox-src$="${hashPhoto}"]`);
+    history.replaceState(btn
+      ? { album: hashAlbum, photo: btn.getAttribute('data-lightbox-src'), origin: history.length > 1 }
+      : { album: hashAlbum }, '');
+    showState(history.state);
+    window.astrorafRecordStat('album', hashAlbum);
+    if (btn) recordPhoto(btn);
   }
 });

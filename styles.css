@@ -850,6 +850,11 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 
 .footer-legal a:hover { color: var(--accent); }
 
+/* Op een gsm staat het menu op 2 regels: de titel eronder laten beginnen */
+@media (max-width: 640px) {
+  .section:has(> h1) { padding-top: 9.5rem; }
+}
+
 .legal-content h3 {
   color: var(--text);
   font-size: 1.1rem;
@@ -1473,6 +1478,10 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   margin: 0 auto;
   text-align: center;
   background: radial-gradient(ellipse at 50% 20%, var(--bg-2), var(--bg-1) 70%);
+}
+
+@media (max-width: 640px) {
+  .gallery-page { padding-top: 9.5rem; }
 }
 
 .album-search {
