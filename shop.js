@@ -2081,7 +2081,7 @@ window.astrorafShopReady = (async () => {
   window.astrorafShopRefresh = refreshShopData;
 
   try {
-    isEditor = await checkIsEditor();
+    isEditor = window.astrorafCanEditHere(await checkIsEditor());
     await Promise.all([loadData(), loadLikeCounts()]);
     buildAdminTiles();
     await applyQueryParamFilter();

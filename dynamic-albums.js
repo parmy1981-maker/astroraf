@@ -814,7 +814,8 @@ window.astrorafDynamicAlbumsReady = (async () => {
   // ---------- Init ----------
 
   try {
-    [isEditor, canEditShop] = await Promise.all([checkRight('can_edit_albums'), checkRight('can_edit_shop')]);
+    const rights = await Promise.all([checkRight('can_edit_albums'), checkRight('can_edit_shop')]);
+    [isEditor, canEditShop] = rights.map(window.astrorafCanEditHere);
     await loadData();
     likeCounts = await fetchLikeCounts();
     await loadPublicShopLinks();
