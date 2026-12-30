@@ -312,11 +312,11 @@ window.astrorafShopReady = (async () => {
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session || session.user.is_anonymous || !session.user.email) return false;
-      const { data, error } = await supabaseClient.rpc('is_editor');
+      const { data, error } = await supabaseClient.rpc('can_edit_shop');
       if (error) throw error;
       return Boolean(data);
     } catch (e) {
-      console.error('AstroRaf: is_editor check failed', e);
+      console.error('AstroRaf: can_edit_shop check failed', e);
       return false;
     }
   }

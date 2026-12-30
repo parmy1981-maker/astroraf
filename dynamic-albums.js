@@ -11,7 +11,8 @@ window.astrorafDynamicAlbumsReady = (async () => {
   let albums = [];
   let photosByAlbum = {};
   let likeCounts = {};
-  let isEditor = false;
+  let isEditor = false; // mag albums en foto's bewerken
+  let canEditShop = false; // mag foto's aan shopartikelen koppelen
   let shopLinksByPhoto = {};
   let photoLinkedProductIds = {};
   const langRefs = [];
@@ -110,15 +111,15 @@ window.astrorafDynamicAlbumsReady = (async () => {
     });
   }
 
-  async function checkIsEditor() {
+  async function checkRight(rpcName) {
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session || session.user.is_anonymous || !session.user.email) return false;
-      const { data, error } = await supabaseClient.rpc('is_editor');
+      const { data, error } = await supabaseClient.rpc(rpcName);
       if (error) throw error;
       return Boolean(data);
     } catch (e) {
-      console.error('AstroRaf: is_editor check failed', e);
+      console.error(`AstroRaf: ${rpcName} check failed`, e);
       return false;
     }
   }
@@ -250,7 +251,7 @@ window.astrorafDynamicAlbumsReady = (async () => {
       tile.appendChild(caption);
     }
 
-    if (isEditor) {
+    if (canEditShop) {
       tile.appendChild(buildShopTagControls(photo));
     }
 
@@ -813,11 +814,11 @@ window.astrorafDynamicAlbumsReady = (async () => {
   // ---------- Init ----------
 
   try {
-    isEditor = await checkIsEditor();
+    [isEditor, canEditShop] = await Promise.all([checkRight('can_edit_albums'), checkRight('can_edit_shop')]);
     await loadData();
     likeCounts = await fetchLikeCounts();
     await loadPublicShopLinks();
-    if (isEditor) await loadShopData();
+    if (canEditShop) await loadShopData();
     buildAll();
   } catch (e) {
     console.error('AstroRaf: failed to load dynamic albums', e);

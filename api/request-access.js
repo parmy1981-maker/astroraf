@@ -104,14 +104,14 @@ export default async function handler(req, res) {
   }
 
   const ownerHtml = `
-    <p>Nieuwe toegangsaanvraag voor albumbeheer op AstroRaf.be:</p>
+    <p>Nieuwe toegangsaanvraag voor AstroRaf.be:</p>
     <p><b>${safeName}</b> &lt;${safeEmail}&gt;</p>
     <p>Bericht: ${safeMessage || '(geen bericht)'}</p>
   `;
 
   const requesterHtml = `
     <p>Beste ${safeName},</p>
-    <p>We hebben je aanvraag voor toegang tot het albumbeheer van AstroRaf.be ontvangen. Raf neemt deze door en neemt indien nodig contact met je op.</p>
+    <p>We hebben je aanvraag voor toegang tot het beheer van AstroRaf.be ontvangen. Raf neemt deze door en neemt indien nodig contact met je op.</p>
   `;
 
   try {

@@ -66,6 +66,7 @@ automatisch live gezet door Vercel.
 | 36 | Alle albums in de statistieken | Het overzicht toonde enkel albums die al bekeken waren; nu ook albums met 0 weergaven, zoals bij de shopartikels. Enkel SQL: `0026_stats_all_albums.sql`, uitgevoerd door Wouter, na 0025. | — | Live in v2.6 |
 | 37 | Vensters: pagina erachter scrolt niet meer mee | Zolang een venster open is (statistieken, kassa, gebruikersbeheer, ...) blijft de pagina erachter stilstaan. Geen SQL nodig. | — | Live in v2.7 |
 | 38 | Statistieken per foto | Elke foto die groot geopend wordt telt mee (ook doorbladeren in de lightbox). In het statistiekenvenster staan de foto's onder elk album (in te klappen): miniatuur, ingekorte titel, bekeken en hartjes. Migratie `0027_stats_photos.sql`, uitgevoerd door Wouter, na 0026. | — | Live in v2.8 |
+| 39 | Gebruikersbeheer: Album, Shop en Admin apart | Per gebruiker 3 losse schuivers met de naam erboven (aan = toegang). Album = albums/foto's bewerken, Shop = shop bewerken en foto's aan artikelen koppelen, Admin = gebruikersbeheer en statistieken. De database dwingt dit zelf ook af. Alles uit = geen toegang en nieuwe aanvragen worden genegeerd, een admin kan de schuivers gewoon weer aanzetten. Bestaande gebruikers behouden Album en Shop. Migratie `0028_split_access_rights.sql`, **nog uit te voeren door Wouter**, vóór publicatie. | — | Te testen |
 
 ## Status (2026-12-26, bevestigd door Wouter)
 
