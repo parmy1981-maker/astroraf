@@ -1016,9 +1016,15 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 .access-request-email, .access-request-meta { color: var(--text-dim); font-size: 0.75rem; }
 .access-request-message { color: var(--text-dim); font-size: 0.8rem; font-style: italic; margin: 0.2rem 0; }
 
+.access-request-info { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .access-request-row { flex-direction: column; align-items: flex-start; }
+}
+
 .access-request-actions {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 0.6rem;
   flex-shrink: 0;
 }
@@ -1047,13 +1053,11 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 }
 
 .req-toggle.is-on .req-toggle-knob { transform: translateX(18px); background: #34c779; }
-.req-toggle.is-danger-toggle.is-on { background: #ff5d7a55; border-color: #ff5d7a; }
-.req-toggle.is-danger-toggle.is-on .req-toggle-knob { background: #ff5d7a; }
-
 .req-toggle-wrap {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
 
 .req-toggle-label {

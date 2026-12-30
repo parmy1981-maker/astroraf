@@ -21,7 +21,7 @@ function accessReqEnsureModal() {
       <button type="button" class="modal-close" data-close>&times;</button>
       <h2>Gebruikersbeheer</h2>
       <div class="access-requests-hint-row">
-        <p class="access-requests-hint">Nieuwste login staat boven.</p>
+        <p class="access-requests-hint">Schuiver aan = toegang. Nieuwste login staat boven.</p>
       </div>
       <div class="access-requests-list" id="accessRequestsList"></div>
     </div>
@@ -36,28 +36,36 @@ function accessReqCloseModal() {
   if (accessReqModalEl) accessReqModalEl.hidden = true;
 }
 
+// Enkel iets te melden als iemand (nog) geen toegang heeft; de rest zeggen de schuivers.
 function accessReqStatusLabel(row) {
-  if (row.status === 'accepted') return row.role === 'admin' ? 'Admin' : 'Toegang';
-  if (row.status === 'blocked') return 'Geblokkeerd';
-  return 'Aanvraag in afwachting';
+  if (row.status === 'pending') return ' &middot; <strong>Nieuwe aanvraag</strong>';
+  if (row.status === 'blocked') return ' &middot; Geen toegang, nieuwe aanvragen worden genegeerd';
+  return '';
 }
 
-function accessReqMakeToggle({ isOn, labelOn, labelOff, disabled, danger, title, onClick }) {
+const ACCESS_REQ_RIGHTS = [
+  ['albums', 'Album', "albums en foto's bewerken"],
+  ['shop', 'Shop', 'de shop bewerken'],
+  ['admin', 'Admin', 'gebruikers beheren en statistieken zien'],
+];
+
+function accessReqMakeToggle({ label, isOn, disabled, title, onClick }) {
   const wrap = document.createElement('div');
   wrap.className = 'req-toggle-wrap';
+  const labelEl = document.createElement('span');
+  labelEl.className = 'req-toggle-label';
+  labelEl.textContent = label;
   const toggle = document.createElement('button');
   toggle.type = 'button';
-  toggle.className = 'req-toggle' + (isOn ? ' is-on' : '') + (danger ? ' is-danger-toggle' : '');
-  toggle.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-  toggle.disabled = Boolean(disabled);
+  toggle.className = 'req-toggle' + (isOn ? ' is-on' : '');
+  toggle.setAttribute('role', 'switch');
+  toggle.setAttribute('aria-checked', String(isOn));
+  toggle.setAttribute('aria-label', label);
+  toggle.disabled = disabled;
   toggle.title = title;
   toggle.innerHTML = '<span class="req-toggle-knob"></span>';
   toggle.addEventListener('click', onClick);
-  const label = document.createElement('span');
-  label.className = 'req-toggle-label';
-  label.textContent = isOn ? labelOn : labelOff;
-  wrap.appendChild(toggle);
-  wrap.appendChild(label);
+  wrap.append(labelEl, toggle);
   return wrap;
 }
 
@@ -73,36 +81,23 @@ function accessReqRenderRow(row) {
     <div class="access-request-name">${row.display_name ? escapeForHtml(row.display_name) : escapeForHtml(row.email)}</div>
     <div class="access-request-email">${escapeForHtml(row.email)}</div>
     ${row.message ? `<div class="access-request-message">${escapeForHtml(row.message)}</div>` : ''}
-    <div class="access-request-meta">Laatste login: ${accessReqFmtDate(row.last_sign_in_at)} &middot; ${accessReqStatusLabel(row)}</div>
+    <div class="access-request-meta">Laatste login: ${accessReqFmtDate(row.last_sign_in_at)}${accessReqStatusLabel(row)}</div>
   `;
 
   const actions = document.createElement('div');
   actions.className = 'access-request-actions';
 
-  const accessToggle = accessReqMakeToggle({
-    isOn: row.status === 'accepted',
-    labelOn: 'Toegang',
-    labelOff: row.status === 'blocked' ? 'Geblokkeerd' : 'Geen toegang',
-    disabled: row.status === 'blocked' || isSelf,
-    danger: row.status === 'blocked',
-    title: isSelf
-      ? 'Een andere admin moet dit voor jou doen'
-      : row.status === 'accepted'
-        ? 'Toegang intrekken (blokkeert ook meteen nieuwe aanvragen van dit e-mailadres)'
-        : 'Toegang verlenen',
-    onClick: () => accessReqAction(row.email, row.status === 'accepted' ? 'revoke' : 'accept'),
+  ACCESS_REQ_RIGHTS.forEach(([right, label, description]) => {
+    const isOn = row.rights[right];
+    const locked = isSelf && right === 'admin';
+    actions.appendChild(accessReqMakeToggle({
+      label,
+      isOn,
+      disabled: locked,
+      title: locked ? 'Een andere admin moet dit voor jou doen' : `${isOn ? 'Mag' : 'Mag niet'} ${description}`,
+      onClick: () => accessReqAction({ email: row.email, action: 'set', right, on: !isOn }),
+    }));
   });
-
-  const adminToggle = row.status === 'accepted' ? accessReqMakeToggle({
-    isOn: row.role === 'admin',
-    labelOn: 'Admin',
-    labelOff: 'Editor',
-    disabled: isSelf && row.role === 'admin',
-    title: isSelf && row.role === 'admin'
-      ? 'Een andere admin moet dit voor jou doen'
-      : row.role === 'admin' ? 'Admin-rechten intrekken' : 'Admin-rechten geven (mag dit gebruikersbeheer ook zelf bedienen)',
-    onClick: () => accessReqAction(row.email, row.role === 'admin' ? 'demote' : 'promote'),
-  }) : null;
 
   const deleteBtn = document.createElement('button');
   deleteBtn.type = 'button';
@@ -112,12 +107,10 @@ function accessReqRenderRow(row) {
   deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 002 2h6a2 2 0 002-2l1-13M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>';
   deleteBtn.addEventListener('click', () => {
     if (confirm(`"${row.display_name || row.email}" (${row.email}) volledig verwijderen?\n\nGeen blokkade: deze persoon kan daarna opnieuw een toegangsaanvraag indienen.`)) {
-      accessReqAction(row.email, 'delete');
+      accessReqAction({ email: row.email, action: 'delete' });
     }
   });
 
-  actions.appendChild(accessToggle);
-  if (adminToggle) actions.appendChild(adminToggle);
   actions.appendChild(deleteBtn);
   wrap.appendChild(info);
   wrap.appendChild(actions);
@@ -128,8 +121,10 @@ function escapeForHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-async function accessReqAction(email, action) {
+async function accessReqAction(payload) {
   if (!accessReqSession?.access_token) return;
+  // Eén wijziging tegelijk: de server rekent verder op de huidige rechten.
+  document.querySelectorAll('#accessRequestsList button').forEach((btn) => { btn.disabled = true; });
   try {
     const res = await fetch('/api/admin/access-requests', {
       method: 'POST',
@@ -137,17 +132,17 @@ async function accessReqAction(email, action) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${accessReqSession.access_token}`,
       },
-      body: JSON.stringify({ email, action }),
+      body: JSON.stringify(payload),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
       throw new Error(body.error || 'actie mislukt');
     }
-    await accessReqLoadList();
   } catch (err) {
     console.error('access-requests-panel:', err);
     alert('Actie mislukt: ' + err.message);
   }
+  await accessReqLoadList();
 }
 
 async function accessReqFetchList() {
