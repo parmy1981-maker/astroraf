@@ -1,6 +1,13 @@
 // "Lees verder" klapt de rest van het verhaal open; de knop staat eronder en
 // wordt dan "Lees minder".
 document.addEventListener('DOMContentLoaded', () => {
+  // Een filmpje dat uit beeld verdwijnt, mag niet hoorbaar blijven doorspelen.
+  function stopVideos(container) {
+    container.querySelectorAll('iframe.blog-video[src*="autoplay=1"]').forEach((player) => {
+      player.src = player.src.replace('autoplay=1', 'autoplay=0');
+    });
+  }
+
   document.querySelectorAll('.blog-toggle').forEach((button) => {
     const more = button.previousElementSibling;
     button.addEventListener('click', () => {
@@ -12,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
       button.textContent = (translations[document.documentElement.lang] || translations.nl)[button.dataset.i18n];
       // Bij het inklappen blijft de knop op dezelfde plaats op het scherm, zodat
       // je niet plots ergens verder op de pagina staat.
+      if (!open) stopVideos(more);
       if (!open) window.scrollBy({ top: button.getBoundingClientRect().top - topBefore, behavior: 'instant' });
     });
   });
@@ -89,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
         entry.hidden = Boolean(chosenMonths.size) && !chosenMonths.has(month);
       });
       item.section.hidden = !inYear.includes(item) || item.entries.every(({ entry }) => entry.hidden);
+      item.entries.forEach(({ entry }) => { if (entry.hidden || item.section.hidden) stopVideos(entry); });
     });
   }
 
