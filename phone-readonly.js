@@ -1,6 +1,6 @@
-// Op een gsm kan niemand albums, de shop of de blog bewerken: op een klein scherm is per
+// Op een gsm kan niemand albums of de shop bewerken: op een klein scherm is per
 // ongeluk een artikel of foto wissen te snel gebeurd. Tablets en computers wel.
-// Staat vóór shop.js/dynamic-albums.js/blog.js, die window.astrorafCanEditHere gebruiken.
+// Staat vóór shop.js/dynamic-albums.js, die window.astrorafCanEditHere gebruiken.
 (() => {
   // De kortste kant telt, zodat een gsm ook gekanteld een gsm blijft.
   const isPhone = window.matchMedia('(pointer: coarse)').matches
