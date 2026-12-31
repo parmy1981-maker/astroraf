@@ -41,6 +41,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const againBtn = document.getElementById('donationShowAgain');
   const read = (key) => JSON.parse(localStorage.getItem(key) || 'null');
   const isTestSite = window.location.hostname.endsWith('.vercel.app');
+  // Nog niet klaar voor bezoekers: op astroraf.be blijft het vak verborgen, op de
+  // testversie is het wel te zien. Zet op true om de donaties live te tonen.
+  const DONATIONS_LIVE = false;
+  if (!DONATIONS_LIVE && !isTestSite) return;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let goalCents = 15000;
