@@ -323,6 +323,18 @@ document.addEventListener('DOMContentLoaded', () => {
     sessionStorage.setItem('astroraf-donation-show', JSON.stringify({ name }));
   }
 
+  // De server geeft `detail` enkel op de testversie mee.
+  function paymentError(body) {
+    const err = new Error(body.error || 'onbekende fout');
+    if (body.detail) {
+      err.detail = body.detail.includes('shop_donations')
+        ? `Testversie: de tabel voor donaties ontbreekt. Voer SQL 30 uit in Supabase. (${body.detail})`
+        : `Testversie: ${body.detail}`;
+    }
+    return err;
+  }
+  const failText = (err) => [t('checkout_order_failed'), err.detail].filter(Boolean).join(' ');
+
   // Enkel een donatie: dan zijn naam en adres niet nodig en gaan we meteen betalen.
   async function payDonationOnly(cents) {
     checkoutBtns.forEach((btn) => { btn.disabled = true; });
@@ -333,11 +345,11 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ amountCents: cents, lang: currentLang() }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error);
+      if (!res.ok) throw paymentError(body);
       window.location.href = body.checkoutUrl;
     } catch (err) {
       console.error('AstroRaf: donatie starten mislukt', err);
-      window.alert(t('checkout_order_failed'));
+      window.alert(failText(err));
       checkoutBtns.forEach((btn) => { btn.disabled = false; });
     }
   }
@@ -409,12 +421,12 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify({ customer, method: selectedMethod, lang: currentLang(), items, donationCents: donationCents(cart) }),
         });
         const body = await res.json();
-        if (!res.ok || !body.checkoutUrl) throw new Error(body.error || 'onbekende fout');
+        if (!res.ok || !body.checkoutUrl) throw paymentError(body);
         if (donationCents(cart)) rememberShow(customer.name.trim().split(/\s+/)[0].slice(0, 14));
         window.location.href = body.checkoutUrl;
       } catch (err) {
         console.error('AstroRaf: betaling starten mislukt', err);
-        showCheckoutStatus(t('checkout_order_failed'));
+        showCheckoutStatus(failText(err));
         checkoutSubmitBtn.disabled = false;
       }
     });

@@ -270,6 +270,10 @@ export default async function handler(req, res) {
         body: JSON.stringify({ status: 'failed' }),
       }).catch((patchErr) => console.error('checkout/create-payment: donatie op failed zetten mislukt', patchErr));
     }
-    res.status(502).json({ error: 'Betaling kon niet gestart worden, probeer opnieuw.' });
+    res.status(502).json({
+      error: 'Betaling kon niet gestart worden, probeer opnieuw.',
+      // Enkel op de testversie: de echte oorzaak, om te kunnen herstellen.
+      ...(process.env.VERCEL_ENV === 'preview' ? { detail: String(err.message).slice(0, 300) } : {}),
+    });
   }
 }

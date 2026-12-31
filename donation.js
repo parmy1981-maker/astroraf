@@ -35,6 +35,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // werd, en pas nadat de server de betaling bevestigd heeft.
   const PENDING_KEY = 'astroraf-donation-pending'; // betaling die nog bevestigd moet worden
   const SHOW_KEY = 'astroraf-my-show'; // de laatste show van deze koper
+  // De testversie onthoudt haar eigen stand in deze browser: testklikken en
+  // testbetalingen tellen niet mee in de echte stand.
+  const TEST_KEY = 'astroraf-donation-test-total';
   const againBtn = document.getElementById('donationShowAgain');
   const read = (key) => JSON.parse(localStorage.getItem(key) || 'null');
   const isTestSite = window.location.hostname.endsWith('.vercel.app');
@@ -329,6 +332,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (error) throw error;
     goalCents = data.goal_cents;
     totalCents = data.total_cents;
+    if (isTestSite) totalCents = Math.max(totalCents, Number(localStorage.getItem(TEST_KEY)) || 0);
+  }
+
+  function saveTestTotal(cents) {
+    totalCents = cents;
+    localStorage.setItem(TEST_KEY, cents);
+    localStorage.setItem(SEEN_KEY, cents);
   }
 
   function whenVisible() {
@@ -377,12 +387,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }
     setStatus('donation_pending');
+    if (isTestSite) status.append(' Testversie: Mollie kan de betaling pas bevestigen als "Vercel Authentication" uit staat (Vercel, Settings, Deployment Protection).');
   }
 
   async function celebrate(pending, donation) {
     await loadProgress();
     // Een testbetaling telt niet mee in de echte stand, maar vliegt wel.
     const from = donation.is_test ? totalCents : totalCents - donation.amount_cents;
+    if (donation.is_test && isTestSite) saveTestTotal(from + donation.amount_cents);
     const show = { id: pending.id, name: pending.name, cents: donation.amount_cents, from };
     localStorage.setItem(SHOW_KEY, JSON.stringify(show));
     localStorage.removeItem(PENDING_KEY);
@@ -446,11 +458,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const chosenCents = () => Math.round(Number(customInput.value || form.querySelector('[aria-pressed="true"]').dataset.amount) * 100);
 
-  document.getElementById('donationToCart').addEventListener('click', () => {
-    if (!form.reportValidity()) return;
-    setStatus(window.astrorafCart.addDonation(chosenCents()) ? 'donation_in_cart' : 'donation_cart_max');
-  });
-
   function selectAmount(button) {
     form.querySelectorAll('[data-amount]').forEach((other) => {
       other.setAttribute('aria-pressed', String(other === button));
@@ -467,31 +474,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     selectAmount(customInput.value ? null : form.querySelector('[data-amount="10"]'));
   });
 
-  form.addEventListener('submit', async (event) => {
+  // Doneren gaat altijd via het winkelmandje (zie cart.js).
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const submitBtn = form.querySelector('[type="submit"]');
-    submitBtn.disabled = true;
-    setStatus('donation_starting');
-    try {
-      const res = await fetch('/api/checkout/donation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amountCents: chosenCents(), lang: currentLang() }),
-      });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error);
-      window.location.href = body.checkoutUrl;
-    } catch (err) {
-      console.error('AstroRaf: donatie starten mislukt', err);
-      setStatus('donation_failed');
-      submitBtn.disabled = false;
-    }
-  });
-  // Wie bij Mollie op "terug" drukt, kan de knop opnieuw gebruiken.
-  window.addEventListener('pageshow', (event) => {
-    if (!event.persisted) return;
-    form.querySelector('[type="submit"]').disabled = false;
-    setStatus(null);
+    setStatus(window.astrorafCart.addDonation(chosenCents()) ? 'donation_in_cart' : 'donation_cart_max');
   });
 
   // ---------- Beheer en test ----------
@@ -535,14 +521,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       button.addEventListener('click', onClick);
       row.append(button);
     };
-    add('Test: + € 10', () => fly(shownCents, shownCents + 1000, true));
-    add('Test: tot het volgende doel', () => fly(shownCents, (Math.floor(shownCents / goalCents) + 1) * goalCents, true));
-    add('Test: alle plaatsen tonen', () => { flight += 1; rest((PLACE_COUNT + 2) * goalCents); });
-    add('Test: opnieuw', () => { flight += 1; rest(0); });
+    const testFly = (cents) => {
+      const from = shownCents;
+      saveTestTotal(cents);
+      fly(from, cents, true);
+    };
+    add('Test: + € 10', () => testFly(shownCents + 1000));
+    add('Test: tot het volgende doel', () => testFly((Math.floor(shownCents / goalCents) + 1) * goalCents));
+    add('Test: alle plaatsen tonen', () => { flight += 1; saveTestTotal((PLACE_COUNT + 2) * goalCents); rest(totalCents); });
+    add('Test: opnieuw', () => { flight += 1; saveTestTotal(0); rest(0); });
     add('Test: show na betaling', async () => {
       const show = { id: Math.random().toString(16).slice(2).padEnd(7, '1'), name: window.prompt('Voornaam van de klant? (leeg = zonder naam)', 'Raf') || '', cents: 1000, from: shownCents };
       localStorage.setItem(SHOW_KEY, JSON.stringify(show));
       againBtn.hidden = false;
+      saveTestTotal(show.from + show.cents);
       await playShow(show, false);
     });
     add('Test: getekend of pixels', () => setStyle(farm === window.astrorafFarm ? window.astrorafPixelFarm : window.astrorafFarm));
@@ -606,6 +598,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (err) {
     console.error('AstroRaf: donaties laden mislukt', err);
     if (!isTestSite) return; // zonder juiste stand liever niets tonen
+    totalCents = Number(localStorage.getItem(TEST_KEY)) || 0;
   }
   card.hidden = false;
   showSound();
