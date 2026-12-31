@@ -13,6 +13,7 @@
 <script src="stats-panel.js" defer></script>
 <script src="access-requests-panel.js" defer></script>
 <script src="i18n.js" defer></script>
+<script src="blog.js" defer></script>
 </head>
 <body>
 
@@ -60,8 +61,7 @@
             <div class="blog-body">
               <h3 class="blog-title" data-i18n="blog_moon_title">En dan ook nog een maansverduistering</h3>
               <p data-i18n="blog_moon_text">Voor of na een zonsverduistering is er altijd een maansverduistering, zo'n twee weken ervandaan. We waren toch al zot aan het doen, dus deze deden we er ook nog bij. Om 3 uur 's nachts opstaan, om dan alleen maar wolken te zien...</p>
-              <details class="blog-more">
-                <summary data-i18n="blog_read_more">Lees verder</summary>
+              <div class="blog-more" hidden>
                 <p data-i18n-html="blog_moon_more1">Vandaar ook de foto hierboven, die je ook in de albums vindt: &ldquo;Een glimp van geluk&rdquo;. Zo noem ik hem omdat de maan lichtjes door de wolken te zien was.</p>
                 <p data-i18n="blog_moon_more2">Maar na twee uur wachten klaarden de wolken plots op, en hebben we toch nog een fantastische ochtend kunnen beleven met de maansverduistering.</p>
                 <div class="blog-photos">
@@ -69,7 +69,8 @@
                   <img src="foto's/Blog_Maan_Camera.jpg" alt="De maansverduistering op het scherm van de camera" data-i18n-alt="alt_blog_camera" loading="lazy">
                 </div>
                 <p><a href="fotos.html#maansverduistering" data-i18n-html="photo_album_tag_maansverduistering">Album: Maansverduistering &rarr;</a></p>
-              </details>
+              </div>
+              <button type="button" class="blog-toggle" aria-expanded="false" data-i18n="blog_read_more">Lees verder</button>
             </div>
           </article>
         </li>
@@ -90,15 +91,15 @@
             <div class="blog-body">
               <h3 class="blog-title" data-i18n="blog_sun_title">De totale zonsverduistering in Spanje</h3>
               <p data-i18n-html="blog_sun_text">We stonden er al zes uur op voorhand, in de schroeiende hitte van 36&nbsp;&deg;C. Maar het was het waard: een prachtige ervaring, met telescoop en al. Een van de beste ervaringen ooit, misschien zelfs de beste.</p>
-              <details class="blog-more">
-                <summary data-i18n="blog_read_more">Lees verder</summary>
+              <div class="blog-more" hidden>
                 <p data-i18n-html="blog_sun_more">De campinggroep, &ldquo;De Bende&rdquo;, is van België naar Spanje gereden. We hebben één dag voorbereid op de zonsverduistering.</p>
                 <div class="blog-photos">
                   <img src="foto's/We staan paraat.JPG" alt="De groep staat paraat voor de zonsverduistering" data-i18n-alt="alt_story_paraat" loading="lazy">
                   <img src="foto's/De bende.jpg" alt="De campinggroep, bijgenaamd De Bende" data-i18n-alt="alt_story_bende" loading="lazy">
                 </div>
                 <p><a href="fotos.html#zonsverduistering" data-i18n-html="photo_album_tag_zonsverduistering">Album: Zonsverduistering &rarr;</a></p>
-              </details>
+              </div>
+              <button type="button" class="blog-toggle" aria-expanded="false" data-i18n="blog_read_more">Lees verder</button>
             </div>
           </article>
         </li>
