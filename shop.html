@@ -11,6 +11,7 @@
 <script src="phone-readonly.js" defer></script>
 <script src="shop.js" defer></script>
 <script src="account-nav.js" defer></script>
+<script src="donation-scene.js" defer></script>
 <script src="donation.js" defer></script>
 <script src="stats-panel.js" defer></script>
 <script src="access-requests-panel.js" defer></script>
@@ -106,15 +107,16 @@
       <h2 class="donation-title" data-i18n="donation_title">Laat mijn raket landen!</h2>
       <p class="donation-text" data-i18n="donation_text">Dit is mijn eigen raket. Met elke donatie vliegt ze verder over de akker, en als het doel bereikt is, landt ze. Je steun gaat naar de website, mijn projecten en onderdelen voor mijn telescoop.</p>
       <div class="donation-scene" id="donationScene">
-        <div class="donation-track">
-          <div class="donation-rocket" id="donationRocket">
-            <div class="donation-rocket-tilt">
-              <img src="foto's/Raket.png" alt="Mijn gele raket" data-i18n-alt="alt_donation_rocket" width="122" height="360">
-            </div>
-          </div>
-        </div>
-        <div class="donation-field"><div class="donation-crop" id="donationCrop"></div></div>
+        <div class="donation-land" id="donationBare"></div>
+        <div class="donation-land donation-crop" id="donationCrop"></div>
+        <button type="button" class="donation-rocket" id="donationRocket" title="Laat de raket nog eens vliegen" data-i18n-title="donation_replay">
+          <span class="donation-rocket-tilt" id="donationTilt">
+            <img src="foto's/Raket.png" alt="" width="20" height="54">
+          </span>
+        </button>
+        <button type="button" class="donation-sound" id="donationSound" data-i18n-title="donation_sound" title="Geluid aan of uit"></button>
       </div>
+      <div class="donation-bar"><div id="donationBar"></div></div>
       <p class="donation-progress"><strong id="donationAmount"></strong>
         <button type="button" class="back-link" id="donationGoalEdit" hidden>Doel aanpassen</button></p>
       <p class="donation-landed" data-i18n="donation_landed">Geland! Bedankt aan iedereen die geholpen heeft.</p>

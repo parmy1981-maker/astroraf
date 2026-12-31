@@ -6,15 +6,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   const scene = document.getElementById('donationScene');
   const rocket = document.getElementById('donationRocket');
   const crop = document.getElementById('donationCrop');
+  const bar = document.getElementById('donationBar');
+  const tiltBox = document.getElementById('donationTilt');
+  const soundBtn = document.getElementById('donationSound');
   const amountText = document.getElementById('donationAmount');
   const status = document.getElementById('donationStatus');
   const form = document.getElementById('donationForm');
   const customInput = document.getElementById('donationCustom');
   const editBtn = document.getElementById('donationGoalEdit');
 
-  const HOVER = 46; // hoogte boven de akker tijdens het vliegen (px)
-  const HOP = 34; // extra hoogte halverwege een vlucht (px)
-  const TILT = 58; // schuine stand tijdens het vliegen (graden)
   const SEEN_KEY = 'astroraf-donation-seen';
   const isTestSite = window.location.hostname.endsWith('.vercel.app');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,6 +24,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   let shownCents = 0; // wat de balk nu toont
   let flight = 0; // nummer van de lopende vlucht; een nieuwe vlucht stopt de vorige
   let statusKey = null;
+  let pose = null; // laatst getekende stand van de raket
+  let ground = 0; // hoogte van de grond in het beeld (px)
 
   function currentLang() {
     return localStorage.getItem('astroraf-lang') || 'nl';
@@ -50,56 +52,104 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Deel van de vlucht tussen twee momenten, van 0 tot 1.
   const phase = (time, start, end) => smooth(Math.min(1, Math.max(0, (time - start) / (end - start))));
   const onGround = (part) => part <= 0 || part >= 1;
+  const REST_TILT = 62; // schuine stand als de raket in de lucht wacht (graden)
 
-  function draw(cents, height, tilt, flying) {
+  // Hoogte waarop de raket wacht, en het hoogste punt dat nog in beeld past.
+  const waitHeight = () => scene.clientHeight * 0.2;
+  const topHeight = () => scene.clientHeight - ground - rocket.offsetHeight - 26;
+
+  function draw(next) {
+    pose = next;
+    const { cents, height, tilt, flying, chute } = next;
     const part = share(cents);
-    shownCents = cents;
-    crop.style.width = `${part * 100}%`;
-    rocket.style.left = `${part * 100}%`;
-    // Zo blijft de raket aan het begin en het einde binnen het beeld.
-    rocket.style.setProperty('--shift', `${-part * 100}%`);
-    rocket.style.setProperty('--height', `${-height}px`);
-    rocket.style.setProperty('--tilt', `${tilt}deg`);
-    rocket.classList.toggle('is-flying', flying);
+    // Midden van de eerste en de laatste heuvel, waar de raket vertrekt en landt
+    const left = 42 + part * (scene.clientWidth - 84);
+    crop.style.width = `${part <= 0 ? 0 : part >= 1 ? scene.clientWidth : left}px`;
+    bar.style.width = `${part * 100}%`;
+    rocket.style.left = `${left}px`;
+    rocket.style.bottom = `${ground - 4 + height}px`;
+    tiltBox.style.transform = `rotate(${tilt}deg)`;
+    rocket.classList.toggle('is-flying', flying && !chute);
+    rocket.classList.toggle('has-chute', Boolean(chute));
     rocket.classList.toggle('is-ready', part <= 0 && !flying);
     card.classList.toggle('is-landed', part >= 1 && !flying);
-    amountText.textContent = t('donation_progress')
-      .replace('{total}', euro(flying && !onGround(part) && Math.round(cents) !== totalCents ? Math.round(cents / 100) * 100 : Math.round(cents))).replace('{goal}', euro(goalCents));
+    // Tijdens het vliegen tellen we in hele euro's.
+    const text = next.moving ? Math.round(cents / 100) * 100 : cents;
+    amountText.textContent = t('donation_progress').replace('{total}', euro(text)).replace('{goal}', euro(goalCents));
   }
 
   function rest(cents) {
-    const ground = onGround(share(cents));
-    draw(cents, ground ? 0 : HOVER, ground ? 0 : TILT, !ground);
+    shownCents = cents;
+    const standing = onGround(share(cents));
+    draw({ cents, height: standing ? 0 : waitHeight(), tilt: standing ? 0 : REST_TILT, flying: !standing });
   }
 
-  function fly(from, to) {
+  // Eén vlucht: in een boog omhoog en vooruit, met de neus in de vliegrichting.
+  // Aan het doel gaat de parachute open en zakt de raket rechtop naar beneden.
+  function fly(from, to, withSound) {
     flight += 1;
     const current = flight;
-    const startOnGround = onGround(share(from));
-    const endOnGround = onGround(share(to));
-    if (calm || share(from) === share(to)) {
+    const start = share(from);
+    const end = share(to);
+    if (calm || start === end) {
       rest(to);
       return Promise.resolve();
     }
-    const duration = 3200 + 2600 * Math.abs(share(to) - share(from));
+    shownCents = to;
+    const launching = onGround(start);
+    const landing = onGround(end);
+    const distance = end - start;
+    const fromHeight = launching ? 0 : waitHeight();
+    const toHeight = landing ? topHeight() * 0.72 : waitHeight();
+    const middle = (fromHeight + toHeight) / 2;
+    const arc = Math.max(10, Math.min(topHeight() - middle, 45 + 170 * distance));
+    const arcTime = 1700 + 2400 * distance;
+    const chuteTime = landing ? 2600 : 0;
+    const width = scene.clientWidth - 84;
+    // Bij het vertrek van de grond eerst vooral omhoog, daarna pas vooruit.
+    const forward = (time) => (launching ? time ** 1.7 : smooth(time));
+    const heightAt = (time) => mix(fromHeight, toHeight, time) + arc * 4 * time * (1 - time);
+
+    if (withSound) window.astrorafFarm.sound.launch(arcTime / 1000);
     return new Promise((resolve) => {
       let began;
       const step = (now) => {
         if (current !== flight) { resolve(); return; }
         began ??= now;
-        const time = Math.min(1, (now - began) / duration);
-        if (time === 1) { rest(to); resolve(); return; }
-        // Eerst opstijgen, dan vooruit, en aan het doel rechtop komen en landen.
-        const up = startOnGround ? phase(time, 0, 0.35) : 1;
-        const down = endOnGround ? phase(time, 0.72, 1) : 0;
-        const forward = phase(time, startOnGround ? 0.15 : 0, endOnGround ? 0.82 : 1);
-        const height = HOVER * up * (1 - down) + HOP * Math.sin(Math.PI * time);
-        const upright = Math.max(startOnGround ? 1 - phase(time, 0.12, 0.4) : 0, endOnGround ? phase(time, 0.62, 0.85) : 0);
-        draw(mix(from, to, forward), height, TILT * (1 - upright), true);
+        const passed = now - began;
+        if (passed >= arcTime + chuteTime) {
+          rest(to);
+          if (landing && withSound) window.astrorafFarm.sound.land();
+          resolve();
+          return;
+        }
+        if (passed < arcTime) {
+          const time = passed / arcTime;
+          const dx = (forward(Math.min(1, time + 0.01)) - forward(time)) * distance * width;
+          const dy = heightAt(time + 0.01) - heightAt(time);
+          let tilt = Math.min(125, Math.atan2(dx, dy) * 180 / Math.PI);
+          if (!launching) tilt = mix(REST_TILT, tilt, phase(time, 0, 0.2));
+          tilt = mix(tilt, landing ? 20 : REST_TILT, phase(time, 0.72, 1));
+          draw({ cents: mix(from, to, forward(time)), height: heightAt(time), tilt, flying: true, moving: true });
+        } else {
+          const time = (passed - arcTime) / chuteTime;
+          draw({
+            cents: to,
+            height: toHeight * (1 - time),
+            tilt: 20 * Math.cos(time * Math.PI * 3.5) * (1 - time),
+            flying: true,
+            chute: true,
+          });
+        }
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
+  }
+
+  function redrawScene() {
+    ground = window.astrorafFarm.drawLandscape(scene, document.getElementById('donationBare'), crop).ground;
+    if (pose) draw(pose);
   }
 
   // ---------- Gegevens ----------
@@ -139,7 +189,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const before = donation.is_test ? totalCents : totalCents - donation.amount_cents;
         rest(before);
         setStatus('donation_thanks');
-        await fly(before, before + donation.amount_cents);
+        await fly(before, before + donation.amount_cents, true);
         localStorage.setItem(SEEN_KEY, totalCents);
         return;
       }
@@ -237,15 +287,29 @@ document.addEventListener('DOMContentLoaded', async () => {
       button.addEventListener('click', onClick);
       row.append(button);
     };
-    add('Test: + € 10', () => fly(shownCents, shownCents + 1000));
-    add('Test: tot het doel', () => fly(shownCents, goalCents));
+    add('Test: + € 10', () => fly(shownCents, shownCents + 1000, true));
+    add('Test: tot het doel', () => fly(shownCents, goalCents, true));
     add('Test: opnieuw', () => { flight += 1; rest(0); });
     card.append(row);
   }
 
   document.addEventListener('astroraf-lang-changed', () => {
-    draw(shownCents, parseFloat(rocket.style.getPropertyValue('--height')) * -1, parseFloat(rocket.style.getPropertyValue('--tilt')), rocket.classList.contains('is-flying'));
+    if (pose) draw(pose);
     setStatus(statusKey);
+  });
+
+  // ---------- Geluid en nog eens kijken ----------
+
+  function showSound() {
+    soundBtn.textContent = window.astrorafFarm.sound.muted ? '🔇' : '🔊';
+    soundBtn.setAttribute('aria-pressed', String(!window.astrorafFarm.sound.muted));
+  }
+  soundBtn.addEventListener('click', () => {
+    window.astrorafFarm.sound.toggle();
+    showSound();
+  });
+  rocket.addEventListener('click', () => {
+    if (shownCents > 0) fly(0, shownCents, true);
   });
 
   // ---------- Start ----------
@@ -258,6 +322,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!isTestSite) return; // zonder juiste stand liever niets tonen
   }
   card.hidden = false;
+  tiltBox.append(window.astrorafFarm.buildParachute());
+  showSound();
+  redrawScene();
+  let drawnWidth = scene.clientWidth;
+  new ResizeObserver(() => {
+    if (!scene.clientWidth || scene.clientWidth === drawnWidth) return;
+    drawnWidth = scene.clientWidth;
+    redrawScene();
+  }).observe(scene);
   showGoalButton().catch((err) => console.error('AstroRaf: recht op de shop nakijken mislukt', err));
 
   const returnId = new URLSearchParams(window.location.search).get('donation');
