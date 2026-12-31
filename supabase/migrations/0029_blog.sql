@@ -184,5 +184,17 @@ Aber nach zwei Stunden Warten rissen die Wolken plötzlich auf, und wir konnten 
 ) as v
 where not exists (select 1 from public.blog_posts);
 
--- Controle: dit moet 6 tonen (of meer, als er al verhalen bij kwamen).
+-- 5. De telescoop (apart, zodat dit er ook bij komt als stap 4 al uitgevoerd was).
+insert into public.blog_posts (event_date,
+  title_nl, title_en, title_fr, title_de,
+  intro_nl, intro_en, intro_fr, intro_de)
+select '2025-07-26',
+  'Een eigen telescoop', 'A telescope of my own', 'Mon propre télescope', 'Ein eigenes Teleskop',
+  'Dit is de dag dat ik een telescoop kocht.',
+  'This is the day I bought a telescope.',
+  'C''est le jour où j''ai acheté un télescope.',
+  'Das ist der Tag, an dem ich ein Teleskop gekauft habe.'
+where not exists (select 1 from public.blog_posts where event_date = '2025-07-26');
+
+-- Controle: dit moet 7 tonen (of meer, als er al verhalen bij kwamen).
 select count(*) as aantal_verhalen from public.blog_posts;
