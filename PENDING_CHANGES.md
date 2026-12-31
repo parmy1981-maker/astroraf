@@ -70,6 +70,7 @@ automatisch live gezet door Vercel.
 | 40 | Niet bewerken op een gsm | Albums en shop zijn op een gsm enkel te bekijken, ook voor wie toegang heeft (`phone-readonly.js`: aanraakscherm met kortste kant < 600px). Er staat een korte melding. Computer en tablet blijven werken. Geen SQL nodig. | — | Live in v2.10 |
 | 41 | Gsm: terugknop en titel | De terugknop sluit eerst de geopende foto, dan het album (en in de shop: vergrote foto, dan artikel) i.p.v. meteen naar de vorige pagina te gaan. Na herladen of bewaren blijf je in hetzelfde album/artikel. De paginatitel valt op een gsm niet meer achter het menu. Geen SQL nodig. | — | Live in v2.11 |
 | 42 | Blog (schabloon) | Nieuwe menuknop Blog naast Shop en `blog.html`: tijdlijn op datum, nieuwste bovenaan, met jaartallen, foto's en "Lees verder". Voorbeeldinhoud, nog zonder beheer via inloggen. | — | Nog niet publiceren: wacht op akkoord over het ontwerp |
+| 43 | Vertalingen nagekeken | EN/FR/DE: raketlanceerder vertaalde als wapen; knop "alle albums" zei "alle foto's"; dubbele zinnen in EN-verhaal weg; link naar Astrolab nu in elke taal; Frans overal "vous" (ook bestelmail); fout getoonde tekens in fotobeschrijving; kleine taalfouten. Geen SQL. | — | Klaar op `pending-changes`, nog niet live |
 
 ## Status (2026-12-26, bevestigd door Wouter)
 

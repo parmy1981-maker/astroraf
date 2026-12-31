@@ -55,13 +55,13 @@ const CUSTOMER_MAIL_TEXT = {
     outro: 'Any questions about your order? Just reply to this e-mail.',
   },
   fr: {
-    subject: 'AstroRaf.be — confirmation de ta commande',
+    subject: 'AstroRaf.be — confirmation de votre commande',
     greeting: (name) => `Bonjour ${name},`,
-    intro: 'Merci pour ta commande chez AstroRaf.be ! Nous avons reçu ton paiement et allons préparer ta commande.',
+    intro: 'Merci pour votre commande chez AstroRaf.be ! Nous avons reçu votre paiement et allons préparer votre commande.',
     subtotal: 'Sous-total',
     shipping: 'Suppléments',
     total: 'Total',
-    outro: 'Une question sur ta commande ? Réponds simplement à cet e-mail.',
+    outro: 'Une question sur votre commande ? Répondez simplement à cet e-mail.',
   },
   de: {
     subject: 'AstroRaf.be — Bestellbestätigung',
