@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AstroRaf.be — Blog</title>
+<meta name="description" content="Het verhaal van AstroRaf op datum: van de eerste zonsverduistering tot de nieuwste projecten.">
+<link rel="stylesheet" href="styles.css">
+<script src="vendor/supabase.js" defer></script>
+<script src="site-stats.js" defer></script>
+<script src="account-nav.js" defer></script>
+<script src="stats-panel.js" defer></script>
+<script src="access-requests-panel.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="blog.js" defer></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="./" class="logo">
+      <img src="foto's/Logo-Lang-header.jpg" alt="AstroRaf.be">
+    </a>
+    <nav class="main-nav">
+      <a href="./" data-i18n="nav_home">Home</a>
+      <a href="fotos.html" data-i18n="nav_photos">Albums</a>
+      <a href="blog.html" class="active" data-i18n="nav_blog">Blog</a>
+      <a href="shop.html" data-i18n="nav_shop">Shop</a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-switch">
+        <button type="button" data-lang="nl">NL</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="fr">FR</button>
+        <button type="button" data-lang="de">DE</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="gallery-page blog-page">
+    <h1 class="hero-title hero-title-sm" data-i18n="nav_blog">Blog</h1>
+    <p class="blog-intro" data-i18n="blog_intro">Ons verhaal, stap voor stap: alles wat we al beleefd en gemaakt hebben.</p>
+
+    <section class="blog-projects">
+      <h2 class="blog-projects-title" data-i18n="blog_projects_title">Mijn volgende projecten</h2>
+      <ol class="blog-projects-list">
+        <li class="blog-card blog-body">
+          <h3 class="blog-title" data-i18n="blog_rocket_title">Een raketlanceerder op middelpuntvliedende kracht</h3>
+          <p data-i18n="blog_rocket_text">Waar ik nu mee bezig ben, is een raketlanceerder maken. Dat gaat best moeilijk, omdat ik het wil doen zonder chemische stoffen te gebruiken: ik wil het doen met middelpuntvliedende kracht. Ik hou jullie zeker op de hoogte van dit project.</p>
+        </li>
+        <li class="blog-card blog-body">
+          <h3 class="blog-title" data-i18n="blog_chemical_title">Een chemische raket</h3>
+          <p data-i18n="blog_chemical_text">Dit is het project dat daarna komt. Eerst de raketlanceerder!</p>
+        </li>
+      </ol>
+    </section>
+
+    <div class="blog-filter">
+      <div class="blog-filter-row" id="blogYears" role="group" aria-labelledby="blogYearsLabel"><span id="blogYearsLabel" data-i18n="blog_filter_year">Jaar</span></div>
+      <div class="blog-filter-row" id="blogMonths" role="group" aria-labelledby="blogMonthsLabel"><span id="blogMonthsLabel" data-i18n="blog_filter_month">Maand</span></div>
+    </div>
+
+    <section class="blog-year">
+      <h2 class="blog-year-title">2026</h2>
+      <ol class="blog-list">
+        <li class="blog-entry">
+          <p class="blog-date"><time datetime="2026-12-31" data-i18n="blog_youtube_date">31 december 2026</time></p>
+          <article class="blog-card">
+            <div class="blog-body">
+              <h3 class="blog-title" data-i18n="blog_youtube_title">Ons YouTube-kanaal</h3>
+              <p data-i18n="blog_youtube_text">We wilden nog voor het nieuwe jaar alles tiptop in orde brengen, en daar horen natuurlijk ook filmpjes van onze ervaringen bij.</p>
+              <p><a href="https://www.youtube.com/@AstroRaf" target="_blank" rel="noopener" data-i18n="blog_youtube_link">Bekijk onze filmpjes op YouTube →</a></p>
+            </div>
+          </article>
+        </li>
+        <li class="blog-entry">
+          <p class="blog-date"><time datetime="2026-12-26" data-i18n="blog_launch_date">26 december 2026</time></p>
+          <article class="blog-card">
+            <div class="blog-body">
+              <h3 class="blog-title" data-i18n="blog_launch_title">Mijn eerste succesvolle zelfstandige lancering</h3>
+              <p><strong data-i18n="blog_launch_lead">Zonder dingen op te zoeken of na te doen: alles zelf uitgevonden!</strong></p>
+              <p data-i18n="blog_launch_text1">Het was een zaterdag en ik was al bijna 3 maanden aan het wachten om raketten te lanceren, maar ik vond maar geen goed moment. Tot mijn vader zei: “Kom, we gaan!” Ik viel natuurlijk uit de lucht, maar maakte mij vlug klaar om een van de tofste avonden ooit te beleven.</p>
+              <p data-i18n="blog_launch_text2">We doen alles geleidelijk: een opbouw om mijn toestel tot het uiterste te drijven. Zo'n opbouw duurt lang, dus we waren daar zeker 4 uur. Maar eens je op een goede en betrouwbare hoeveelheid druk en water komt, krijg je dit als resultaat:</p>
+              <a class="blog-video" href="https://www.youtube.com/watch?v=ygvesI1oPao" data-video="ygvesI1oPao" target="_blank" rel="noopener"><span data-i18n="video_play">Filmpje afspelen</span></a>
+              <p class="blog-small" data-i18n="video_note">Het filmpje komt van YouTube. YouTube krijgt pas gegevens van je als je op afspelen klikt.</p>
+              <p data-i18n="blog_launch_text3">Deze lanceerder heb ik de Y-Shooter genoemd, omdat hij vanuit bepaalde hoeken op een Y lijkt. Maar vooral: waarom doe ik dit eigenlijk? 😉 Voor het plezier, en als ik dit kan delen, is het nog leuker.</p>
+              <p class="blog-small" data-i18n-html="blog_launch_note">Op aanvraag kan ik ook altijd een soort workshop organiseren, zodat jullie deze toffe activiteit eens zelf kunnen doen: <a href="mailto:info@astroraf.be">info@astroraf.be</a>. Maar pas op: ik heb dit getest met volwassenen erbij en op afstand, dus doe dit zeker niet na!</p>
+            </div>
+          </article>
+        </li>
+        <li class="blog-entry">
+          <p class="blog-date"><time datetime="2026-08-28" data-i18n="blog_moon_date">28 augustus 2026</time></p>
+          <article class="blog-card">
+            <img class="blog-photo" src="foto's/Maan_Wolken.jpg" alt="Een glimp van geluk: de maan schijnt lichtjes door de wolken" data-i18n-alt="alt_blog_glimpse" loading="lazy">
+            <div class="blog-body">
+              <h3 class="blog-title" data-i18n="blog_moon_title">En dan ook nog een maansverduistering</h3>
+              <p data-i18n="blog_moon_text">Voor of na een zonsverduistering is er altijd een maansverduistering, zo'n twee weken ervandaan. We waren toch al zot aan het doen, dus deze deden we er ook nog bij. Om 3 uur 's nachts opstaan, om dan alleen maar wolken te zien...</p>
+              <div class="blog-more" hidden>
+                <p data-i18n-html="blog_moon_more1">Vandaar ook de foto hierboven, die je ook in de albums vindt: &ldquo;Een glimp van geluk&rdquo;. Zo noem ik hem omdat de maan lichtjes door de wolken te zien was.</p>
+                <p data-i18n="blog_moon_more2">Maar na twee uur wachten klaarden de wolken plots op, en hebben we toch nog een fantastische ochtend kunnen beleven met de maansverduistering.</p>
+                <div class="blog-photos">
+                  <img src="foto's/Blog_Maan_Telescoop.jpg" alt="Samen bij de telescoop, met de verduisterde maan in de lucht" data-i18n-alt="alt_blog_telescope" loading="lazy">
+                  <img src="foto's/Blog_Maan_Camera.jpg" alt="De maansverduistering op het scherm van de camera" data-i18n-alt="alt_blog_camera" loading="lazy">
+                </div>
+                <p><a href="fotos.html#maansverduistering" data-i18n-html="photo_album_tag_maansverduistering">Album: Maansverduistering &rarr;</a></p>
+              </div>
+              <button type="button" class="blog-toggle" aria-expanded="false" data-i18n="blog_read_more">Lees verder</button>
+            </div>
+          </article>
+        </li>
+        <li class="blog-entry">
+          <p class="blog-date"><time datetime="2026-08-14" data-i18n="blog_name_date">14 augustus 2026</time></p>
+          <article class="blog-card">
+            <img class="blog-photo blog-photo-whole" src="foto's/Logo-Lang.jpg" alt="Logo van AstroRaf" data-i18n-alt="alt_blog_logo" loading="lazy">
+            <div class="blog-body">
+              <h3 class="blog-title" data-i18n="blog_name_title">AstroRaf krijgt zijn naam</h3>
+              <p data-i18n="blog_name_text">We gingen net weg van de camping, waar we lang tegen de hitte hadden zitten vechten. Ik was nog op zoek naar een soort naam om op mijn foto's te plakken. Net voordat ik in de auto stapte, zei mijn meter nog vlug: “Misschien kan je jezelf AstroRaf noemen.”</p>
+              <p data-i18n="blog_name_text2">Ik wist het niet zeker, maar de naam bleef wel hangen. Toen zei mijn vader: “Het is nu kiezen of niet.” En dan heb ik toch AstroRaf gekozen. Uiteindelijk ben ik wel blij met mijn keuze!</p>
+            </div>
+          </article>
+        </li>
+        <li class="blog-entry">
+          <p class="blog-date"><time datetime="2026-08-12" data-i18n="blog_sun_date">12 augustus 2026</time></p>
+          <article class="blog-card">
+            <img class="blog-photo" src="foto's/Eclips_Corona.jpg" alt="Corona tijdens de totale zonsverduistering" data-i18n-alt="alt_blog_corona" loading="lazy">
+            <div class="blog-body">
+              <h3 class="blog-title" data-i18n="blog_sun_title">De totale zonsverduistering in Spanje</h3>
+              <p data-i18n-html="blog_sun_text">We stonden er al zes uur op voorhand, in de schroeiende hitte van 36&nbsp;&deg;C. Maar het was het waard: een prachtige ervaring, met telescoop en al. Een van de beste ervaringen ooit, misschien zelfs de beste.</p>
+              <div class="blog-more" hidden>
+                <p data-i18n-html="blog_sun_more">De campinggroep, &ldquo;De Bende&rdquo;, is van België naar Spanje gereden. We hebben één dag voorbereid op de zonsverduistering.</p>
+                <div class="blog-photos">
+                  <img src="foto's/We staan paraat.JPG" alt="De groep staat paraat voor de zonsverduistering" data-i18n-alt="alt_story_paraat" loading="lazy">
+                  <img src="foto's/De bende.jpg" alt="De campinggroep, bijgenaamd De Bende" data-i18n-alt="alt_story_bende" loading="lazy">
+                </div>
+                <p><a href="fotos.html#zonsverduistering" data-i18n-html="photo_album_tag_zonsverduistering">Album: Zonsverduistering &rarr;</a></p>
+                <a class="blog-video" href="https://www.youtube.com/watch?v=rjr7L-sBMKM" data-video="rjr7L-sBMKM" target="_blank" rel="noopener"><span data-i18n="video_play">Filmpje afspelen</span></a>
+                <p class="blog-small" data-i18n="video_note">Het filmpje komt van YouTube. YouTube krijgt pas gegevens van je als je op afspelen klikt.</p>
+              </div>
+              <button type="button" class="blog-toggle" aria-expanded="false" data-i18n="blog_read_more">Lees verder</button>
+            </div>
+          </article>
+        </li>
+      </ol>
+    </section>
+    <section class="blog-year">
+      <h2 class="blog-year-title">2025</h2>
+      <ol class="blog-list">
+        <li class="blog-entry">
+          <p class="blog-date"><time datetime="2025-07-26" data-i18n="blog_telescope_date">26 juli 2025</time></p>
+          <article class="blog-card blog-card-side">
+            <img class="blog-photo blog-photo-whole" src="foto's/Blog_Telescoop.jpg" alt="Mijn telescoop: een zwart-witte Newton op een statief" data-i18n-alt="alt_blog_own_telescope" loading="lazy">
+            <div class="blog-body">
+              <h3 class="blog-title" data-i18n="blog_telescope_title">Een eigen telescoop</h3>
+              <p data-i18n="blog_telescope_text">Mijn ouders zagen dat ik meer en meer geïnteresseerd was in astronomie en alles errond. Daarom zeiden ze de dag vooraf dat ik samen met hen een telescoop mocht kiezen! Daarvoor zijn we helemaal naar de andere kant van ons kleine landje gereden, speciaal voor mij. Super lief dus ❤️</p>
+              <div class="blog-more" hidden>
+                <p data-i18n="blog_telescope_more1">We hebben onze telescoop gekocht bij Astroshop. De meneer die ons uitleg gaf, stelde drie types voor: eentje waar je je gsm op kon steken, een gewone en een uitgebreide. Die laatste was moeilijker, want het was een Newton die met de as van de aarde meebeweegt.</p>
+                <p data-i18n="blog_telescope_more2">Mijn vader en moeder gingen naar die met de gsm, maar ik was zo gefascineerd door die Newton, met al die speciale dingen errond. Die wilde ik! De meneer aan de balie zei dat het een uitdaging zou worden met zo'n toestel. En JA, dat was het ;)</p>
+              </div>
+              <button type="button" class="blog-toggle" aria-expanded="false" data-i18n="blog_read_more">Lees verder</button>
+            </div>
+          </article>
+        </li>
+        <li class="blog-entry">
+          <p class="blog-date"><time datetime="2025-03-29" data-i18n="blog_first_date">29 maart 2025</time></p>
+          <article class="blog-card">
+            <img class="blog-photo blog-photo-upper" src="foto's/Blog_Zon_2025.jpg" alt="De gedeeltelijke zonsverduistering, geprojecteerd op een wit doek" data-i18n-alt="alt_blog_first" loading="lazy">
+            <div class="blog-body">
+              <h3 class="blog-title" data-i18n="blog_first_title">De eerste zonsverduistering</h3>
+              <p data-i18n="blog_first_text">Ik was op bezoek bij Astrolab om naar de gedeeltelijke zonsverduistering te kijken. Toen ik ze zag, was ik er meteen helemaal verliefd op. Vanaf dat moment wist ik dat ik ook die van volgend jaar wilde zien, die van 91% in België. Wat ik toen nog niet wist, is dat ik ze niet in België zou zien ;)</p>
+            </div>
+          </article>
+        </li>
+      </ol>
+    </section>
+    <section class="blog-year">
+      <h2 class="blog-year-title">2023</h2>
+      <ol class="blog-list">
+        <li class="blog-entry">
+          <p class="blog-date"><time datetime="2023">2023</time></p>
+          <article class="blog-card">
+            <div class="blog-body">
+              <h3 class="blog-title" data-i18n="blog_iris_title">Kennismaking met Astrolab IRIS</h3>
+              <p data-i18n="blog_iris_text">Ik was nog heel jong, maar toch werd ik er meteen in meegenomen. In de jaren die volgden, leerde ik van alles bij over astronomie: van raketten tot fotografie.</p>
+            </div>
+          </article>
+        </li>
+      </ol>
+    </section>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-info">
+      <span class="footer-copy">&copy; 2026 AstroRaf.be &middot; v2.12</span>
+      <a href="admin.html" class="account-link" id="accountLink">Inloggen</a>
+      <span class="account-email" id="accountEmail" hidden></span>
+      <button type="button" class="account-admin-icon" id="accessRequestsIcon" hidden title="Gebruikersbeheer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 13c2.5 .3 4.5 2 4.5 4.5"/></svg>
+        <span class="admin-badge" id="accessRequestsBadge" hidden>0</span>
+      </button>
+    </div>
+    <div class="socials">
+      <a href="mailto:info@astroraf.be" aria-label="E-mail" title="Stuur een e-mail naar info@astroraf.be" data-i18n-title="social_email_title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>
+      </a>
+      <a href="#" aria-label="Instagram" title="Instagram (link later toevoegen)" data-i18n-title="social_instagram_title" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+      </a>
+      <a href="#" aria-label="Facebook" title="Facebook (link later toevoegen)" data-i18n-title="social_facebook_title" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 9h3V6h-3c-1.7 0-3 1.3-3 3v2H9v3h2v6h3v-6h3l1-3h-4V9c0-.6.4-1 1-1z"/></svg>
+      </a>
+      <a href="#" aria-label="YouTube" title="YouTube (link later toevoegen)" data-i18n-title="social_youtube_title" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M11 10l4 2-4 2v-4z" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+    <div class="footer-legal">
+      <span class="footer-colophon" data-i18n-html="footer_colophon">Wouter Parmentier &middot; Oude bosweg 2, 8920 Poelkapelle, België &middot; BTW BE0723668993</span>
+      <a href="voorwaarden.html" data-i18n="footer_terms">Algemene voorwaarden</a>
+      <a href="privacy.html" data-i18n="footer_privacy">Privacybeleid</a>
+    </div>
+  </footer>
+
+</body>
+</html>
