@@ -227,38 +227,224 @@
     return cow;
   }
 
-  // ---------- De akker: overlappende heuveltjes met voren ----------
+  // ---------- Planten ----------
 
-  const CROPS = [
-    (ctx, x, y) => { // wortel
-      blob(ctx, '#f08a35', x, y + 1, 3.6, 4.6);
-      [-0.6, 0, 0.6].forEach((angle) => blob(ctx, '#a5dc6a', x + angle * 6, y - 6, 1.7, 5, angle));
+  // Elke plant staat met de voet op (0, 0) en is ongeveer 14 tot 20 px hoog.
+  const stem = (ctx, height, color = '#2f6b24', bend = 0) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(0, -height * 0.6, bend, -height);
+    ctx.stroke();
+  };
+  const petals = (ctx, color, count, y, radius, rx, ry) => {
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * TURN;
+      blob(ctx, color, Math.cos(angle) * radius, y + Math.sin(angle) * radius, rx, ry, angle);
+    }
+  };
+  const PLANTS = {
+    carrot(ctx) {
+      blob(ctx, '#f08a35', 0, -3, 3.4, 4.6);
+      [-0.6, 0, 0.6].forEach((angle) => blob(ctx, '#a5dc6a', angle * 6, -10, 1.7, 5, angle));
     },
-    (ctx, x, y) => { // zonnebloem
-      line(ctx, '#2f6b24', 2, [[x, y + 6], [x, y - 3]]);
-      for (let i = 0; i < 9; i += 1) blob(ctx, '#ffd23f', x + Math.cos(i * 0.698) * 4.6, y - 5 + Math.sin(i * 0.698) * 4.6, 2.9, 1.7, i * 0.698);
-      blob(ctx, '#70431d', x, y - 5, 3);
+    sunflower(ctx) {
+      stem(ctx, 13);
+      blob(ctx, '#4d9a35', 3.5, -5, 3.6, 1.6, -0.5);
+      petals(ctx, '#ffd23f', 9, -14, 4.6, 2.9, 1.7);
+      blob(ctx, '#70431d', 0, -14, 3);
     },
-    (ctx, x, y) => { // rode kool
-      [[-4, 1], [4, 1], [0, -3]].forEach(([dx, dy]) => blob(ctx, '#7d5bb5', x + dx, y + dy, 5, 4.4));
-      blob(ctx, '#b796e2', x, y, 4.6, 4.2);
-      line(ctx, '#e2d2f7', 1, [[x, y + 3], [x, y - 3]]);
+    cabbage(ctx) {
+      [[-4, -3], [4, -3], [0, -7]].forEach(([x, y]) => blob(ctx, '#7d5bb5', x, y, 5, 4.4));
+      blob(ctx, '#b796e2', 0, -4, 4.6, 4.2);
+      line(ctx, '#e2d2f7', 1, [[0, -1], [0, -7]]);
     },
-    (ctx, x, y) => { // tomaten
-      blob(ctx, '#2f7a2a', x, y - 2, 6.5, 5.5);
-      [[-3, 0], [3.4, -1], [0.4, 3]].forEach(([dx, dy]) => {
-        blob(ctx, '#e2442f', x + dx, y + dy, 2.9);
-        blob(ctx, 'rgba(255, 255, 255, 0.65)', x + dx - 0.9, y + dy - 1, 0.8);
+    tomato(ctx) {
+      line(ctx, '#9a7046', 1.6, [[0, 0], [0, -17]]);
+      [[-2, -5], [2.5, -9], [-1.5, -13]].forEach(([x, y]) => blob(ctx, '#3d8a33', x, y, 5, 3.8));
+      [[-4, -5], [3.6, -7], [-2, -11], [2, -13]].forEach(([x, y]) => {
+        blob(ctx, '#e2442f', x, y, 2.3);
+        blob(ctx, 'rgba(255, 255, 255, 0.65)', x - 0.7, y - 0.8, 0.7);
       });
     },
-    (ctx, x, y) => { // sla
-      [[-4.5, 0], [4.5, 0], [0, 2.4], [0, -3]].forEach(([dx, dy]) => blob(ctx, '#7cc144', x + dx, y + dy, 4.6, 3.8));
-      blob(ctx, '#c3ec7f', x, y, 3.8, 3.2);
+    lettuce(ctx) {
+      [[-4.5, -3], [4.5, -3], [0, -1], [0, -6]].forEach(([x, y]) => blob(ctx, '#7cc144', x, y, 4.6, 3.8));
+      blob(ctx, '#c3ec7f', 0, -3, 3.8, 3.2);
+    },
+    corn(ctx) {
+      stem(ctx, 20, '#4c8f2f');
+      [[-4, -7, 0.7], [4, -10, -0.7], [-3, -14, 0.8]].forEach(([x, y, angle]) => blob(ctx, '#69b33f', x, y, 1.6, 6, -angle));
+      blob(ctx, '#ffd84d', 2, -11, 2.3, 4.6, 0.2);
+      line(ctx, '#d9b25a', 1.2, [[-2, -23], [0, -19], [2, -23]]);
+    },
+    wheat(ctx) {
+      [-4, 0, 4].forEach((x) => {
+        line(ctx, '#c79a3c', 1.2, [[x * 0.4, 0], [x, -12]]);
+        for (let i = 0; i < 4; i += 1) blob(ctx, i % 2 ? '#f5d06a' : '#e3b348', x + (i % 2 ? 1.1 : -1.1), -11 - i * 1.9, 1.2, 1.9);
+      });
+    },
+    pumpkin(ctx) {
+      blob(ctx, '#4d9a35', -7, -2, 4, 2.4, 0.3);
+      [-4, 4, 0].forEach((x, i) => blob(ctx, i === 2 ? '#ff9f3d' : '#e67a1e', x, -5, 4, 5));
+      line(ctx, '#4b7a2a', 2, [[0, -10], [2, -12]]);
+    },
+    tulip(ctx, tint) {
+      stem(ctx, 11);
+      blob(ctx, '#58a63e', -3, -4, 1.6, 5, -0.5);
+      const color = ['#f25c8a', '#ff8f3a', '#fff0f4', '#d8453a'][tint % 4];
+      [[-2, -0.3], [2, 0.3], [0, 0]].forEach(([x, angle]) => blob(ctx, color, x, -13, 2.2, 4, angle));
+    },
+    lavender(ctx) {
+      [-5, -1.7, 1.7, 5].forEach((x) => {
+        line(ctx, '#6d9a55', 1.1, [[x * 0.4, 0], [x, -9]]);
+        for (let i = 0; i < 4; i += 1) blob(ctx, i % 2 ? '#a98be6' : '#8762cf', x, -9 - i * 2, 1.7 - i * 0.2, 1.4);
+      });
+    },
+    strawberry(ctx) {
+      [[-4, -5], [4, -5], [0, -8]].forEach(([x, y]) => blob(ctx, '#4d9f3a', x, y, 4, 3));
+      [[-4, -1.5], [2.5, -1]].forEach(([x, y]) => {
+        shape(ctx, '#e5324a', [[x - 2.6, y - 2], [x + 2.6, y - 2], [x, y + 3]]);
+        blob(ctx, '#e5324a', x, y - 1.6, 2.6, 1.6);
+      });
+      blob(ctx, '#ffffff', 5, -8, 1.8);
+      blob(ctx, '#ffd23f', 5, -8, 0.8);
+    },
+    berry(ctx) {
+      [[-4, -5], [4, -5], [0, -9]].forEach(([x, y]) => blob(ctx, '#2f7d45', x, y, 5.4, 5));
+      [[-5, -6], [-1, -4], [4, -7], [1, -11], [6, -3]].forEach(([x, y]) => blob(ctx, '#5877e0', x, y, 1.7));
+    },
+    poppy(ctx) {
+      stem(ctx, 12, '#4d8a35', 1.5);
+      [[-1.5, -12], [4, -12], [1.2, -15]].forEach(([x, y]) => blob(ctx, '#ee4433', x, y, 3, 2.7));
+      blob(ctx, '#2b1a1a', 1.3, -12.6, 1.5);
+    },
+    daisy(ctx) {
+      stem(ctx, 9);
+      petals(ctx, '#ffffff', 8, -10, 3, 2, 1.1);
+      blob(ctx, '#ffc93c', 0, -10, 1.8);
+    },
+    mushroom(ctx) {
+      [[-3, 1], [4, 0.7]].forEach(([x, size]) => {
+        ctx.fillStyle = '#f7ecd9';
+        ctx.fillRect(x - 1.5 * size, -6 * size, 3 * size, 6 * size);
+        ctx.fillStyle = '#d93c35';
+        ctx.beginPath();
+        ctx.ellipse(x, -6 * size, 5.5 * size, 5 * size, 0, Math.PI, TURN);
+        ctx.fill();
+        [[-2.5, -8], [1, -9.4], [3, -7.4]].forEach(([dx, y]) => blob(ctx, '#ffffff', x + dx * size, y * size, 0.9 * size));
+      });
+    },
+    grape(ctx) {
+      line(ctx, '#8a6540', 2, [[0, 0], [0, -15]]);
+      line(ctx, '#8a6540', 1.2, [[-9, -13], [9, -13]]);
+      [[-6, -14], [0, -16], [6, -14]].forEach(([x, y]) => blob(ctx, '#5daa3f', x, y, 4, 2.8));
+      [-5, 5].forEach((x) => [[-1.4, -10], [1.4, -10], [0, -8], [0, -6]].forEach(([dx, y]) => blob(ctx, '#7a3fa0', x + dx, y, 1.7)));
+    },
+    reed(ctx) {
+      [[-3, -15], [1, -19], [4, -13]].forEach(([x, y]) => {
+        line(ctx, '#5b9a3e', 1.4, [[x * 0.4, 0], [x, y]]);
+        blob(ctx, '#7a4a25', x, y, 1.5, 3.4);
+      });
+    },
+  };
+
+  const DRY = '#d3b07a';
+  const DEAD = [
+    (ctx) => { // verdorde bloem met hangende kop
+      ctx.strokeStyle = DRY;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-1, -9, 0, -17, 6, -11);
+      ctx.stroke();
+      blob(ctx, '#7d5a35', -2.6, -5, 3, 1.2, 0.8);
+      petals(ctx, '#b98f52', 6, -9, 2, 1.8, 1);
+      blob(ctx, '#4d3320', 6.4, -9, 2.7, 2.2);
+    },
+    (ctx) => { // kale struik
+      [[-7, -9], [-3, -13], [2, -14], [7, -8]].forEach(([x, y]) => {
+        line(ctx, '#c9a57c', 1.5, [[0, 0], [x * 0.5, y * 0.55], [x, y]]);
+        line(ctx, '#c9a57c', 1.1, [[x * 0.5, y * 0.55], [x * 0.5 + 3, y * 0.85]]);
+      });
+    },
+    (ctx) => { // droog gras
+      [-6, -3.5, -1, 1.5, 4, 6.5].forEach((x, i) => line(ctx, i % 2 ? '#e6c583' : '#bf9a5e', 1.3, [[x * 0.35, 0], [x * 0.7, -6], [x, -9 - (i % 3)]]));
+    },
+    (ctx) => { // geknakte stengel
+      line(ctx, '#d6b276', 1.9, [[0, 0], [0.5, -10], [6, -5]]);
+      blob(ctx, '#ab8450', -2.5, -6, 3.6, 1.1, 0.9);
+      blob(ctx, '#ab8450', 3, -2, 3.4, 1, 0.5);
+    },
+    (ctx) => { // verwelkte krop
+      [[-4, -2, 0.3], [4, -2, -0.3], [0, -4, 0]].forEach(([x, y, angle]) => blob(ctx, '#a5834c', x, y, 4.6, 2.2, angle));
+      blob(ctx, '#c9a867', 0, -2.4, 3, 1.7);
+    },
+    (ctx) => { // tuimelkruid
+      ctx.strokeStyle = '#d0ab72';
+      ctx.lineWidth = 0.9;
+      for (let i = 0; i < 5; i += 1) {
+        ctx.beginPath();
+        ctx.ellipse(0, -5, 5.6, 2 + i * 0.8, i * 0.65, 0, TURN);
+        ctx.stroke();
+      }
     },
   ];
 
+  function putPlant(ctx, rand, kinds, x, y, grown, scale = 1) {
+    const kind = kinds[Math.floor(rand() * kinds.length)];
+    const size = (0.85 + rand() * 0.4) * scale;
+    const extra = Math.floor(rand() * 1000);
+    if (!grown && extra % 100 > 82) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((rand() - 0.5) * 0.2);
+    const tall = grown ? size : size * 1.3;
+    ctx.scale(extra % 2 ? tall : -tall, tall);
+    blob(ctx, grown ? 'rgba(15, 50, 18, 0.4)' : 'rgba(35, 18, 10, 0.45)', 1, 0.5, 7, 2.2);
+    if (grown) PLANTS[kind](ctx, extra);
+    else DEAD[extra % DEAD.length](ctx);
+    ctx.restore();
+  }
+
+  // ---------- De akker: heuvels, een vallei met een beek en terrassen ----------
+
+  // Plaatsen zijn een deel van de breedte; `half` is de halve breedte.
+  // Op de eerste en de laatste heuvel staat de raket, die liggen dus vast.
+  const WIDE = {
+    valley: 0.49,
+    back: [
+      { at: 0, half: 0.115, top: GROUND, look: 'rows', plants: ['carrot', 'lettuce'] },
+      { at: 0.215, half: 0.15, top: 253, look: 'meadow', plants: ['poppy', 'daisy', 'tulip', 'mushroom'] },
+      { at: 0.36, half: 0.082, top: 229, look: 'rows', plants: ['sunflower', 'corn'] },
+      { at: 0.67, half: 0.115, top: 241, look: 'terraces', plants: ['grape'] },
+      { at: 0.81, half: 0.12, top: 256, look: 'meadow', plants: ['berry', 'daisy', 'tulip', 'berry'] },
+      { at: 1, half: 0.11, top: GROUND, look: 'rows', plants: ['sunflower', 'pumpkin', 'corn'] },
+    ],
+    front: [
+      { at: 0.1, half: 0.12, top: 281, look: 'terraces', plants: ['strawberry', 'cabbage'] },
+      { at: 0.29, half: 0.125, top: 272, look: 'rows', plants: ['wheat'] },
+      { at: 0.72, half: 0.125, top: 283, look: 'meadow', plants: ['lavender', 'lavender', 'poppy'] },
+      { at: 0.905, half: 0.12, top: 274, look: 'rows', plants: ['tomato', 'cabbage', 'pumpkin'] },
+    ],
+    trees: [[0.262, 256, 'apple', 1], [0.432, 306, 'willow', 0.72], [0.742, 262, 'blossom', 0.95], [0.028, 312, 'pine', 0.6], [0.572, 304, 'giant', 0.8], [0.865, 296, 'pear', 0.6]],
+  };
+  const NARROW = {
+    valley: 0.56,
+    back: [
+      { at: 0, half: 0.24, top: GROUND, look: 'rows', plants: ['carrot', 'sunflower'] },
+      { at: 0.35, half: 0.2, top: 252, look: 'meadow', plants: ['poppy', 'daisy', 'tulip'] },
+      { at: 1, half: 0.26, top: GROUND, look: 'rows', plants: ['sunflower', 'pumpkin', 'corn'] },
+    ],
+    front: [
+      { at: 0.2, half: 0.27, top: 280, look: 'terraces', plants: ['strawberry', 'cabbage', 'wheat'] },
+      { at: 0.88, half: 0.24, top: 284, look: 'meadow', plants: ['lavender', 'tomato', 'berry'] },
+    ],
+    trees: [[0.4, 268, 'apple', 0.65], [0.72, 292, 'giant', 0.7], [0.06, 316, 'pine', 0.5]],
+  };
+
   function drawHill(ctx, rand, hill, grown) {
-    const { center, top, half, kind } = hill;
+    const { center, top, half, look, plants } = hill;
     const depth = 150;
     const topAt = (x) => top + depth * (1 - Math.sqrt(1 - Math.min(1, ((x - center) / half) ** 2)));
     ctx.save();
@@ -267,37 +453,65 @@
     ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
     ctx.shadowBlur = 12;
     const light = ctx.createRadialGradient(center - half * 0.35, top + 4, 4, center, top + 60, half * 1.5);
-    (grown ? ['#8ccf58', '#4f9a3a', '#2a5f27'] : ['#a87850', '#74492c', '#432818'])
-      .forEach((color, i) => light.addColorStop(i / 2, color));
+    const tints = {
+      rows: grown ? ['#8ccf58', '#4f9a3a', '#2a5f27'] : ['#a87850', '#74492c', '#432818'],
+      meadow: grown ? ['#b5e06c', '#74b548', '#3f7a34'] : ['#b99a68', '#8a6a42', '#553b22'],
+      terraces: grown ? ['#9bd46a', '#5ba648', '#2f6a34'] : ['#b5805c', '#83523a', '#4e2d1f'],
+    }[look];
+    tints.forEach((color, i) => light.addColorStop(i / 2, color));
     ctx.fillStyle = light;
     ctx.fill();
     ctx.shadowColor = 'transparent';
     ctx.clip();
 
-    // Voren die vanaf de top uitwaaieren: een donkere geul met een lichte rand
-    for (let i = -8; i <= 8; i += 1) {
-      const start = center + i * half * 0.105;
-      const end = center + i * half * 0.3;
-      const furrow = (offset, color, thickness) => {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = thickness;
-        ctx.beginPath();
-        ctx.moveTo(start + offset * 0.5, top - 2);
-        ctx.quadraticCurveTo(start + (end - start) * 0.65 + offset, top + 30, end + offset, top + 125);
-        ctx.stroke();
-      };
-      furrow(0, grown ? 'rgba(22, 66, 24, 0.55)' : 'rgba(40, 20, 10, 0.55)', 5);
-      furrow(4, grown ? 'rgba(180, 230, 120, 0.3)' : 'rgba(215, 165, 115, 0.3)', 2.5);
+    const dark = grown ? 'rgba(22, 66, 24, 0.5)' : 'rgba(40, 20, 10, 0.5)';
+    const bright = grown ? 'rgba(200, 240, 140, 0.35)' : 'rgba(225, 178, 128, 0.35)';
+    if (look === 'rows') { // voren die vanaf de top uitwaaieren
+      for (let i = -8; i <= 8; i += 1) {
+        const start = center + i * half * 0.105;
+        const end = center + i * half * 0.3;
+        [[0, dark, 5], [4, bright, 2.5]].forEach(([offset, color, thickness]) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = thickness;
+          ctx.beginPath();
+          ctx.moveTo(start + offset * 0.5, top - 2);
+          ctx.quadraticCurveTo(start + (end - start) * 0.65 + offset, top + 30, end + offset, top + 125);
+          ctx.stroke();
+        });
+      }
+    } else if (look === 'terraces') { // trappen rond de heuvel
+      for (let i = 1; i < 6; i += 1) {
+        [[0, dark, 5], [-3.5, bright, 2]].forEach(([offset, color, thickness]) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = thickness;
+          ctx.beginPath();
+          ctx.ellipse(center, top + i * 19 + depth * 0.55 + offset, half * 1.04, depth * 0.55, 0, Math.PI, TURN);
+          ctx.stroke();
+        });
+      }
+    } else if (!grown) { // gebarsten, droge weide
+      for (let i = 0; i < half / 7; i += 1) {
+        const x = center + (rand() * 2 - 1) * half;
+        const y = topAt(x) + 8 + rand() * 60;
+        line(ctx, 'rgba(60, 36, 18, 0.5)', 1.1, [[x, y], [x + 6, y + 3], [x + 9, y + 9], [x + 16, y + 11]]);
+        line(ctx, 'rgba(60, 36, 18, 0.5)', 1, [[x + 6, y + 3], [x + 12, y]]);
+      }
+    } else {
+      for (let i = 0; i < half * 1.4; i += 1) {
+        const x = center + (rand() * 2 - 1) * half;
+        const y = topAt(x) + 3 + rand() * 80;
+        line(ctx, rand() > 0.5 ? 'rgba(50, 110, 40, 0.5)' : 'rgba(215, 245, 150, 0.6)', 1, [[x, y], [x + rand() * 3 - 1.5, y - 5]]);
+      }
     }
 
-    // Kluiten, steentjes en strootjes
-    for (let i = 0; i < half * 5; i += 1) {
+    // Kluiten en steentjes
+    for (let i = 0; i < half * 4; i += 1) {
       const x = center + (rand() * 2 - 1) * half;
       const y = topAt(x) + rand() * 100;
       const size = 0.5 + rand() * 1.7;
-      if (grown) blob(ctx, rand() > 0.5 ? 'rgba(25, 75, 28, 0.4)' : 'rgba(195, 240, 130, 0.35)', x, y, size, size * 0.7);
+      if (grown) blob(ctx, rand() > 0.5 ? 'rgba(25, 75, 28, 0.35)' : 'rgba(195, 240, 130, 0.35)', x, y, size, size * 0.7);
       else blob(ctx, rand() > 0.5 ? 'rgba(38, 20, 11, 0.45)' : 'rgba(205, 155, 105, 0.4)', x, y, size * 1.2, size * 0.8);
-      if (!grown && i % 45 === 0) {
+      if (!grown && i % 60 === 0) {
         blob(ctx, 'rgba(30, 16, 9, 0.5)', x + 1, y + 1.6, 3.6, 2.5);
         blob(ctx, '#a99b8b', x, y, 3.4, 2.5);
         blob(ctx, '#cfc4b5', x - 0.8, y - 0.8, 1.6, 1);
@@ -310,29 +524,207 @@
     ctx.stroke();
     ctx.restore();
 
-    if (!grown) return;
+    const loose = look === 'meadow' ? 9 : 2;
     for (let row = 0; row < 4; row += 1) {
-      for (let x = center - half * 0.72 + (row % 2) * 11; x < center + half * 0.74; x += 22) {
-        const y = topAt(x) + 9 + row * 23 + rand() * 4;
-        blob(ctx, 'rgba(15, 50, 18, 0.4)', x + 1, y + 5.5, 7, 2.6);
-        CROPS[kind % CROPS.length](ctx, x + rand() * 3, y);
+      for (let x = center - half * 0.74 + (row % 2) * 10; x < center + half * 0.76; x += 20) {
+        const px = x + (rand() - 0.5) * loose;
+        putPlant(ctx, rand, plants, px, topAt(px) + 13 + row * 21 + (rand() - 0.5) * loose, grown);
       }
     }
   }
 
+  // De vallei: een vlakke akker met rijen naar de horizon en een kronkelende beek.
+  function drawValley(ctx, rand, width, middle, grown) {
+    const floor = (x) => 257 + 4 * Math.sin(x / 47);
+    drawLand(ctx, width, floor, shade(ctx, 0, 255, 0, HEIGHT, ...(grown ? ['#a9d96a', '#4d9640'] : ['#a37c54', '#5b3a24'])));
+    for (let i = -9; i <= 9; i += 1) {
+      line(ctx, grown ? 'rgba(30, 90, 30, 0.4)' : 'rgba(50, 27, 14, 0.45)', 3, [[middle + i * 13, 260], [middle + i * 34, HEIGHT]]);
+    }
+    const bank = (side, grow) => {
+      const points = [];
+      for (let y = 256; y <= HEIGHT + 4; y += 3) {
+        const near = (y - 256) / (HEIGHT - 256);
+        points.push([middle + Math.sin(near * 5.5) * (7 + near * 15) + side * (5 + near * 27 + grow), y]);
+      }
+      return points;
+    };
+    const stream = (color, grow) => shape(ctx, color, [...bank(-1, grow), ...bank(1, grow).reverse()]);
+    stream(grown ? '#d8c58c' : '#4a2e1c', 3.5);
+    stream(grown ? shade(ctx, 0, 255, 0, HEIGHT, '#a9dcf5', '#3f8fce') : shade(ctx, 0, 255, 0, HEIGHT, '#b0916b', '#8d6d4b'), 0);
+    for (let i = 0; i < 12; i += 1) {
+      const near = 0.12 + rand() * 0.85;
+      const y = 256 + near * (HEIGHT - 256);
+      const x = middle + Math.sin(near * 5.5) * (7 + near * 15) + (rand() - 0.5) * (6 + near * 24);
+      const size = 0.5 + near;
+      if (grown) line(ctx, 'rgba(255, 255, 255, 0.65)', 1.2, [[x - 4 * size, y], [x + 4 * size, y]]);
+      else line(ctx, 'rgba(70, 45, 25, 0.7)', 1.1, [[x - 5 * size, y - 2], [x, y], [x + 1, y + 4 * size], [x + 6 * size, y + 5 * size]]);
+    }
+    if (grown) { // waterlelies en een eendje
+      [[0.62, -7], [0.88, 9]].forEach(([near, dx]) => {
+        const x = middle + Math.sin(near * 5.5) * (7 + near * 15) + dx;
+        const y = 256 + near * (HEIGHT - 256);
+        blob(ctx, '#3f9142', x, y, 5.5, 2.4);
+        blob(ctx, '#ffc2dc', x, y - 1.8, 2.4, 1.8);
+      });
+      const x = middle + Math.sin(0.76 * 5.5) * 18.4 + 2;
+      blob(ctx, '#ffffff', x, 309, 5.5, 3.2);
+      blob(ctx, '#ffffff', x + 4.5, 304.5, 2.5);
+      blob(ctx, '#f39a2b', x + 7.4, 305, 1.7, 0.9);
+      blob(ctx, '#222222', x + 5.2, 304, 0.5);
+    }
+    [bank(-1, 6), bank(1, 6)].forEach((points) => {
+      for (let i = 5; i < points.length; i += 5) putPlant(ctx, rand, ['reed', 'reed', 'daisy', 'tulip'], ...points[i], grown, 0.5 + i / 48);
+    });
+    // Houten brugje, op de voorgrond van de vallei
+    const bridgeX = middle + Math.sin(0.3 * 5.5) * 11.5;
+    ctx.strokeStyle = '#6b472a';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(bridgeX - 23, 281);
+    ctx.quadraticCurveTo(bridgeX, 269, bridgeX + 23, 281);
+    ctx.stroke();
+    ctx.strokeStyle = '#a87a4d';
+    ctx.lineWidth = 2;
+    [-2, -12].forEach((up) => {
+      ctx.beginPath();
+      ctx.moveTo(bridgeX - 23, 281 + up);
+      ctx.quadraticCurveTo(bridgeX, 269 + up, bridgeX + 23, 281 + up);
+      ctx.stroke();
+    });
+    [[-21, 279], [-7, 274.5], [7, 274.5], [21, 279]].forEach(([dx, y]) => line(ctx, '#a87a4d', 2, [[bridgeX + dx, y], [bridgeX + dx, y - 12]]));
+  }
+
+  const layoutFor = (width) => (width > 600 ? WIDE : NARROW);
+
   function drawField(width, grown) {
     const { canvas, ctx } = makeCanvas(width, HEIGHT);
     const rand = random(21);
-    const count = Math.max(2, Math.round((width - EDGE * 2) / 132));
-    const gap = (width - EDGE * 2) / count;
-    for (let i = 0; i <= count; i += 1) {
-      const isEnd = i === 0 || i === count;
-      drawHill(ctx, rand, { center: EDGE + i * gap, top: GROUND + (isEnd ? 0 : (i % 2) * 11 - 3), half: gap * 0.8, kind: i }, grown);
-    }
-    for (let i = 0; i <= count + 1; i += 1) {
-      drawHill(ctx, rand, { center: EDGE + (i - 0.5) * gap, top: 274 + ((i + 1) % 3) * 6 - 6, half: gap * 0.76, kind: i + 2 }, grown);
-    }
+    const layout = layoutFor(width);
+    drawValley(ctx, rand, width, width * layout.valley, grown);
+    [...layout.back, ...layout.front].forEach((hill) => {
+      const center = hill.at === 0 ? EDGE : hill.at === 1 ? width - EDGE : hill.at * width;
+      drawHill(ctx, rand, { ...hill, center, half: hill.half * width }, grown);
+    });
     return canvas;
+  }
+
+  // ---------- Bomen: eerst dood, en ze groeien op als de raket voorbijkomt ----------
+
+  const TREE_WIDTH = 100;
+  const TREE_HEIGHT = 104;
+
+  function drawTrunk(ctx, light, dark, height, thickness) {
+    shape(ctx, shade(ctx, -thickness, 0, thickness, 0, light, dark), [[-thickness * 1.5, 0], [-thickness * 0.7, -height * 0.4], [-thickness * 0.5, -height], [thickness * 0.5, -height], [thickness * 0.7, -height * 0.4], [thickness * 1.5, 0]]);
+  }
+
+  function drawCrown(ctx, light, dark, puffs) {
+    puffs.forEach(([x, y, r]) => {
+      const leaves = ctx.createRadialGradient(x - r * 0.4, y - r * 0.5, 1, x, y, r);
+      leaves.addColorStop(0, light);
+      leaves.addColorStop(1, dark);
+      blob(ctx, leaves, x, y, r);
+    });
+  }
+
+  const PUFFS = [[-22, -48, 17], [22, -49, 17], [-13, -68, 18], [14, -69, 18], [0, -52, 20], [0, -80, 15]];
+  const FRUIT = [[-26, -46], [-12, -58], [4, -46], [18, -60], [28, -47], [-15, -74], [8, -78], [2, -63]];
+  const TREES = {
+    apple(ctx) {
+      drawTrunk(ctx, '#8d6340', '#55371f', 42, 6);
+      drawCrown(ctx, '#86c95c', '#33773a', PUFFS);
+      FRUIT.forEach(([x, y]) => {
+        blob(ctx, '#e23b30', x, y, 3.4);
+        blob(ctx, 'rgba(255, 255, 255, 0.7)', x - 1, y - 1.2, 1);
+      });
+    },
+    pear(ctx) {
+      drawTrunk(ctx, '#8d6340', '#55371f', 42, 6);
+      drawCrown(ctx, '#a8d957', '#4b8a35', PUFFS);
+      FRUIT.forEach(([x, y]) => {
+        blob(ctx, '#ffe066', x, y, 3.3);
+        blob(ctx, '#ffe066', x, y - 3.6, 1.9, 2.4);
+      });
+    },
+    blossom(ctx) {
+      drawTrunk(ctx, '#7c5345', '#472c28', 44, 5.5);
+      drawCrown(ctx, '#ffe3ee', '#e98bb0', PUFFS);
+      FRUIT.forEach(([x, y], i) => blob(ctx, i % 2 ? '#ffffff' : '#fff3b8', x, y, 2.4));
+    },
+    willow(ctx) {
+      drawTrunk(ctx, '#8b7048', '#574126', 52, 6);
+      drawCrown(ctx, '#b4dc72', '#5b9440', [[-15, -66, 18], [15, -66, 18], [0, -76, 19]]);
+      for (let i = -7; i <= 7; i += 1) {
+        ctx.strokeStyle = i % 2 ? '#8cc255' : '#6fa845';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(i * 3.6, -72 + Math.abs(i) * 1.4);
+        ctx.quadraticCurveTo(i * 6.2, -58, i * 5.8, -20 - (Math.abs(i * 7) % 5) * 4);
+        ctx.stroke();
+      }
+    },
+    pine(ctx) {
+      drawTrunk(ctx, '#7a5434', '#4b301c', 20, 5);
+      [[-14, 30, 34], [-36, 24, 30], [-56, 17, 28]].forEach(([y, half, height]) => {
+        shape(ctx, shade(ctx, -half, 0, half, 0, '#4f9d62', '#1f5a3b'), [[-half, y], [0, y - height], [half, y], [half * 0.4, y + 3], [-half * 0.4, y + 3]]);
+      });
+    },
+    giant(ctx) { // reuzenzonnebloem
+      line(ctx, '#3f7f2c', 5, [[0, 0], [2, -36], [0, -66]]);
+      blob(ctx, '#5bab3f', -13, -26, 13, 5, 0.5);
+      blob(ctx, '#5bab3f', 15, -38, 13, 5, -0.5);
+      petals(ctx, '#f7b52c', 14, -72, 16, 8, 3.8);
+      petals(ctx, '#ffd84a', 11, -72, 13, 7, 3.6);
+      blob(ctx, '#6d411c', 0, -72, 10.5);
+      petals(ctx, '#a06a33', 10, -72, 6.5, 1.2, 1.2);
+    },
+  };
+
+  function drawDeadTree(ctx, kind) {
+    if (kind === 'giant') {
+      ctx.strokeStyle = '#a58355';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-3, -30, -4, -72, 16, -48);
+      ctx.stroke();
+      blob(ctx, '#7d5d36', -9, -22, 10, 2.6, 0.9);
+      blob(ctx, '#7d5d36', 5, -32, 9, 2.6, -1);
+      for (let i = 0; i < 9; i += 1) blob(ctx, '#94713e', 17 + Math.cos(i * 0.7) * 7, -43 + Math.sin(i * 0.7) * 6, 4.5, 1.8, i * 0.7 + 0.4);
+      blob(ctx, '#4a3120', 17, -43, 7, 6);
+      return;
+    }
+    const branch = (x, y, angle, length, thickness) => {
+      const endX = x + Math.sin(angle) * length;
+      const endY = y - Math.cos(angle) * length;
+      line(ctx, '#33241d', thickness + 1.4, [[x, y], [endX, endY]]);
+      line(ctx, '#8b7261', thickness, [[x, y], [endX, endY]]);
+      if (thickness < 1.3) return;
+      const bend = (Math.abs(Math.round(endX * 7 + endY * 3)) % 10) / 40;
+      branch(endX, endY, angle - 0.5 - bend, length * 0.74, thickness * 0.62);
+      branch(endX, endY, angle + 0.38 + bend, length * 0.8, thickness * 0.62);
+    };
+    branch(0, 0, kind === 'willow' ? 0.12 : -0.06, 30, 7);
+    if (kind !== 'pine') [[-20, -36], [17, -45]].forEach(([x, y]) => blob(ctx, '#b0793a', x, y, 2.6, 1.5, 0.6)); // laatste blaadjes
+  }
+
+  function buildTrees(width) {
+    return layoutFor(width).trees.map(([at, base, kind, size], i) => {
+      const tree = document.createElement('div');
+      tree.className = 'donation-tree';
+      tree.style.left = `${width * at}px`;
+      tree.style.top = `${base}px`;
+      tree.style.setProperty('--wait', `${-i * 1.3}s`);
+      [drawDeadTree, TREES[kind]].forEach((paint) => {
+        const { canvas, ctx } = makeCanvas(TREE_WIDTH * size, TREE_HEIGHT * size);
+        ctx.scale(size, size);
+        ctx.translate(TREE_WIDTH / 2, TREE_HEIGHT - 4);
+        blob(ctx, 'rgba(20, 30, 12, 0.35)', 2, 0, 17, 3.5);
+        paint(ctx, kind);
+        canvas.style.left = `${(-TREE_WIDTH / 2) * size}px`;
+        tree.append(canvas);
+      });
+      return { tree, x: width * at };
+    });
   }
 
   function buildParachute() {
@@ -352,8 +744,9 @@
     return canvas;
   }
 
-  // Tekent alles op maat van `scene` en geeft terug hoe hoog de grond ligt.
-  function drawLandscape(scene, bareLayer, grownLayer) {
+  // Tekent alles op maat van `scene` en geeft terug hoe hoog de grond
+  // ligt, met een functie die de bomen links van `x` laat groeien.
+  function drawLandscape(scene, bareLayer, grownLayer, treeLayer) {
     const width = scene.clientWidth;
     const cows = width > 600 ? [[0.15, false], [0.31, true], [0.42, false], [0.8, true]] : [[0.17, false], [0.77, true]];
     bareLayer.replaceChildren(
@@ -362,7 +755,12 @@
       drawField(width, false),
     );
     grownLayer.replaceChildren(drawField(width, true));
-    return { ground: scene.clientHeight - GROUND };
+    const trees = buildTrees(width);
+    treeLayer.replaceChildren(...trees.map(({ tree }) => tree));
+    return {
+      ground: scene.clientHeight - GROUND,
+      grow: (position) => trees.forEach(({ tree, x }) => tree.classList.toggle('is-grown', position >= x)),
+    };
   }
 
   window.astrorafFarm = { drawLandscape, buildParachute, rocket: "foto's/Raket.png" };

@@ -257,7 +257,7 @@
   }
 
   // Tekent alles op maat van `scene` en geeft terug hoe hoog de grond ligt.
-  function drawLandscape(scene, bareLayer, grownLayer) {
+  function drawLandscape(scene, bareLayer, grownLayer, treeLayer) {
     const width = Math.ceil(scene.clientWidth / PIXEL);
     const cows = width > 200 ? [[0.17, false], [0.33, true], [0.44, false], [0.79, true]] : [[0.2, false], [0.8, true]];
     bareLayer.replaceChildren(
@@ -266,6 +266,7 @@
       drawField(width, false),
     );
     grownLayer.replaceChildren(drawField(width, true));
+    treeLayer.replaceChildren(); // geen losse bomen in de pixelstijl
     return { ground: scene.clientHeight - GROUND * PIXEL };
   }
 

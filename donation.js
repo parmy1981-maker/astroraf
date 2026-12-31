@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let statusKey = null;
   let farm = window.astrorafFarm; // tekenstijl van het landschap
   let pose = null; // laatst getekende stand van de raket
+  let growTrees = null; // laat de bomen groeien waar de raket al geweest is
   let ground = 0; // hoogte van de grond in het beeld (px)
 
   function currentLang() {
@@ -65,7 +66,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const part = share(cents);
     // Midden van de eerste en de laatste heuvel, waar de raket vertrekt en landt
     const left = 42 + part * (scene.clientWidth - 84);
-    crop.style.width = `${part <= 0 ? 0 : part >= 1 ? scene.clientWidth : left}px`;
+    crop.style.width = `${part <= 0 ? 0 : part >= 1 ? scene.clientWidth + 28 : left + 14}px`;
+    growTrees?.(part <= 0 ? -1 : part >= 1 ? scene.clientWidth : left);
     bar.style.width = `${part * 100}%`;
     rocket.style.left = `${left}px`;
     rocket.style.bottom = `${ground - 4 + height}px`;
@@ -159,7 +161,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function redrawScene() {
-    ground = farm.drawLandscape(scene, document.getElementById('donationBare'), crop).ground;
+    const land = farm.drawLandscape(scene, document.getElementById('donationBare'), crop, document.getElementById('donationTrees'));
+    ground = land.ground;
+    growTrees = land.grow;
     if (pose) draw(pose);
   }
 
