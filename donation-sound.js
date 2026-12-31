@@ -92,6 +92,30 @@
       noise.start(start);
       tone('sine', [[0, 150], [0.2, 55]], start, 0.24, 0.45);
     },
+    // Aftellen, gerommel en een lange vlucht door de ruimte.
+    superLaunch(countdown, flight) {
+      if (!ready()) return;
+      const start = audio.currentTime;
+      [0, 1, 2].forEach((i) => tone('square', [[0, 440]], start + (i * countdown) / 3, 0.18, 0.06));
+      tone('square', [[0, 880]], start + countdown, 0.5, 0.07);
+      tone('sawtooth', [[0, 38], [countdown, 62], [countdown + 1.4, 110]], start, countdown + 1.5, 0.22, 180);
+      setTimeout(() => window.astrorafSound.launch(flight), countdown * 1000);
+      [392, 523, 659, 784, 659, 784, 1047, 1319].forEach((note, i) => {
+        tone('triangle', [[0, note]], start + countdown + 1.4 + i * 0.22, 0.24, 0.09);
+      });
+    },
+    fireworks() {
+      if (!ready()) return;
+      const start = audio.currentTime;
+      [0, 0.35, 0.8].forEach((at) => tone('sine', [[0, 130], [0.25, 40]], start + at, 0.3, 0.35));
+      [523, 659, 784, 1047, 784, 1047, 1319].forEach((note, i) => tone('triangle', [[0, note]], start + 0.3 + i * 0.16, i === 6 ? 0.8 : 0.18, 0.09));
+    },
+    // Een gek geluidje als je op een dier of ding klikt: hoe groter, hoe lager.
+    pop(size) {
+      if (!ready()) return;
+      const note = 26000 / (size + 35);
+      tone('triangle', [[0, note * 0.7], [0.09, note * 1.5], [0.2, note]], audio.currentTime, 0.24, 0.16);
+    },
     land() {
       if (!ready()) return;
       const start = audio.currentTime;

@@ -1,6 +1,8 @@
 // Donaties in de shop: een levensbalk in de vorm van een akker. Hoe meer er
 // gedoneerd is, hoe verder de akker groen kleurt en hoe verder de raket vliegt.
-// Bij het doel landt ze.
+// Bij het doel landt ze. Daarna vertrekt ze naar de volgende plaats (zie
+// donation-world.js), die telkens evenveel kost als het doel. De bezoeker kan
+// altijd terugscrollen tot aan de boerderij.
 document.addEventListener('DOMContentLoaded', async () => {
   const card = document.getElementById('donation');
   const scene = document.getElementById('donationScene');
@@ -8,6 +10,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   const crop = document.getElementById('donationCrop');
   const bar = document.getElementById('donationBar');
   const tiltBox = document.getElementById('donationTilt');
+  const view = document.getElementById('donationView'); // het stuk dat scrolt
+  const world = document.getElementById('donationWorld');
+  const farmBox = document.getElementById('donationFarm');
+  const places = document.getElementById('donationPlaces');
+  const signs = document.getElementById('donationSigns');
+  const dim = document.getElementById('donationDim');
+  const placeText = document.getElementById('donationPlace');
+  const nextText = document.getElementById('donationNext');
+  const thanks = document.getElementById('donationThanks');
   const soundBtn = document.getElementById('donationSound');
   const amountText = document.getElementById('donationAmount');
   const status = document.getElementById('donationStatus');
@@ -15,6 +26,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const customInput = document.getElementById('donationCustom');
   const editBtn = document.getElementById('donationGoalEdit');
 
+  const { WIDTH: PLACE_WIDTH, COUNT: PLACE_COUNT, drawPlace } = window.astrorafWorld;
+  // Meteen lezen: cart.js haalt de bestelling straks uit het adres.
+  const returnId = new URLSearchParams(window.location.search).get('donation');
   const SEEN_KEY = 'astroraf-donation-seen';
   const isTestSite = window.location.hostname.endsWith('.vercel.app');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,6 +42,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   let pose = null; // laatst getekende stand van de raket
   let growTrees = null; // laat de bomen groeien waar de raket al geweest is
   let ground = 0; // hoogte van de grond in het beeld (px)
+  let farmWidth = 0;
+  let stageCount = 1; // hoeveel plaatsen er te zien zijn, de boerderij inbegrepen
 
   function currentLang() {
     return localStorage.getItem('astroraf-lang') || 'nl';
@@ -48,7 +64,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     status.textContent = key ? t(key) : '';
   }
 
-  const share = (cents) => Math.min(1, Math.max(0, cents / goalCents));
+  // Plaats waar de raket is (0 = boerderij) en hoe ver ze daar al geraakt is.
+  // Op een doel staat ze nog aan het einde van de vorige plaats.
+  function whereIs(cents) {
+    const total = Math.max(0, cents);
+    const place = Math.max(0, Math.ceil(total / goalCents - 1e-9) - 1);
+    return { place, part: total / goalCents - place };
+  }
+  // Waar de raket vertrekt en landt: het begin van de akker en elk doel.
+  const padAt = (index) => (index === 0 ? 42 : farmWidth + (index - 1) * PLACE_WIDTH - 42);
+  const xAt = (cents) => {
+    const { place, part } = whereIs(cents);
+    return mix(padAt(place), padAt(place + 1), part);
+  };
+  const placeName = (index) => {
+    const names = t('donation_places').split('|');
+    return names[index] || `${names.at(-1)} ${index - names.length + 2}`;
+  };
   const mix = (a, b, part) => a + (b - a) * part;
   const smooth = (part) => part * part * (3 - 2 * part);
   // Deel van de vlucht tussen twee momenten, van 0 tot 1.
@@ -57,63 +89,170 @@ document.addEventListener('DOMContentLoaded', async () => {
   const REST_TILT = 62; // schuine stand als de raket in de lucht wacht (graden)
 
   // Hoogte waarop de raket wacht, en het hoogste punt dat nog in beeld past.
-  const waitHeight = () => scene.clientHeight * 0.2;
-  const topHeight = () => scene.clientHeight - ground - rocket.offsetHeight - 26;
+  const waitHeight = () => world.clientHeight * 0.2;
+  const topHeight = () => world.clientHeight - ground - rocket.offsetHeight - 26;
 
   function draw(next) {
     pose = next;
     const { cents, height, tilt, flying, chute } = next;
-    const part = share(cents);
-    // Midden van de eerste en de laatste heuvel, waar de raket vertrekt en landt
-    const left = 42 + part * (scene.clientWidth - 84);
-    crop.style.width = `${part <= 0 ? 0 : part >= 1 ? scene.clientWidth + 28 : left + 14}px`;
-    growTrees?.(part <= 0 ? -1 : part >= 1 ? scene.clientWidth : left);
+    const { place, part } = whereIs(cents);
+    const left = xAt(cents);
+    const farmDone = place > 0 || part >= 1;
+    crop.style.width = `${cents <= 0 ? 0 : farmDone ? farmWidth + 28 : left + 14}px`;
+    growTrees?.(cents <= 0 ? -1 : farmDone ? farmWidth : left);
+    const dimFrom = part >= 1 ? padAt(place + 1) + 42 : Math.max(farmWidth, left);
+    dim.style.left = `${dimFrom}px`;
+    dim.style.width = `${Math.max(0, stageEnd() - dimFrom)}px`;
     bar.style.width = `${part * 100}%`;
     rocket.style.left = `${left}px`;
     rocket.style.bottom = `${ground - 4 + height}px`;
     tiltBox.style.transform = `rotate(${tilt}deg)`;
     rocket.classList.toggle('is-flying', flying && !chute);
     rocket.classList.toggle('has-chute', Boolean(chute));
-    rocket.classList.toggle('is-ready', part <= 0 && !flying);
+    rocket.classList.toggle('is-ready', cents <= 0 && !flying);
     card.classList.toggle('is-landed', part >= 1 && !flying);
     // Tijdens het vliegen tellen we in hele euro's.
     const text = next.moving ? Math.round(cents / 100) * 100 : cents;
-    amountText.textContent = t('donation_progress').replace('{total}', euro(text)).replace('{goal}', euro(goalCents));
+    amountText.textContent = t('donation_progress').replace('{total}', euro(text)).replace('{goal}', euro((place + 1) * goalCents));
+    placeText.textContent = placeName(place);
+    if (flying && next.moving) follow(left);
+  }
+
+  // ---------- De wereld: scrollen en tekenen wat in beeld komt ----------
+
+  const stageEnd = () => farmWidth + (stageCount - 1) * PLACE_WIDTH;
+
+  function follow(left, behavior = 'instant') {
+    view.scrollTo({ left: left - view.clientWidth * 0.42, behavior });
+  }
+
+  // Tekeningen zijn groot: enkel wat in beeld is of vlakbij blijft bewaard.
+  function drawNearby() {
+    [...places.querySelectorAll('.donation-stage')].forEach((stage, i) => {
+      const left = farmWidth + i * PLACE_WIDTH;
+      const near = left < view.scrollLeft + view.clientWidth + 500 && left + PLACE_WIDTH > view.scrollLeft - 500;
+      if (near && !stage.firstChild) drawPlace(i + 1, stage);
+      else if (!near && stage.firstChild) stage.replaceChildren();
+    });
+  }
+
+  function addAt(parent, className, left, content) {
+    const el = document.createElement('div');
+    el.className = className;
+    el.style.left = `${left}px`;
+    if (content) el.append(content);
+    parent.append(el);
+    return el;
+  }
+
+  function buildWorld(count) {
+    stageCount = count;
+    places.replaceChildren();
+    signs.replaceChildren();
+    for (let i = 1; i < count; i += 1) addAt(places, 'donation-stage', farmWidth + (i - 1) * PLACE_WIDTH);
+    addAt(places, 'donation-secret', stageEnd(), '?');
+    for (let i = 1; i <= count; i += 1) addAt(places, 'donation-mist', farmWidth + (i - 1) * PLACE_WIDTH);
+    world.style.width = `${stageEnd() + 200}px`;
+
+    // Geldpaaltjes langs de weg, zoals kilometerpaaltjes
+    const steps = [100, 200, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+    const step = steps.find((size) => goalCents / size <= 6) || goalCents;
+    for (let cents = step; cents < count * goalCents; cents += step) {
+      if (cents % goalCents) addSign(cents);
+    }
+    for (let i = 1; i <= count; i += 1) addSign(i * goalCents, 'is-goal');
+    drawNearby();
+  }
+
+  function addSign(cents, extra = '') {
+    const label = document.createElement('span');
+    label.dataset.cents = cents;
+    label.textContent = euro(cents);
+    addAt(signs, `donation-sign ${extra}`, xAt(cents), label);
   }
 
   function rest(cents) {
     shownCents = cents;
-    const standing = onGround(share(cents));
+    const { place, part } = whereIs(cents);
+    if (stageCount !== place + 1) buildWorld(place + 1);
+    const standing = onGround(part);
     draw({ cents, height: standing ? 0 : waitHeight(), tilt: standing ? 0 : REST_TILT, flying: !standing });
+    follow(xAt(cents));
   }
 
-  // Eén vlucht: in een boog omhoog en vooruit, met de neus in de vliegrichting.
-  // Aan het doel gaat de parachute open en zakt de raket rechtop naar beneden.
-  function fly(from, to, withSound) {
+  // Vliegt van het ene bedrag naar het andere, met een landing en een nieuwe
+  // superlancering bij elk doel onderweg.
+  async function fly(from, to, withSound) {
     flight += 1;
     const current = flight;
-    const start = share(from);
-    const end = share(to);
-    if (calm || start === end) {
+    nextText.hidden = true;
+    if (calm || from >= to) {
       rest(to);
-      return Promise.resolve();
+      return;
     }
+    // Wie lang niet geweest is, ziet enkel de laatste plaats.
+    const lastStart = whereIs(to).place * goalCents;
+    let at = from >= lastStart - goalCents ? from : lastStart;
+    rest(at);
     shownCents = to;
-    const launching = onGround(start);
-    const landing = onGround(end);
-    const distance = end - start;
-    const fromHeight = launching ? 0 : waitHeight();
+    while (at < to) {
+      const place = Math.floor(at / goalCents + 1e-9);
+      const target = Math.min(to, (place + 1) * goalCents);
+      const isNewPlace = place > 0 && at === place * goalCents;
+      if (isNewPlace && !await launchTo(place, current, withSound)) return;
+      await flyPart(at, target, current, isNewPlace, withSound);
+      if (current !== flight) return;
+      at = target;
+      if (at < to) await new Promise((resolve) => setTimeout(resolve, 900));
+      if (current !== flight) return;
+    }
+    rest(to);
+  }
+
+  async function launchTo(place, current, withSound) {
+    const start = place * goalCents;
+    rocket.classList.add('is-ignited');
+    const finished = await window.astrorafShow.superLaunch({
+      canvas: document.getElementById('donationShow'),
+      shaker: view,
+      image: tiltBox.querySelector('img'),
+      isCurrent: () => current === flight,
+      withSound,
+      rocketAt: () => ({ x: padAt(place) - view.scrollLeft, y: world.clientHeight - ground }),
+      lift: (height) => draw({ cents: start, height, tilt: 0, flying: true }),
+      onCovered() {
+        buildWorld(place + 1);
+        draw({ cents: start, height: 400, tilt: 0, flying: true });
+        follow(padAt(place) + PLACE_WIDTH * 0.2);
+        nextText.textContent = t('donation_next').replace('{place}', placeName(place));
+        nextText.hidden = false;
+      },
+    });
+    rocket.classList.remove('is-ignited');
+    setTimeout(() => { if (current === flight) nextText.hidden = true; }, 2500);
+    return finished;
+  }
+
+  // Eén vlucht binnen een plaats: in een boog omhoog en vooruit, met de neus in
+  // de vliegrichting. Aan het doel gaat de parachute open en zakt de raket
+  // rechtop naar beneden. Na een superlancering (`entering`) komt ze uit de lucht.
+  function flyPart(from, to, current, entering, withSound) {
+    const launching = from <= 0;
+    const landing = to % goalCents === 0;
+    const distance = (to - from) / goalCents;
+    const fromHeight = launching ? 0 : entering ? world.clientHeight : waitHeight();
     const toHeight = landing ? topHeight() * 0.72 : waitHeight();
     const middle = (fromHeight + toHeight) / 2;
-    const arc = Math.max(10, Math.min(topHeight() - middle, 45 + 170 * distance));
+    const arc = entering ? 0 : Math.max(10, Math.min(topHeight() - middle, 45 + 170 * distance));
     const arcTime = 1700 + 2400 * distance;
     const chuteTime = landing ? 2600 : 0;
-    const width = scene.clientWidth - 84;
+    const width = xAt(to) - padAt(whereIs(to).place);
+    const share = from <= 0 || entering ? 1 : (xAt(to) - xAt(from)) / width;
     // Bij het vertrek van de grond eerst vooral omhoog, daarna pas vooruit.
     const forward = (time) => (launching ? time ** 1.7 : smooth(time));
-    const heightAt = (time) => mix(fromHeight, toHeight, time) + arc * 4 * time * (1 - time);
+    const heightAt = (time) => mix(fromHeight, toHeight, entering ? 1 - (1 - time) ** 2 : time) + arc * 4 * time * (1 - time);
 
-    if (withSound) window.astrorafSound.launch(arcTime / 1000);
+    if (withSound && !entering) window.astrorafSound.launch(arcTime / 1000);
     return new Promise((resolve) => {
       let began;
       const step = (now) => {
@@ -121,19 +260,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         began ??= now;
         const passed = now - began;
         if (passed >= arcTime + chuteTime) {
-          rest(to);
+          const height = landing ? 0 : toHeight;
+          draw({ cents: to, height, tilt: landing ? 0 : REST_TILT, flying: !landing });
           if (landing && withSound) window.astrorafSound.land();
           resolve();
           return;
         }
         if (passed < arcTime) {
           const time = passed / arcTime;
-          const dx = (forward(Math.min(1, time + 0.01)) - forward(time)) * distance * width;
+          const dx = (forward(Math.min(1, time + 0.01)) - forward(time)) * share * width;
           const dy = heightAt(time + 0.01) - heightAt(time);
-          let tilt = Math.min(125, Math.atan2(dx, dy) * 180 / Math.PI);
-          if (!launching) tilt = mix(REST_TILT, tilt, phase(time, 0, 0.2));
-          tilt = mix(tilt, landing ? 20 : REST_TILT, phase(time, 0.72, 1));
-          draw({ cents: mix(from, to, forward(time)), height: heightAt(time), tilt, flying: true, moving: true });
+          let tilt = Math.min(entering ? 150 : 125, Math.atan2(dx, dy) * 180 / Math.PI);
+          if (!launching && !entering) tilt = mix(REST_TILT, tilt, phase(time, 0, 0.2));
+          tilt = mix(tilt, landing ? 20 : REST_TILT, phase(time, entering ? 0.55 : 0.72, 1));
+          // Een fractie boven het vertrekpunt: zo hoort de raket al bij de nieuwe plaats.
+          const cents = Math.max(mix(from, to, forward(time)), from + 0.01);
+          draw({ cents, height: heightAt(time), tilt, flying: true, moving: true });
         } else {
           if (!pose.chute && withSound) window.astrorafSound.parachute();
           const time = (passed - arcTime) / chuteTime;
@@ -153,6 +295,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function setStyle(newFarm) {
     farm = newFarm;
+    window.astrorafDraw.pixels = farm === window.astrorafPixelFarm;
     card.classList.toggle('is-pixels', farm === window.astrorafPixelFarm);
     tiltBox.querySelector('img').src = farm.rocket;
     tiltBox.querySelector('canvas')?.remove();
@@ -161,10 +304,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function redrawScene() {
-    const land = farm.drawLandscape(scene, document.getElementById('donationBare'), crop, document.getElementById('donationTrees'));
+    farmWidth = view.clientWidth;
+    farmBox.style.width = `${farmWidth}px`;
+    const land = farm.drawLandscape(farmBox, document.getElementById('donationBare'), crop, document.getElementById('donationTrees'));
     ground = land.ground;
     growTrees = land.grow;
-    if (pose) draw(pose);
+    buildWorld(stageCount);
+    if (!pose) return;
+    draw(pose);
+    follow(xAt(pose.cents));
   }
 
   // ---------- Gegevens ----------
@@ -204,6 +352,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const before = donation.is_test ? totalCents : totalCents - donation.amount_cents;
         rest(before);
         setStatus('donation_thanks');
+        await showThanks(id, donation.amount_cents);
         await fly(before, before + donation.amount_cents, true);
         localStorage.setItem(SEEN_KEY, totalCents);
         return;
@@ -217,7 +366,52 @@ document.addEventListener('DOMContentLoaded', async () => {
     setStatus('donation_pending');
   }
 
+  // Na een aankoop met een donatie erbij: een show met de voornaam, die enkel
+  // in de browser van de bezoeker zelf bewaard werd (zie cart.js).
+  function showThanks(id, cents) {
+    const saved = JSON.parse(sessionStorage.getItem('astroraf-donation-show') || 'null');
+    sessionStorage.removeItem('astroraf-donation-show');
+    if (!saved) return Promise.resolve();
+    localStorage.setItem('astroraf-cart', JSON.stringify(JSON.parse(localStorage.getItem('astroraf-cart') || '[]').filter((item) => item.type !== 'donation')));
+    window.astrorafCart.render();
+    const orderModal = document.getElementById('shopOrderStatusModal');
+    if (saved.order) orderModal.hidden = true;
+    document.getElementById('donationThanksTitle').textContent = saved.name ? t('donation_special_name').replace('{name}', saved.name) : t('donation_special_title');
+    document.getElementById('donationThanksText').textContent = t('donation_special_text').replace('{amount}', euro(cents));
+    document.getElementById('donationThanksOrder').textContent = saved.order ? t('checkout_order_success') : '';
+    thanks.hidden = false;
+    const stop = window.astrorafShow.thankYou({
+      canvas: document.getElementById('donationThanksCanvas'),
+      image: tiltBox.querySelector('img'),
+      word: (saved.name || t('donation_special_word')).toUpperCase(),
+      seed: parseInt(id.slice(0, 7), 16) || 1,
+      calm,
+      withSound: true,
+    });
+    const closeBtn = document.getElementById('donationThanksClose');
+    closeBtn.focus({ preventScroll: true });
+    return new Promise((resolve) => {
+      const close = () => {
+        stop();
+        thanks.hidden = true;
+        document.removeEventListener('keydown', onKey);
+        card.scrollIntoView({ block: 'center' });
+        resolve();
+      };
+      const onKey = (event) => { if (event.key === 'Escape') close(); };
+      closeBtn.addEventListener('click', close, { once: true });
+      document.addEventListener('keydown', onKey);
+    });
+  }
+
   // ---------- Doneren ----------
+
+  const chosenCents = () => Math.round(Number(customInput.value || form.querySelector('[aria-pressed="true"]').dataset.amount) * 100);
+
+  document.getElementById('donationToCart').addEventListener('click', () => {
+    if (!form.reportValidity()) return;
+    setStatus(window.astrorafCart.addDonation(chosenCents()) ? 'donation_in_cart' : 'donation_cart_max');
+  });
 
   function selectAmount(button) {
     form.querySelectorAll('[data-amount]').forEach((other) => {
@@ -237,7 +431,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const amount = customInput.value || form.querySelector('[aria-pressed="true"]').dataset.amount;
     const submitBtn = form.querySelector('[type="submit"]');
     submitBtn.disabled = true;
     setStatus('donation_starting');
@@ -245,7 +438,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const res = await fetch('/api/checkout/donation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amountCents: Math.round(Number(amount) * 100), lang: currentLang() }),
+        body: JSON.stringify({ amountCents: chosenCents(), lang: currentLang() }),
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error);
@@ -287,6 +480,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     flight += 1;
     goalCents = cents;
+    buildWorld(whereIs(totalCents).place + 1);
     rest(totalCents);
   });
 
@@ -303,13 +497,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       row.append(button);
     };
     add('Test: + € 10', () => fly(shownCents, shownCents + 1000, true));
-    add('Test: tot het doel', () => fly(shownCents, goalCents, true));
+    add('Test: tot het volgende doel', () => fly(shownCents, (Math.floor(shownCents / goalCents) + 1) * goalCents, true));
+    add('Test: alle plaatsen tonen', () => { flight += 1; rest((PLACE_COUNT + 2) * goalCents); });
     add('Test: opnieuw', () => { flight += 1; rest(0); });
+    add('Test: bedankje na aankoop', async () => {
+      sessionStorage.setItem('astroraf-donation-show', JSON.stringify({ name: window.prompt('Voornaam van de klant?', 'Raf') || '', order: true }));
+      await showThanks(Math.random().toString(16).slice(2).padEnd(7, '1'), 1000);
+    });
     add('Test: getekend of pixels', () => setStyle(farm === window.astrorafFarm ? window.astrorafPixelFarm : window.astrorafFarm));
     card.append(row);
   }
 
   document.addEventListener('astroraf-lang-changed', () => {
+    signs.querySelectorAll('span').forEach((label) => { label.textContent = euro(Number(label.dataset.cents)); });
     if (pose) draw(pose);
     setStatus(statusKey);
   });
@@ -325,8 +525,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     showSound();
   });
   rocket.addEventListener('click', () => {
-    if (shownCents > 0) fly(0, shownCents, true);
+    if (shownCents > 0) fly(whereIs(shownCents).place * goalCents, shownCents, true);
   });
+
+  // ---------- Rondkijken ----------
+
+  view.addEventListener('scroll', drawNearby, { passive: true });
+  const look = (id, left) => document.getElementById(id).addEventListener('click', () => view.scrollTo({ left: left(), behavior: calm ? 'instant' : 'smooth' }));
+  look('donationToStart', () => 0);
+  look('donationBack', () => view.scrollLeft - view.clientWidth * 0.8);
+  look('donationAhead', () => view.scrollLeft + view.clientWidth * 0.8);
+  look('donationToRocket', () => xAt(shownCents) - view.clientWidth * 0.42);
+  // Slepen met de muis; op een aanraakscherm scrolt de browser zelf.
+  let dragFrom = null;
+  view.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button === 0) dragFrom = { x: event.clientX, left: view.scrollLeft };
+  });
+  window.addEventListener('pointermove', (event) => {
+    if (!dragFrom) return;
+    if (Math.abs(event.clientX - dragFrom.x) > 4) view.classList.add('is-dragging');
+    view.scrollLeft = dragFrom.left - (event.clientX - dragFrom.x);
+  });
+  window.addEventListener('pointerup', () => {
+    dragFrom = null;
+    setTimeout(() => view.classList.remove('is-dragging'));
+  });
+  // Loslaten na het slepen telt niet als een klik op een dier of op de raket.
+  view.addEventListener('click', (event) => {
+    if (view.classList.contains('is-dragging')) event.stopPropagation();
+  }, true);
+  view.addEventListener('dragstart', (event) => event.preventDefault());
 
   // ---------- Start ----------
 
@@ -348,7 +576,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   }).observe(scene);
   showGoalButton().catch((err) => console.error('AstroRaf: recht op de shop nakijken mislukt', err));
 
-  const returnId = new URLSearchParams(window.location.search).get('donation');
   if (returnId) {
     handleReturn(returnId).catch((err) => {
       console.error('AstroRaf: donatie bevestigen mislukt', err);

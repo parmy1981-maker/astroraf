@@ -89,7 +89,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return dict[material] || material;
   }
 
+  // Een donatie staat als één regel in het winkelmandje, zonder aantal.
+  const isDonation = (item) => item.type === 'donation';
+  const donationCents = (cart) => cart.find(isDonation)?.amountCents || 0;
+
   function cartItemLine(item, separator) {
+    if (isDonation(item)) return `${t('donation_cart_item')}${separator}${formatEuro(item.amountCents)}`;
     const parts = [item.label, item.categoryLabel];
     if (item.fieldLabel) parts.push(item.fieldLabel);
     if (item.material) parts.push(materialLabel(item.material));
@@ -118,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const img = document.createElement('img');
       img.src = item.image;
       img.alt = '';
+      img.classList.toggle('is-whole', isDonation(item));
 
       const info = document.createElement('div');
 
@@ -144,7 +150,8 @@ document.addEventListener('DOMContentLoaded', () => {
       increaseBtn.addEventListener('click', () => changeQty(item.id, 1));
 
       qtyRow.append(decreaseBtn, qtyLabel, increaseBtn);
-      info.append(materialEl, qtyRow);
+      info.append(materialEl);
+      if (!isDonation(item)) info.append(qtyRow);
 
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
@@ -170,7 +177,17 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCart();
   }
 
-  window.astrorafCart = { add: addToCart };
+  // Meerdere donaties worden opgeteld. Geeft false als het te veel wordt.
+  function addDonation(cents) {
+    const cart = loadCart();
+    const total = donationCents(cart) + cents;
+    if (!(total >= 100 && total <= 100000)) return false;
+    saveCart([...cart.filter((item) => !isDonation(item)), { id: 'donation', type: 'donation', amountCents: total, qty: 1, image: "foto's/Raket.png" }]);
+    renderCart();
+    return true;
+  }
+
+  window.astrorafCart = { add: addToCart, addDonation, render: renderCart };
 
   function changeQty(id, delta) {
     let cart = loadCart();
@@ -234,10 +251,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const img = document.createElement('img');
       img.src = item.image;
       img.alt = '';
+      img.classList.toggle('is-whole', isDonation(item));
 
       const text = document.createElement('span');
       const lineTotal = (item.unitPriceCents || 0) * item.qty;
-      text.textContent = `${cartItemLine(item, ' — ')} × ${item.qty} — ${formatEuro(lineTotal)}`;
+      text.textContent = isDonation(item) ? cartItemLine(item, ' — ') : `${cartItemLine(item, ' — ')} × ${item.qty} — ${formatEuro(lineTotal)}`;
 
       row.append(img, text);
       checkoutSummary.appendChild(row);
@@ -247,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const surcharge = totalSurchargeCents(cart);
     checkoutSummary.appendChild(totalsRow(t('checkout_summary_subtotal'), subtotal, false));
     checkoutSummary.appendChild(totalsRow(t('checkout_summary_shipping'), surcharge, false));
-    checkoutSummary.appendChild(totalsRow(t('checkout_summary_total'), subtotal + surcharge, true));
+    checkoutSummary.appendChild(totalsRow(t('checkout_summary_total'), subtotal + surcharge + donationCents(cart), true));
   }
 
   async function loadCheckoutMethods() {
@@ -295,8 +313,38 @@ document.addEventListener('DOMContentLoaded', () => {
     checkoutStatusMessage.classList.toggle('is-error', Boolean(message) && isError);
   }
 
+  // Onthoudt in deze browser dat er na de betaling een show hoort (zie donation.js).
+  function rememberShow(name, order) {
+    sessionStorage.setItem('astroraf-donation-show', JSON.stringify({ name, order }));
+  }
+
+  // Enkel een donatie: dan zijn naam en adres niet nodig en gaan we meteen betalen.
+  async function payDonationOnly(cents) {
+    checkoutBtns.forEach((btn) => { btn.disabled = true; });
+    try {
+      const res = await fetch('/api/checkout/donation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amountCents: cents, lang: currentLang() }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error);
+      rememberShow('', false);
+      window.location.href = body.checkoutUrl;
+    } catch (err) {
+      console.error('AstroRaf: donatie starten mislukt', err);
+      window.alert(t('checkout_order_failed'));
+      checkoutBtns.forEach((btn) => { btn.disabled = false; });
+    }
+  }
+
   function openCheckoutModal() {
     if (!checkoutModal) return;
+    const cart = loadCart();
+    if (cart.length && cart.every(isDonation)) {
+      payDonationOnly(donationCents(cart));
+      return;
+    }
     renderCheckoutSummary();
     showCheckoutStatus('');
     loadCheckoutMethods();
@@ -342,7 +390,8 @@ document.addEventListener('DOMContentLoaded', () => {
         address: data.get('address') || '',
         notes: data.get('notes') || '',
       };
-      const items = loadCart().map(({ productId, fieldId, material, qty, acceptedSurchargeFieldIds }) => ({
+      const cart = loadCart();
+      const items = cart.filter((item) => !isDonation(item)).map(({ productId, fieldId, material, qty, acceptedSurchargeFieldIds }) => ({
         productId, fieldId, material, qty, acceptedSurchargeFieldIds: acceptedSurchargeFieldIds || [],
       }));
 
@@ -353,10 +402,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const res = await fetch('/api/checkout/create-payment', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ customer, method: selectedMethod, lang: currentLang(), items }),
+          body: JSON.stringify({ customer, method: selectedMethod, lang: currentLang(), items, donationCents: donationCents(cart) }),
         });
         const body = await res.json();
         if (!res.ok || !body.checkoutUrl) throw new Error(body.error || 'onbekende fout');
+        if (donationCents(cart)) rememberShow(customer.name.trim().split(/\s+/)[0].slice(0, 14), true);
         window.location.href = body.checkoutUrl;
       } catch (err) {
         console.error('AstroRaf: betaling starten mislukt', err);
@@ -445,6 +495,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.addEventListener('astroraf-lang-changed', renderCart);
+  // Wie bij Mollie op "terug" drukt, kan opnieuw afrekenen.
+  window.addEventListener('pageshow', () => checkoutBtns.forEach((btn) => { btn.disabled = false; }));
 
   renderCart();
   handleOrderReturn();

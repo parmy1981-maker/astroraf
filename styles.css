@@ -2365,6 +2365,66 @@ a.blog-video:hover { border-color: var(--accent); }
 .donation-title { margin: 0 0 0.5rem; font-size: 1.4rem; }
 .donation-text { max-width: 640px; margin: 0 auto; color: var(--text-dim); font-size: 0.95rem; line-height: 1.6; }
 .donation-scene { position: relative; height: 336px; margin-top: 1.25rem; border: 4px solid #f3ead7; border-radius: 22px; overflow: hidden; background: #24387a; }
+.donation-view { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
+.donation-view::-webkit-scrollbar { display: none; }
+.donation-view.is-dragging { cursor: grabbing; user-select: none; }
+.donation-world { position: relative; height: 328px; overflow: hidden; }
+.donation-farm, .donation-stage { position: absolute; top: 0; left: 0; height: 328px; overflow: hidden; }
+.donation-stage { width: 900px; background: #1b2347; }
+.donation-stage > canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+/* Wat de raket nog niet bereikt heeft, is blauwgrijs */
+.donation-dim { position: absolute; top: 0; height: 328px; background: #64708c; mix-blend-mode: color; pointer-events: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 60px); mask-image: linear-gradient(to right, transparent, #000 60px); }
+.donation-mist { position: absolute; top: -20px; width: 110px; height: 370px; margin-left: -48px; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0)) 0 0 / 110px 92px repeat-y, linear-gradient(to right, transparent, rgba(240, 245, 255, 0.8) 45% 52%, transparent); pointer-events: none; }
+.donation-secret { position: absolute; top: 0; width: 200px; height: 328px; display: grid; place-items: center; background: radial-gradient(circle, #3a2a6b, #0c0b22); color: #ffd23f; font-size: 7rem; font-weight: 900; }
+.donation-sign { position: absolute; bottom: 4px; width: 0; height: 26px; border-left: 4px solid #f7f3e8; pointer-events: none; }
+.donation-sign span { position: absolute; bottom: 14px; left: -2px; padding: 1px 5px; border: 2px solid #c8402f; border-radius: 5px; background: #fffdf6; color: #22252f; font-size: 0.68rem; font-weight: 700; white-space: nowrap; transform: translateX(-50%); }
+.donation-sign.is-goal { height: 44px; border-color: #ffd23f; }
+.donation-sign.is-goal span { bottom: 26px; border-color: #22252f; background: #ffd23f; font-size: 0.85rem; }
+.donation-thing { position: absolute; width: 0; height: 0; }
+.donation-thing canvas { position: absolute; cursor: pointer; }
+.donation-thing.is-bob { animation: donation-thing-bob 1.7s ease-in-out var(--wait) infinite alternate; }
+.donation-thing.is-sway { animation: donation-thing-sway 3.4s ease-in-out var(--wait) infinite alternate; }
+.donation-thing.is-swing { animation: donation-thing-swing 2.4s ease-in-out var(--wait) infinite alternate; }
+.donation-thing.is-hop { animation: donation-thing-hop 1.5s ease-out var(--wait) infinite; }
+.donation-thing.is-float { animation: donation-thing-float 4s ease-in-out var(--wait) infinite alternate; }
+.donation-thing.is-fly { animation: donation-thing-fly 6s ease-in-out var(--wait) infinite alternate; }
+.donation-thing.is-swim { animation: donation-thing-swim 7s ease-in-out var(--wait) infinite alternate; }
+.donation-thing.is-drive { animation: donation-thing-drive 9s ease-in-out var(--wait) infinite alternate; }
+.donation-thing.is-dance { animation: donation-thing-dance 0.95s ease-in-out var(--wait) infinite; }
+.donation-thing.is-beat { animation: donation-thing-beat 0.475s ease-out var(--wait) infinite; }
+.donation-thing.is-blink { animation: donation-thing-blink 4s linear var(--wait) infinite; }
+.donation-thing.is-spin { animation: donation-thing-spin 11s linear var(--wait) infinite; }
+.donation-thing.is-flip { transform: scaleY(-1); }
+.donation-thing .is-poked { animation: donation-thing-poke 0.7s ease-out; }
+@keyframes donation-thing-bob { to { transform: translateY(-4px); } }
+@keyframes donation-thing-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes donation-thing-swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes donation-thing-hop { 0%, 45%, 100% { transform: none; } 22% { transform: translateY(-16px); } }
+@keyframes donation-thing-float { from { transform: translate(-10px, 3px) rotate(-4deg); } to { transform: translate(10px, -4px) rotate(4deg); } }
+@keyframes donation-thing-fly { from { transform: translate(-28px, 8px); } to { transform: translate(28px, -10px) rotate(5deg); } }
+@keyframes donation-thing-swim { from { transform: translate(-30px, 4px); } to { transform: translate(36px, -6px); } }
+@keyframes donation-thing-drive { from { transform: translateX(-34px); } to { transform: translateX(50px); } }
+@keyframes donation-thing-dance { 0%, 100% { transform: rotate(-6deg); } 25%, 75% { transform: translateY(-7px); } 50% { transform: rotate(6deg); } }
+@keyframes donation-thing-beat { from { transform: scale(1.1); } to { transform: none; } }
+@keyframes donation-thing-blink { 0%, 90%, 100% { transform: none; } 95% { transform: scaleY(0.1); } }
+@keyframes donation-thing-spin { to { transform: rotate(360deg); } }
+@keyframes donation-thing-poke { 40% { translate: 0 -34px; rotate: 180deg; } to { rotate: 360deg; } }
+.donation-show { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.donation-next { position: absolute; bottom: 38px; left: 50%; width: max-content; max-width: 92%; margin: 0; padding: 0.5rem 1.2rem; border-radius: 999px; background: #ffd23f; color: #22252f; font-size: 1.15rem; font-weight: 800; transform: translateX(-50%); animation: donation-pop 0.5s ease-out; pointer-events: none; }
+@keyframes donation-pop { from { transform: translateX(-50%) scale(0.2); } 70% { transform: translateX(-50%) scale(1.12); } to { transform: translateX(-50%); } }
+.donation-place:not(:empty)::before { content: "· "; }
+.donation-place { color: var(--accent); }
+.donation-controls { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
+.donation-controls button { width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: rgba(5, 6, 15, 0.55); color: #fff; font-size: 1.05rem; line-height: 1; cursor: pointer; }
+.cart-item img.is-whole, .checkout-summary-item img.is-whole { object-fit: contain; }
+.donation-choice { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.donation-form .donation-to-cart { border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+.donation-thanks { position: fixed; inset: 0; z-index: 1200; overflow: hidden; background: #070720; }
+.donation-thanks canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.donation-thanks-text { position: absolute; right: 1rem; bottom: 7vh; left: 1rem; max-width: 640px; margin: 0 auto; padding: 1.25rem 1.5rem; border-radius: 20px; background: rgba(7, 7, 32, 0.82); text-align: center; line-height: 1.6; animation: donation-thanks-in 0.8s 3.2s ease-out both; }
+.donation-thanks-text h2 { margin: 0 0 0.4rem; overflow-wrap: anywhere; }
+.donation-thanks-text p { margin: 0 0 0.6rem; }
+@keyframes donation-thanks-in { from { opacity: 0; transform: translateY(40px); } }
 .donation-land { position: absolute; inset: 0 auto 0 0; width: 100%; overflow: hidden; }
 .donation-land canvas { position: absolute; top: 0; left: 0; max-width: none; pointer-events: none; }
 .donation-crop { width: 0; pointer-events: none; -webkit-mask-image: linear-gradient(to left, transparent, #000 28px); mask-image: linear-gradient(to left, transparent, #000 28px); }
@@ -2379,6 +2439,7 @@ a.blog-video:hover { border-color: var(--accent); }
 .donation-cow.is-flipped { transform: scaleX(-1); }
 .donation-land .donation-cow canvas + canvas { top: -2px; left: 43px; transform-origin: 8px 20px; animation: donation-graze 9s ease-in-out var(--wait, 0s) infinite; }
 @keyframes donation-graze { 0%, 40%, 100% { transform: none; } 50%, 88% { transform: rotate(62deg); } }
+.is-ignited img { animation: donation-shake 0.35s linear infinite; }
 .donation-rocket { position: absolute; width: 40px; height: 108px; margin-left: -20px; padding: 0; border: 0; background: none; cursor: pointer; }
 .donation-rocket-tilt { position: relative; display: block; }
 .donation-rocket img { position: relative; display: block; width: 40px; max-width: none; height: 108px; object-fit: contain; }
@@ -2403,7 +2464,6 @@ a.blog-video:hover { border-color: var(--accent); }
 @keyframes donation-graze-down { 0% { opacity: 0; } 45%, 100% { opacity: 1; } }
 .is-pixels .donation-rocket canvas { bottom: 101px; left: -10px; }
 .is-pixels .donation-rocket-tilt::after { background: linear-gradient(#fff 0 20%, #cfeaff 20% 45%, #8fc8f5 45% 70%, rgba(143, 200, 245, 0.45) 70%); clip-path: polygon(38% 0, 62% 0, 62% 20%, 75% 20%, 75% 45%, 88% 45%, 88% 70%, 100% 70%, 100% 100%, 75% 100%, 75% 88%, 50% 88%, 50% 100%, 12% 100%, 12% 70%, 0 70%, 12% 45%, 25% 45%, 25% 20%, 38% 20%); }
-.donation-sound { position: absolute; top: 10px; left: 10px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(5, 6, 15, 0.45); font-size: 1.05rem; cursor: pointer; }
 .donation-bar { height: 18px; margin-top: 0.75rem; border: 3px solid #f3ead7; border-radius: 999px; overflow: hidden; background: #4b2f1c; }
 .donation-bar div { width: 0; height: 100%; background: linear-gradient(#a6e36b 35%, #57993a 35%); }
 .donation-progress { margin: 0.9rem 0 0; font-size: 1.15rem; }
@@ -2424,5 +2484,5 @@ a.blog-video:hover { border-color: var(--accent); }
   .donation { padding: 1.25rem 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .donation-rocket img, .donation-rocket-tilt::after, .donation-cow canvas, .donation-rocket canvas, .donation-tree { animation: none !important; }
+  .donation-rocket img, .donation-rocket-tilt::after, .donation-cow canvas, .donation-rocket canvas, .donation-tree, .donation-thing, .donation-thing div, .donation-next, .donation-thanks-text { animation: none !important; }
 }

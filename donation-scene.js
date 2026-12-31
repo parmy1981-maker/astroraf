@@ -16,7 +16,7 @@
   }
 
   function makeCanvas(width, height) {
-    const scale = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+    const scale = window.astrorafDraw.pixels ? 1 / 3 : Math.min(3, Math.max(2, window.devicePixelRatio || 1));
     const canvas = document.createElement('canvas');
     canvas.width = width * scale;
     canvas.height = height * scale;
@@ -179,10 +179,7 @@
 
   // ---------- Koeien ----------
 
-  function buildCow(part, width, flipped) {
-    const body = makeCanvas(78, 52);
-    let { ctx } = body;
-    blob(ctx, 'rgba(20, 45, 25, 0.3)', 34, 48, 27, 3);
+  function drawCowBody(ctx) {
     line(ctx, '#e8dfd2', 2, [[9, 17], [5, 24], [6, 33]]); // staart
     blob(ctx, '#3b2c2a', 6, 35, 2, 3.4);
     [[17, '#d8cdbf'], [46, '#d8cdbf'], [13, '#fbf7f0'], [42, '#fbf7f0']].forEach(([x, color]) => {
@@ -200,9 +197,9 @@
     ctx.clip();
     [[17, 17, 9, 7, 0.3], [35, 32, 9, 6, -0.2], [46, 16, 8, 6, 0.4], [28, 13, 5, 4, 0]].forEach((patch) => blob(ctx, '#3b2c2a', ...patch));
     ctx.restore();
+  }
 
-    const head = makeCanvas(36, 36);
-    ({ ctx } = head);
+  function drawCowHead(ctx) {
     line(ctx, '#f3ece1', 11, [[8, 20], [17, 17]]); // hals
     line(ctx, '#d9c49a', 2.4, [[15, 9], [13, 4]]);
     line(ctx, '#d9c49a', 2.4, [[22, 9], [24, 4]]);
@@ -215,6 +212,14 @@
     blob(ctx, '#a96460', 26, 21.4, 0.9);
     blob(ctx, '#1d1513', 21.5, 13.5, 1.4);
     blob(ctx, '#ffffff', 22, 13, 0.5);
+  }
+
+  function buildCow(part, width, flipped) {
+    const body = makeCanvas(78, 52);
+    blob(body.ctx, 'rgba(20, 45, 25, 0.3)', 34, 48, 27, 3);
+    drawCowBody(body.ctx);
+    const head = makeCanvas(36, 36);
+    drawCowHead(head.ctx);
 
     const cow = document.createElement('div');
     cow.className = `donation-cow${flipped ? ' is-flipped' : ''}`;
@@ -763,5 +768,9 @@
     };
   }
 
+  // Ook gebruikt door de andere werelden, zie donation-world.js.
+  window.astrorafDraw = {
+    pixels: false, random, makeCanvas, shade, blob, shape, line, petals, PLANTS, drawBarn, drawBackground, drawField, drawCowBody, drawCowHead,
+  };
   window.astrorafFarm = { drawLandscape, buildParachute, rocket: "foto's/Raket.png" };
 })();
