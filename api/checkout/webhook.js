@@ -74,6 +74,34 @@ const CUSTOMER_MAIL_TEXT = {
   },
 };
 
+// Een donatie (zie donation.js) heeft geen artikelen, voorraad of klantgegevens.
+// Net als bij een bestelling telt enkel de eerste overgang naar "paid".
+async function handleDonation(payment, status, sbHeaders) {
+  const patchRes = await fetch(
+    `${SUPABASE_URL}/rest/v1/shop_donations?id=eq.${encodeURIComponent(payment.metadata.donationId)}&status=neq.paid`,
+    {
+      method: 'PATCH',
+      headers: { ...sbHeaders, Prefer: 'return=representation' },
+      body: JSON.stringify({ status, ...(status === 'paid' ? { paid_at: new Date().toISOString() } : {}) }),
+    }
+  );
+  if (!patchRes.ok) throw new Error(await patchRes.text());
+  const [donation] = await patchRes.json();
+  if (!donation || status !== 'paid') return;
+
+  try {
+    const mailRes = await sendMail({
+      to: 'info@astroraf.be',
+      subject: `AstroRaf.be — ${donation.is_test ? 'testdonatie' : 'nieuwe donatie'} van ${formatEuro(donation.amount_cents)}`,
+      html: `<p>Er is ${formatEuro(donation.amount_cents)} gedoneerd op AstroRaf.be. De raket vliegt verder!</p>
+        <p>Mollie-betaling: ${escapeHtml(payment.id)}</p>`,
+    });
+    if (!mailRes.ok) throw new Error(await mailRes.text());
+  } catch (mailErr) {
+    console.error('checkout/webhook: melding van donatie mislukt', mailErr);
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -116,6 +144,17 @@ export default async function handler(req, res) {
 
   const statusMap = { paid: 'paid', open: 'pending', pending: 'pending', authorized: 'pending', failed: 'failed', canceled: 'canceled', expired: 'expired' };
   const localStatus = statusMap[payment.status] || 'pending';
+
+  if (payment.metadata?.donationId) {
+    try {
+      await handleDonation(payment, localStatus, sbHeaders);
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error('checkout/webhook: donatie bijwerken mislukt', err);
+      res.status(500).json({ error: 'Bijwerken mislukt' });
+    }
+    return;
+  }
 
   try {
     if (localStatus !== 'paid') {

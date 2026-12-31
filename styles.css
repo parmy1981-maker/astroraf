@@ -2358,3 +2358,46 @@ a.blog-video:hover { border-color: var(--accent); }
   .blog-entry::after { top: 0.3rem; left: 0; }
   .blog-date { padding-top: 0; text-align: left; }
 }
+
+/* Donaties: een akker als levensbalk, met de raket erboven */
+.donation { max-width: 960px; margin: 1.5rem auto 0; padding: 1.5rem 1.75rem; border: 1px solid var(--border); border-radius: 14px; text-align: center; }
+.donation[hidden], .gallery-page:has(#shopDetail:not([hidden])) .donation { display: none; }
+.donation-title { margin: 0 0 0.5rem; font-size: 1.4rem; }
+.donation-text { max-width: 640px; margin: 0 auto; color: var(--text-dim); font-size: 0.95rem; line-height: 1.6; }
+.donation-scene { position: relative; margin-top: 1.25rem; padding: 215px 14px 16px; border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 82% 18%, #fdf3d6 0 15px, rgba(253, 243, 214, 0.25) 16px, transparent 48px), linear-gradient(#24407c, #5d86c4 55%, #c9b28d 88%, #6d5a3a 88%); }
+.donation-track { position: absolute; left: 22px; right: 22px; bottom: 76px; }
+.donation-rocket { position: absolute; bottom: 0; width: max-content; transform: translate(var(--shift, 0), var(--height, 0)); }
+.donation-rocket-tilt { position: relative; transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 60%; }
+.donation-rocket img { display: block; width: auto; max-width: none; height: 118px; }
+/* Water dat onder druk uit de raket spuit */
+.donation-rocket-tilt::after { content: ""; position: absolute; top: 97%; left: 50%; width: 22px; height: 46px; margin-left: -11px; border-radius: 40% 40% 50% 50%; background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(150, 210, 255, 0.7) 45%, transparent); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); opacity: 0; transform-origin: 50% 0; }
+.is-flying .donation-rocket-tilt::after { opacity: 1; animation: donation-jet 0.18s linear infinite alternate; }
+.is-flying img { animation: donation-bob 1.6s ease-in-out infinite alternate; }
+.is-ready img { animation: donation-shake 2.6s linear infinite; transform-origin: 50% 100%; }
+@keyframes donation-jet { from { transform: scale(0.85, 0.8); } to { transform: scale(1.1, 1.15); } }
+@keyframes donation-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes donation-shake { 0%, 70%, 100% { transform: none; } 74%, 82%, 90% { transform: rotate(-1.5deg); } 78%, 86%, 94% { transform: rotate(1.5deg); } }
+.donation-field { position: relative; height: 60px; border: 4px solid #f3ead7; border-radius: 999px; overflow: hidden; background: repeating-linear-gradient(#5a3c22 0 7px, #7a5331 7px 14px); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
+.donation-field::after { content: ""; position: absolute; inset: 4px 18px auto; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); }
+.donation-crop { width: 0; height: 100%; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2220%22%3E%3Cpath%20d%3D%22M11%2019V8%22%20stroke%3D%22%232f6b1f%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M11%2013C5%2013%203%209%203%205c5%200%208%203%208%208ZM11%2010c0-5%203-8%208-8%200%205-3%208-8%208Z%22%20fill%3D%22%238fd14f%22/%3E%3C/svg%3E") 0 -3px / 22px 18px, #3f8a2b; }
+.donation-progress { margin: 0.9rem 0 0; font-size: 1.15rem; }
+.donation-progress .back-link { margin: 0 0 0 0.75rem; font-size: 0.8rem; }
+.donation-landed { display: none; margin: 0.4rem 0 0; color: #a6e36b; font-weight: 600; }
+.is-landed .donation-landed { display: block; }
+.donation-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 1rem; }
+.donation-amounts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.donation-amounts [aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--bg-3); font-weight: 600; }
+.donation-amounts input { width: 11.5rem; padding: 0.45rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: 1rem; }
+.donation-form .checkout-submit { margin-top: 0; padding-inline: 1.8rem; }
+.donation-form .checkout-submit:disabled { opacity: 0.5; cursor: default; }
+.donation-status { margin: 0.75rem 0 0; color: var(--accent); }
+.donation-status:empty { display: none; }
+.donation-note { margin: 0.75rem 0 0; color: var(--text-dim); font-size: 0.8rem; }
+.donation-test { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 1rem 0 0; }
+@media (max-width: 640px) {
+  .donation { padding: 1.25rem 1rem; }
+  .donation-rocket img { height: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .donation-rocket img, .donation-rocket-tilt::after { animation: none !important; }
+}

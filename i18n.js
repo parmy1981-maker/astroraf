@@ -88,6 +88,19 @@ const translations = {
     shop_empty: `Binnenkort verschijnen hier de eerste producten.`,
     shop_note: `Je mag mij altijd contacteren, ik hou ervan als jullie mij bij jullie bezorgdheden betrekken.`,
     shop_personal_note: `Alle winst van deze shop gaat naar de website, om ze online te houden, naar mijn projecten en naar onderdelen voor mijn telescoop, zodat ik nog betere foto's kan nemen. Waar ik nu mee bezig ben, is een raketlanceerder maken. Dat gaat best moeilijk, omdat ik het wil doen zonder chemische stoffen te gebruiken &mdash; ik wil het doen met middelpuntvliedende kracht. Ik hou jullie zeker op de hoogte van dit project. Eén van mijn vorige projecten was deze foto's nemen met mijn telescoop en deze website bouwen. Heb je interesse in iets specifieks, zoals een poster met een bepaalde foto? Ik heb er genoeg &mdash; ze staan zeker niet allemaal online &mdash; dus ik kan zeker voor iets specifieks zorgen. Ik bedank jullie alvast voor het bezoeken van mijn website. Als jongere ben ik jullie zeker dankbaar, want doordat jij dit leest, kan ik hiermee voortdoen :)`,
+    donation_title: `Laat mijn raket landen!`,
+    donation_text: `Dit is mijn eigen raket. Met elke donatie vliegt ze verder over de akker, en als het doel bereikt is, landt ze. Je steun gaat naar de website, mijn projecten en onderdelen voor mijn telescoop.`,
+    donation_custom: `Ander bedrag`,
+    donation_button: `Doneren`,
+    donation_note: `Een donatie is een vrije gift: je krijgt er geen artikel en geen fiscaal attest voor.`,
+    donation_progress: `{total} van {goal}`,
+    donation_landed: `Geland! Bedankt aan iedereen die geholpen heeft.`,
+    donation_starting: `Je gaat naar de betaalpagina...`,
+    donation_confirming: `Je donatie wordt bevestigd...`,
+    donation_thanks: `Heel erg bedankt! Kijk maar, de raket vliegt verder.`,
+    donation_pending: `We wachten nog op de bevestiging van je betaling. De raket vliegt verder zodra die binnen is.`,
+    donation_failed: `De donatie is niet gelukt. Probeer het gerust opnieuw.`,
+    alt_donation_rocket: `Mijn gele raket`,
     back_to_shop: `Terug naar shop`,
     poster_material_label: `Materiaal`,
     poster_material_mat: `Mat`,
@@ -198,6 +211,7 @@ const translations = {
       <h3>2. Welke gegevens verzamelen we en waarom?</h3>
       <ul>
         <li><strong>Bestellingen:</strong> naam, e-mailadres, adres en bestelinhoud, om je bestelling te kunnen verwerken, leveren en opvolgen. Deze gegevens worden gedeeld met onze betaalpartner Mollie (betalingsverwerking) en, waar nodig, met de postdienst/koerier die je bestelling levert.</li>
+        <li><strong>Donaties:</strong> we bewaren enkel het bedrag, het tijdstip en het betalingsnummer. De betaling zelf verloopt via Mollie.</li>
         <li><strong>Likes op foto's:</strong> om misbruik tegen te gaan (bv. automatisch massaal liken), houden we per like een anonieme sessie-ID, je IP-adres en je land bij. Dit gebeurt op basis van ons gerechtvaardigd belang om de werking van de website te beschermen; we gebruiken dit niet voor profilering of reclame.</li>
         <li><strong>Toegangsaanvragen tot het beheerpaneel:</strong> naam, e-mailadres en eventueel bericht, enkel om jouw aanvraag te kunnen beoordelen en beantwoorden.</li>
         <li><strong>Technische/functionele gegevens in je browser:</strong> je taalkeuze en de inhoud van je winkelmandje worden lokaal in je browser bewaard (geen reclame- of trackingcookies); als je inlogt als beheerder, bewaart je browser ook een inlogsessie.</li>
@@ -307,6 +321,19 @@ const translations = {
     shop_empty: `The first products will appear here soon.`,
     shop_note: `You're always welcome to contact me. I love hearing what's on your mind.`,
     shop_personal_note: `All profit from this shop goes towards the website, to keep it online, towards my projects and towards parts for my telescope, so I can take even better photos. What I'm working on right now is building a launch system for rockets. That's turning out to be quite hard, because I want to do it without using any chemicals &mdash; I want to do it using centrifugal force. I'll definitely keep you posted on this project. One of my previous projects was taking these photos with my telescope and building this website. Interested in something specific, like a poster with a particular photo? I have plenty &mdash; they're definitely not all online &mdash; so I can arrange something specific for you. Thank you already for visiting my website. As a young person, I'm truly grateful to you, because you reading this is what lets me keep going with all of this :)`,
+    donation_title: `Help my rocket land!`,
+    donation_text: `This is my own rocket. With every donation it flies further across the field, and once the goal is reached, it lands. Your support goes towards the website, my projects and parts for my telescope.`,
+    donation_custom: `Other amount`,
+    donation_button: `Donate`,
+    donation_note: `A donation is a voluntary gift: you don't receive an item or a tax certificate for it.`,
+    donation_progress: `{total} of {goal}`,
+    donation_landed: `Landed! Thank you to everyone who helped.`,
+    donation_starting: `Taking you to the payment page...`,
+    donation_confirming: `Confirming your donation...`,
+    donation_thanks: `Thank you so much! Look, the rocket is flying further.`,
+    donation_pending: `We are still waiting for your payment to be confirmed. The rocket will fly on as soon as it is.`,
+    donation_failed: `The donation didn't go through. Feel free to try again.`,
+    alt_donation_rocket: `My yellow rocket`,
     back_to_shop: `Back to shop`,
     poster_material_label: `Material`,
     poster_material_mat: `Matte`,
@@ -420,6 +447,7 @@ const translations = {
       <h3>2. What data do we collect and why?</h3>
       <ul>
         <li><strong>Orders:</strong> name, e-mail address, delivery address and order contents, to process, deliver and follow up your order. This data is shared with our payment partner Mollie (payment processing) and, where needed, with the postal service/courier delivering your order.</li>
+        <li><strong>Donations:</strong> we only keep the amount, the time and the payment number. The payment itself is handled by Mollie.</li>
         <li><strong>Likes on photos:</strong> to prevent abuse (e.g. automated mass liking), we keep an anonymous session ID, your IP address and your country for each like. This is based on our legitimate interest in protecting the website's operation; we do not use this for profiling or advertising.</li>
         <li><strong>Access requests for the admin panel:</strong> name, e-mail address and an optional message, solely to review and respond to your request.</li>
         <li><strong>Technical/functional data in your browser:</strong> your language choice and the contents of your shopping cart are stored locally in your browser (no advertising or tracking cookies); if you log in as an administrator, your browser also stores a login session.</li>
@@ -532,6 +560,19 @@ const translations = {
     shop_empty: `Les premiers produits apparaîtront bientôt ici.`,
     shop_note: `Vous pouvez toujours me contacter, j'aime que vous me fassiez part de vos préoccupations.`,
     shop_personal_note: `Tous les bénéfices de cette boutique servent à garder le site en ligne, à réaliser mes projets et à acheter des pièces pour mon télescope, afin de prendre des photos encore meilleures. Ce sur quoi je travaille en ce moment, c'est un système pour lancer des fusées. C'est assez difficile, parce que je veux le faire sans utiliser de produits chimiques &mdash; je veux le faire avec la force centrifuge. Je vous tiendrai certainement au courant de ce projet. Un de mes projets précédents a été de prendre ces photos avec mon télescope et de construire ce site. Vous avez envie de quelque chose de spécifique, comme un poster avec une photo particulière ? J'en ai plein &mdash; elles ne sont certainement pas toutes en ligne &mdash; donc je peux sûrement arranger quelque chose de spécifique. Je vous remercie déjà d'avoir visité mon site. En tant que jeune, je vous suis vraiment reconnaissant, car le fait que vous lisiez ceci me permet de continuer :)`,
+    donation_title: `Faites atterrir ma fusée !`,
+    donation_text: `Voici ma propre fusée. À chaque don, elle vole plus loin au-dessus du champ, et quand l'objectif est atteint, elle atterrit. Votre soutien sert au site, à mes projets et à des pièces pour mon télescope.`,
+    donation_custom: `Autre montant`,
+    donation_button: `Faire un don`,
+    donation_note: `Un don est un geste libre : vous ne recevez ni article ni attestation fiscale en échange.`,
+    donation_progress: `{total} sur {goal}`,
+    donation_landed: `Atterrie ! Merci à tous ceux qui ont aidé.`,
+    donation_starting: `Vous allez vers la page de paiement...`,
+    donation_confirming: `Votre don est en cours de confirmation...`,
+    donation_thanks: `Un grand merci ! Regardez, la fusée vole plus loin.`,
+    donation_pending: `Nous attendons encore la confirmation de votre paiement. La fusée continuera dès que nous l'aurons reçue.`,
+    donation_failed: `Le don n'a pas abouti. N'hésitez pas à réessayer.`,
+    alt_donation_rocket: `Ma fusée jaune`,
     back_to_shop: `Retour à la boutique`,
     poster_material_label: `Matériau`,
     poster_material_mat: `Mat`,
@@ -642,6 +683,7 @@ const translations = {
       <h3>2. Quelles données collectons-nous et pourquoi ?</h3>
       <ul>
         <li><strong>Commandes :</strong> nom, adresse e-mail, adresse de livraison et contenu de la commande, afin de traiter, livrer et suivre votre commande. Ces données sont partagées avec notre partenaire de paiement Mollie (traitement des paiements) et, si nécessaire, avec le service postal/transporteur qui livre votre commande.</li>
+        <li><strong>Dons :</strong> nous conservons uniquement le montant, le moment et le numéro de paiement. Le paiement lui-même passe par Mollie.</li>
         <li><strong>« J'aime » sur les photos :</strong> afin d'éviter les abus (par ex. des « j'aime » automatisés en masse), nous conservons, pour chaque « j'aime », un identifiant de session anonyme, votre adresse IP et votre pays. Ce traitement repose sur notre intérêt légitime à protéger le bon fonctionnement du site ; nous ne l'utilisons pas à des fins de profilage ou de publicité.</li>
         <li><strong>Demandes d'accès au panneau de gestion :</strong> nom, adresse e-mail et message facultatif, uniquement afin d'examiner et de répondre à votre demande.</li>
         <li><strong>Données techniques/fonctionnelles dans votre navigateur :</strong> votre choix de langue et le contenu de votre panier sont conservés localement dans votre navigateur (aucun cookie publicitaire ou de suivi) ; si vous vous connectez en tant qu'administrateur, votre navigateur conserve également une session de connexion.</li>
@@ -754,6 +796,19 @@ const translations = {
     shop_empty: `Hier erscheinen bald die ersten Produkte.`,
     shop_note: `Ihr könnt mich jederzeit kontaktieren. Ich freue mich, wenn ihr eure Anliegen mit mir teilt.`,
     shop_personal_note: `Der gesamte Gewinn aus diesem Shop fließt in die Website, um sie online zu halten, in meine Projekte und in Teile für mein Teleskop, damit ich noch bessere Fotos machen kann. Woran ich gerade arbeite, ist eine Startvorrichtung für Raketen. Das ist ziemlich schwierig, weil ich es ohne chemische Stoffe machen möchte &mdash; ich will es mit Fliehkraft machen. Ich halte euch auf jeden Fall über dieses Projekt auf dem Laufenden. Eines meiner vorherigen Projekte war es, diese Fotos mit meinem Teleskop zu machen und diese Website zu bauen. Hast du Interesse an etwas Bestimmtem, wie einem Poster mit einem bestimmten Foto? Ich habe mehr als genug &mdash; sie stehen längst nicht alle online &mdash; also kann ich sicher etwas Bestimmtes für dich organisieren. Ich danke euch schon jetzt für den Besuch meiner Website. Als Jugendlicher bin ich euch wirklich dankbar, denn dass du das hier liest, ermöglicht es mir, damit weiterzumachen :)`,
+    donation_title: `Bring meine Rakete zur Landung!`,
+    donation_text: `Das ist meine eigene Rakete. Mit jeder Spende fliegt sie weiter über den Acker, und wenn das Ziel erreicht ist, landet sie. Deine Unterstützung fließt in die Website, meine Projekte und Teile für mein Teleskop.`,
+    donation_custom: `Anderer Betrag`,
+    donation_button: `Spenden`,
+    donation_note: `Eine Spende ist eine freiwillige Gabe: Du bekommst dafür keinen Artikel und keine Spendenbescheinigung.`,
+    donation_progress: `{total} von {goal}`,
+    donation_landed: `Gelandet! Danke an alle, die geholfen haben.`,
+    donation_starting: `Du wirst zur Zahlungsseite weitergeleitet...`,
+    donation_confirming: `Deine Spende wird bestätigt...`,
+    donation_thanks: `Vielen herzlichen Dank! Schau, die Rakete fliegt weiter.`,
+    donation_pending: `Wir warten noch auf die Bestätigung deiner Zahlung. Die Rakete fliegt weiter, sobald sie da ist.`,
+    donation_failed: `Die Spende hat nicht geklappt. Versuch es gerne noch einmal.`,
+    alt_donation_rocket: `Meine gelbe Rakete`,
     back_to_shop: `Zurück zum Shop`,
     poster_material_label: `Material`,
     poster_material_mat: `Matt`,
@@ -864,6 +919,7 @@ const translations = {
       <h3>2. Welche Daten erfassen wir und warum?</h3>
       <ul>
         <li><strong>Bestellungen:</strong> Name, E-Mail-Adresse, Lieferadresse und Bestellinhalt, um deine Bestellung zu verarbeiten, zu liefern und nachzuverfolgen. Diese Daten werden mit unserem Zahlungsdienstleister Mollie (Zahlungsabwicklung) und, falls nötig, mit dem Post-/Zustelldienst geteilt, der deine Bestellung liefert.</li>
+        <li><strong>Spenden:</strong> Wir speichern nur den Betrag, den Zeitpunkt und die Zahlungsnummer. Die Zahlung selbst läuft über Mollie.</li>
         <li><strong>„Gefällt mir“ bei Fotos:</strong> Um Missbrauch zu verhindern (z. B. automatisiertes Massen-Liken), speichern wir pro Like eine anonyme Sitzungs-ID, deine IP-Adresse und dein Land. Dies erfolgt auf Grundlage unseres berechtigten Interesses, den Betrieb der Website zu schützen; wir nutzen dies nicht zu Profiling- oder Werbezwecken.</li>
         <li><strong>Zugangsanfragen für das Verwaltungspanel:</strong> Name, E-Mail-Adresse und optionale Nachricht, ausschließlich um deine Anfrage zu prüfen und zu beantworten.</li>
         <li><strong>Technische/funktionale Daten in deinem Browser:</strong> deine Sprachauswahl und der Inhalt deines Warenkorbs werden lokal in deinem Browser gespeichert (keine Werbe- oder Tracking-Cookies); wenn du dich als Administrator anmeldest, speichert dein Browser zudem eine Anmeldesitzung.</li>
