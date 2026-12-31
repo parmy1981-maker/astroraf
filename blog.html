@@ -43,8 +43,8 @@
     <p class="blog-sample-note" data-i18n="blog_sample_note">Dit is een schabloon. De teksten en foto's komen van de homepagina en de shop en dienen enkel als voorbeeld.</p>
 
     <div class="blog-filter">
-      <label><span data-i18n="blog_filter_year">Jaar</span> <select id="blogYear"></select></label>
-      <label><span data-i18n="blog_filter_month">Maand</span> <select id="blogMonth"></select></label>
+      <div class="blog-filter-row" id="blogYears" role="group" aria-labelledby="blogYearsLabel"><span id="blogYearsLabel" data-i18n="blog_filter_year">Jaar</span></div>
+      <div class="blog-filter-row" id="blogMonths" role="group" aria-labelledby="blogMonthsLabel"><span id="blogMonthsLabel" data-i18n="blog_filter_month">Maand</span></div>
     </div>
 
     <section class="blog-year">
@@ -113,6 +113,15 @@
     <section class="blog-year">
       <h2 class="blog-year-title">2025</h2>
       <ol class="blog-list">
+        <li class="blog-entry">
+          <p class="blog-date"><time datetime="2025-07-26" data-i18n="blog_telescope_date">26 juli 2025</time></p>
+          <article class="blog-card">
+            <div class="blog-body">
+              <h3 class="blog-title" data-i18n="blog_telescope_title">Een eigen telescoop</h3>
+              <p data-i18n="blog_telescope_text">Dit is de dag dat ik een telescoop kocht.</p>
+            </div>
+          </article>
+        </li>
         <li class="blog-entry">
           <p class="blog-date"><time datetime="2025-03-29" data-i18n="blog_first_date">29 maart 2025</time></p>
           <article class="blog-card">

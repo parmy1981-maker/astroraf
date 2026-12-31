@@ -16,10 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Kiezen op jaar en maand. De keuzes komen uit de verhalen zelf, dus een nieuw
-  // verhaal komt er vanzelf bij en je kan nooit op een lege pagina uitkomen.
-  const yearSelect = document.getElementById('blogYear');
-  const monthSelect = document.getElementById('blogMonth');
+  // Kiezen op jaar en maand, telkens één of meer. De knoppen komen uit de
+  // verhalen zelf, dus een nieuw verhaal komt er vanzelf bij en je kan nooit op
+  // een lege pagina uitkomen. Niets gekozen = alles tonen.
+  const yearRow = document.getElementById('blogYears');
+  const monthRow = document.getElementById('blogMonths');
+  const chosenYears = new Set();
+  const chosenMonths = new Set();
   const sections = [...document.querySelectorAll('.blog-year')].map((section) => ({
     section,
     year: section.querySelector('.blog-year-title').textContent.trim(),
@@ -29,34 +32,49 @@ document.addEventListener('DOMContentLoaded', () => {
     })),
   }));
 
-  function fillSelect(select, allKey, options) {
-    const { value } = select;
-    const all = (translations[document.documentElement.lang] || translations.nl)[allKey];
-    select.replaceChildren(new Option(all, ''), ...options.map(([key, label]) => new Option(label, key)));
-    select.value = options.some(([key]) => key === value) ? value : '';
-    select.disabled = !options.length;
+  function monthName(month) {
+    const name = new Intl.DateTimeFormat(document.documentElement.lang, { month: 'long', timeZone: 'UTC' })
+      .format(new Date(Date.UTC(2000, month - 1)));
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  }
+
+  function fillRow(row, chosen, options) {
+    const focused = row.contains(document.activeElement) ? document.activeElement.dataset.value : null;
+    const all = (translations[document.documentElement.lang] || translations.nl).blog_filter_all;
+    const buttons = [['', all], ...options].map(([value, label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.value = value;
+      button.textContent = label;
+      button.setAttribute('aria-pressed', String(value ? chosen.has(value) : !chosen.size));
+      button.addEventListener('click', () => {
+        if (!value) chosen.clear();
+        else if (!chosen.delete(value)) chosen.add(value);
+        showSelection();
+      });
+      return button;
+    });
+    row.replaceChildren(row.firstElementChild, ...buttons);
+    row.hidden = !options.length;
+    // De knoppen zijn nieuw gemaakt: wie met het toetsenbord werkt, blijft op zijn plaats.
+    if (focused !== null) buttons.find((button) => button.dataset.value === focused)?.focus();
   }
 
   function showSelection() {
-    const formatter = new Intl.DateTimeFormat(document.documentElement.lang, { month: 'long', timeZone: 'UTC' });
-    fillSelect(yearSelect, 'blog_all_years', sections.map(({ year }) => [year, year]));
-    const inYear = sections.filter(({ year }) => !yearSelect.value || year === yearSelect.value);
+    const inYear = sections.filter(({ year }) => !chosenYears.size || chosenYears.has(year));
     const months = [...new Set(inYear.flatMap(({ entries }) => entries.map(({ month }) => month)))].filter(Boolean).sort();
-    fillSelect(monthSelect, 'blog_all_months', months.map((month) => {
-      const name = formatter.format(new Date(Date.UTC(2000, month - 1)));
-      return [month, name.charAt(0).toUpperCase() + name.slice(1)];
-    }));
+    chosenMonths.forEach((month) => { if (!months.includes(month)) chosenMonths.delete(month); });
+    fillRow(yearRow, chosenYears, sections.map(({ year }) => [year, year]));
+    fillRow(monthRow, chosenMonths, months.map((month) => [month, monthName(month)]));
 
     sections.forEach((item) => {
       item.entries.forEach(({ entry, month }) => {
-        entry.hidden = Boolean(monthSelect.value) && month !== monthSelect.value;
+        entry.hidden = Boolean(chosenMonths.size) && !chosenMonths.has(month);
       });
       item.section.hidden = !inYear.includes(item) || item.entries.every(({ entry }) => entry.hidden);
     });
   }
 
-  yearSelect.addEventListener('change', showSelection);
-  monthSelect.addEventListener('change', showSelection);
   document.addEventListener('astroraf-lang-changed', showSelection);
   showSelection();
 });
