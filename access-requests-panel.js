@@ -46,6 +46,7 @@ function accessReqStatusLabel(row) {
 const ACCESS_REQ_RIGHTS = [
   ['albums', 'Album', "albums en foto's bewerken"],
   ['shop', 'Shop', 'de shop bewerken'],
+  ['blog', 'Blog', 'verhalen op de blog zetten'],
   ['admin', 'Admin', 'gebruikers beheren en statistieken zien'],
 ];
 

@@ -55,19 +55,20 @@ async function requireAdmin(req, res) {
   return { email: user.email.toLowerCase() };
 }
 
-// Album, Shop en Admin staan los van elkaar. Wie geen enkel recht heeft, staat
+// Album, Shop, Blog en Admin staan los van elkaar. Wie geen enkel recht heeft, staat
 // niet in `editors`.
 function rightsOf(editor) {
   return {
     albums: Boolean(editor?.can_albums),
     shop: Boolean(editor?.can_shop),
+    blog: Boolean(editor?.can_blog),
     admin: editor?.role === 'admin',
   };
 }
 
 async function handleList(req, res, serviceKey) {
   const [editorsRes, requestsRes] = await Promise.all([
-    fetch(`${SUPABASE_URL}/rest/v1/editors?select=email,role,can_albums,can_shop,last_seen_at`, {
+    fetch(`${SUPABASE_URL}/rest/v1/editors?select=email,role,can_albums,can_shop,can_blog,last_seen_at`, {
       headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
     }),
     fetch(`${SUPABASE_URL}/rest/v1/access_requests?select=*`, {
@@ -95,7 +96,7 @@ async function handleList(req, res, serviceKey) {
       message: r.message,
       requested_at: r.requested_at,
       status: r.status === 'blocked' ? 'blocked' : 'pending',
-      rights: { albums: false, shop: false, admin: false },
+      rights: rightsOf(null),
       last_sign_in_at: r.last_login_at,
     });
   }
@@ -113,7 +114,7 @@ async function handleList(req, res, serviceKey) {
 async function handleAction(req, res, serviceKey, adminEmail) {
   const email = String(req.body?.email || '').toLowerCase().trim();
   const { action, right, on } = req.body || {};
-  const isSet = action === 'set' && ['albums', 'shop', 'admin'].includes(right) && typeof on === 'boolean';
+  const isSet = action === 'set' && ['albums', 'shop', 'blog', 'admin'].includes(right) && typeof on === 'boolean';
   if (!email || !(isSet || action === 'delete')) {
     res.status(400).json({ error: 'Ongeldige actie' });
     return;
@@ -147,10 +148,10 @@ async function handleAction(req, res, serviceKey, adminEmail) {
     return;
   }
 
-  const [editor] = await (await sbFetch(`editors?select=role,can_albums,can_shop,last_seen_at&${byEmail}`)).json();
+  const [editor] = await (await sbFetch(`editors?select=role,can_albums,can_shop,can_blog,last_seen_at&${byEmail}`)).json();
   const rights = { ...rightsOf(editor), [right]: on };
 
-  if (rights.albums || rights.shop || rights.admin) {
+  if (Object.values(rights).some(Boolean)) {
     await sbFetch('editors', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
@@ -159,6 +160,7 @@ async function handleAction(req, res, serviceKey, adminEmail) {
         role: rights.admin ? 'admin' : 'editor',
         can_albums: rights.albums,
         can_shop: rights.shop,
+        can_blog: rights.blog,
       }),
     });
     if (!editor) {
