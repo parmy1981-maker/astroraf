@@ -13,7 +13,6 @@
 <script src="stats-panel.js" defer></script>
 <script src="access-requests-panel.js" defer></script>
 <script src="i18n.js" defer></script>
-<script src="blog.js" defer></script>
 </head>
 <body>
 
@@ -40,34 +39,34 @@
   <section class="gallery-page blog-page">
     <h1 class="hero-title hero-title-sm" data-i18n="nav_blog">Blog</h1>
     <p class="blog-intro" data-i18n="blog_intro">Ons verhaal, stap voor stap: alles wat we al beleefd en gemaakt hebben.</p>
-    <p class="blog-sample-note">Dit is een schabloon. De teksten en foto's komen van de homepagina en de shop en dienen enkel als voorbeeld.</p>
+    <p class="blog-sample-note" data-i18n="blog_sample_note">Dit is een schabloon. De teksten en foto's komen van de homepagina en de shop en dienen enkel als voorbeeld.</p>
 
     <section class="blog-year">
       <h2 class="blog-year-title">2026</h2>
       <ol class="blog-list">
         <li class="blog-entry">
-          <p class="blog-date"><span>Datum in te vullen</span></p>
+          <p class="blog-date"><span data-i18n="blog_rocket_date">Datum in te vullen</span></p>
           <article class="blog-card">
             <div class="blog-body">
-              <h3 class="blog-title">Een raketlanceerder zonder chemische stoffen</h3>
-              <p>Waar ik nu mee bezig ben, is een raketlanceerder maken. Dat gaat best moeilijk, omdat ik het wil doen zonder chemische stoffen te gebruiken: ik wil het doen met middelpuntvliedende kracht. Ik hou jullie zeker op de hoogte van dit project.</p>
+              <h3 class="blog-title" data-i18n="blog_rocket_title">Een raketlanceerder zonder chemische stoffen</h3>
+              <p data-i18n="blog_rocket_text">Waar ik nu mee bezig ben, is een raketlanceerder maken. Dat gaat best moeilijk, omdat ik het wil doen zonder chemische stoffen te gebruiken: ik wil het doen met middelpuntvliedende kracht. Ik hou jullie zeker op de hoogte van dit project.</p>
             </div>
           </article>
         </li>
         <li class="blog-entry">
-          <p class="blog-date"><time datetime="2026-08-28">28 augustus 2026</time></p>
+          <p class="blog-date"><time datetime="2026-08-28" data-i18n="blog_moon_date">28 augustus 2026</time></p>
           <article class="blog-card">
-            <img class="blog-photo" src="foto's/Maan_Wolken.jpg" alt="Een glimp van geluk: de maan schijnt lichtjes door de wolken" loading="lazy">
+            <img class="blog-photo" src="foto's/Maan_Wolken.jpg" alt="Een glimp van geluk: de maan schijnt lichtjes door de wolken" data-i18n-alt="alt_blog_glimpse" loading="lazy">
             <div class="blog-body">
-              <h3 class="blog-title">En dan ook nog een maansverduistering</h3>
-              <p>Voor of na een zonsverduistering is er altijd een maansverduistering, zo'n twee weken ervandaan. We waren toch al zot aan het doen, dus deze deden we er ook nog bij. Om 3 uur 's nachts opstaan, om dan alleen maar wolken te zien...</p>
+              <h3 class="blog-title" data-i18n="blog_moon_title">En dan ook nog een maansverduistering</h3>
+              <p data-i18n="blog_moon_text">Voor of na een zonsverduistering is er altijd een maansverduistering, zo'n twee weken ervandaan. We waren toch al zot aan het doen, dus deze deden we er ook nog bij. Om 3 uur 's nachts opstaan, om dan alleen maar wolken te zien...</p>
               <details class="blog-more">
                 <summary data-i18n="blog_read_more">Lees verder</summary>
-                <p>Vandaar ook de foto hierboven, die je ook in de albums vindt: &ldquo;Een glimp van geluk&rdquo;. Zo noem ik hem omdat de maan lichtjes door de wolken te zien was.</p>
-                <p>Maar na twee uur wachten klaarden de wolken plots op, en hebben we toch nog een fantastische ochtend kunnen beleven met de maansverduistering.</p>
-                <div class="blog-photos" data-latest-from="maansverduistering">
-                  <img src="foto's/Maan_Gedeeltelijk.jpg" alt="De maansverduistering" loading="lazy">
-                  <img src="foto's/Maan_Totaal.jpg" alt="De maansverduistering" loading="lazy">
+                <p data-i18n-html="blog_moon_more1">Vandaar ook de foto hierboven, die je ook in de albums vindt: &ldquo;Een glimp van geluk&rdquo;. Zo noem ik hem omdat de maan lichtjes door de wolken te zien was.</p>
+                <p data-i18n="blog_moon_more2">Maar na twee uur wachten klaarden de wolken plots op, en hebben we toch nog een fantastische ochtend kunnen beleven met de maansverduistering.</p>
+                <div class="blog-photos">
+                  <img src="foto's/Blog_Maan_Telescoop.jpg" alt="Samen bij de telescoop, met de verduisterde maan in de lucht" data-i18n-alt="alt_blog_telescope" loading="lazy">
+                  <img src="foto's/Blog_Maan_Camera.jpg" alt="De maansverduistering op het scherm van de camera" data-i18n-alt="alt_blog_camera" loading="lazy">
                 </div>
                 <p><a href="fotos.html#maansverduistering" data-i18n-html="photo_album_tag_maansverduistering">Album: Maansverduistering &rarr;</a></p>
               </details>
@@ -75,28 +74,28 @@
           </article>
         </li>
         <li class="blog-entry">
-          <p class="blog-date"><time datetime="2026-08">Augustus 2026</time></p>
+          <p class="blog-date"><time datetime="2026-08" data-i18n="blog_name_date">Augustus 2026</time></p>
           <article class="blog-card">
-            <img class="blog-photo blog-photo-whole" src="foto's/Logo-Lang.jpg" alt="Logo van AstroRaf" loading="lazy">
+            <img class="blog-photo blog-photo-whole" src="foto's/Logo-Lang.jpg" alt="Logo van AstroRaf" data-i18n-alt="alt_blog_logo" loading="lazy">
             <div class="blog-body">
-              <h3 class="blog-title">AstroRaf krijgt zijn naam</h3>
-              <p>Voor we van de camping vertrokken, zei mijn meter: &ldquo;Een naam voor jou zou misschien AstroRaf kunnen zijn.&rdquo; En zo is het ontstaan van AstroRaf begonnen.</p>
+              <h3 class="blog-title" data-i18n="blog_name_title">AstroRaf krijgt zijn naam</h3>
+              <p data-i18n-html="blog_name_text">Voor we van de camping vertrokken, zei mijn meter: &ldquo;Een naam voor jou zou misschien AstroRaf kunnen zijn.&rdquo; En zo is het ontstaan van AstroRaf begonnen.</p>
             </div>
           </article>
         </li>
         <li class="blog-entry">
-          <p class="blog-date"><time datetime="2026-08-12">12 augustus 2026</time></p>
+          <p class="blog-date"><time datetime="2026-08-12" data-i18n="blog_sun_date">12 augustus 2026</time></p>
           <article class="blog-card">
-            <img class="blog-photo" src="foto's/Eclips_Corona.jpg" alt="Corona tijdens de totale zonsverduistering" loading="lazy">
+            <img class="blog-photo" src="foto's/Eclips_Corona.jpg" alt="Corona tijdens de totale zonsverduistering" data-i18n-alt="alt_blog_corona" loading="lazy">
             <div class="blog-body">
-              <h3 class="blog-title">De totale zonsverduistering in Spanje</h3>
-              <p>We stonden er al zes uur op voorhand, in de schroeiende hitte van 36&nbsp;&deg;C. Maar het was het waard: een prachtige ervaring, met telescoop en al. Een van de beste ervaringen ooit, misschien zelfs de beste.</p>
+              <h3 class="blog-title" data-i18n="blog_sun_title">De totale zonsverduistering in Spanje</h3>
+              <p data-i18n-html="blog_sun_text">We stonden er al zes uur op voorhand, in de schroeiende hitte van 36&nbsp;&deg;C. Maar het was het waard: een prachtige ervaring, met telescoop en al. Een van de beste ervaringen ooit, misschien zelfs de beste.</p>
               <details class="blog-more">
                 <summary data-i18n="blog_read_more">Lees verder</summary>
-                <p>De campinggroep, &ldquo;De Bende&rdquo;, is van België naar Spanje gereden. We hebben één dag voorbereid op de zonsverduistering.</p>
+                <p data-i18n-html="blog_sun_more">De campinggroep, &ldquo;De Bende&rdquo;, is van België naar Spanje gereden. We hebben één dag voorbereid op de zonsverduistering.</p>
                 <div class="blog-photos">
-                  <img src="foto's/We staan paraat.JPG" alt="De groep staat paraat voor de zonsverduistering" loading="lazy">
-                  <img src="foto's/De bende.jpg" alt="De campinggroep, bijgenaamd De Bende" loading="lazy">
+                  <img src="foto's/We staan paraat.JPG" alt="De groep staat paraat voor de zonsverduistering" data-i18n-alt="alt_story_paraat" loading="lazy">
+                  <img src="foto's/De bende.jpg" alt="De campinggroep, bijgenaamd De Bende" data-i18n-alt="alt_story_bende" loading="lazy">
                 </div>
                 <p><a href="fotos.html#zonsverduistering" data-i18n-html="photo_album_tag_zonsverduistering">Album: Zonsverduistering &rarr;</a></p>
               </details>
@@ -109,11 +108,11 @@
       <h2 class="blog-year-title">2025</h2>
       <ol class="blog-list">
         <li class="blog-entry">
-          <p class="blog-date"><time datetime="2025-03-29">29 maart 2025</time></p>
+          <p class="blog-date"><time datetime="2025-03-29" data-i18n="blog_first_date">29 maart 2025</time></p>
           <article class="blog-card">
             <div class="blog-body">
-              <h3 class="blog-title">De eerste zonsverduistering</h3>
-              <p>Ik was op bezoek bij Astrolab om naar de gedeeltelijke zonsverduistering te kijken. Toen ik ze zag, was ik er meteen helemaal verliefd op. Vanaf dat moment wist ik dat ik ook die van volgend jaar wilde zien, die van 91% in België. Wat ik toen nog niet wist, is dat ik ze niet in België zou zien ;)</p>
+              <h3 class="blog-title" data-i18n="blog_first_title">De eerste zonsverduistering</h3>
+              <p data-i18n="blog_first_text">Ik was op bezoek bij Astrolab om naar de gedeeltelijke zonsverduistering te kijken. Toen ik ze zag, was ik er meteen helemaal verliefd op. Vanaf dat moment wist ik dat ik ook die van volgend jaar wilde zien, die van 91% in België. Wat ik toen nog niet wist, is dat ik ze niet in België zou zien ;)</p>
             </div>
           </article>
         </li>
@@ -126,8 +125,8 @@
           <p class="blog-date"><time datetime="2023">2023</time></p>
           <article class="blog-card">
             <div class="blog-body">
-              <h3 class="blog-title">Kennismaking met Astrolab IRIS</h3>
-              <p>Ik was nog heel jong, maar toch werd ik er meteen in meegenomen. In de jaren die volgden, leerde ik van alles bij over astronomie: van raketten tot fotografie.</p>
+              <h3 class="blog-title" data-i18n="blog_iris_title">Kennismaking met Astrolab IRIS</h3>
+              <p data-i18n="blog_iris_text">Ik was nog heel jong, maar toch werd ik er meteen in meegenomen. In de jaren die volgden, leerde ik van alles bij over astronomie: van raketten tot fotografie.</p>
             </div>
           </article>
         </li>
