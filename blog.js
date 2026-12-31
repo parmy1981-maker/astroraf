@@ -16,7 +16,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const PENCIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5.5 16.5 4 20Z"/><path d="M14 6.5 17.5 10"/></svg>';
   const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0-.8 12.1a2 2 0 0 1-2 1.9H9.8a2 2 0 0 1-2-1.9L7 7"/></svg>';
 
-  let posts = null; // null = laden mislukt
+  let posts = null; // null = laden mislukt, zie loadError
+  let loadError = '';
   let canEdit = false;
   const openPosts = new Set();
 
@@ -152,7 +153,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       timeline.append(addBtn);
     }
     if (!posts?.length) {
-      timeline.append(el('p', 'album-search-empty', t(posts ? 'blog_empty' : 'blog_error')));
+      timeline.append(el('p', 'album-search-empty', posts ? t('blog_empty') : `${t('blog_error')} (${loadError})`));
       return;
     }
     let shownYear;
@@ -446,9 +447,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ---------- Start ----------
 
+  timeline.append(el('p', 'album-search-empty', t('blog_loading')));
   const [allowed] = await Promise.all([
     checkCanEdit(),
-    loadPosts().catch((err) => console.error('AstroRaf: blog laden mislukt', err)),
+    loadPosts().catch((err) => {
+      console.error('AstroRaf: blog laden mislukt', err);
+      loadError = err.code || err.message || 'onbekend';
+    }),
   ]);
   canEdit = window.astrorafCanEditHere(allowed);
   render();
