@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let shownCents = 0; // wat de balk nu toont
   let flight = 0; // nummer van de lopende vlucht; een nieuwe vlucht stopt de vorige
   let statusKey = null;
+  let farm = window.astrorafFarm; // tekenstijl van het landschap
   let pose = null; // laatst getekende stand van de raket
   let ground = 0; // hoogte van de grond in het beeld (px)
 
@@ -110,7 +111,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const forward = (time) => (launching ? time ** 1.7 : smooth(time));
     const heightAt = (time) => mix(fromHeight, toHeight, time) + arc * 4 * time * (1 - time);
 
-    if (withSound) window.astrorafFarm.sound.launch(arcTime / 1000);
+    if (withSound) window.astrorafSound.launch(arcTime / 1000);
     return new Promise((resolve) => {
       let began;
       const step = (now) => {
@@ -119,7 +120,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const passed = now - began;
         if (passed >= arcTime + chuteTime) {
           rest(to);
-          if (landing && withSound) window.astrorafFarm.sound.land();
+          if (landing && withSound) window.astrorafSound.land();
           resolve();
           return;
         }
@@ -132,6 +133,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           tilt = mix(tilt, landing ? 20 : REST_TILT, phase(time, 0.72, 1));
           draw({ cents: mix(from, to, forward(time)), height: heightAt(time), tilt, flying: true, moving: true });
         } else {
+          if (!pose.chute && withSound) window.astrorafSound.parachute();
           const time = (passed - arcTime) / chuteTime;
           draw({
             cents: to,
@@ -147,8 +149,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  function setStyle(newFarm) {
+    farm = newFarm;
+    card.classList.toggle('is-pixels', farm === window.astrorafPixelFarm);
+    tiltBox.querySelector('img').src = farm.rocket;
+    tiltBox.querySelector('canvas')?.remove();
+    tiltBox.append(farm.buildParachute());
+    redrawScene();
+  }
+
   function redrawScene() {
-    ground = window.astrorafFarm.drawLandscape(scene, document.getElementById('donationBare'), crop).ground;
+    ground = farm.drawLandscape(scene, document.getElementById('donationBare'), crop).ground;
     if (pose) draw(pose);
   }
 
@@ -290,6 +301,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     add('Test: + € 10', () => fly(shownCents, shownCents + 1000, true));
     add('Test: tot het doel', () => fly(shownCents, goalCents, true));
     add('Test: opnieuw', () => { flight += 1; rest(0); });
+    add('Test: getekend of pixels', () => setStyle(farm === window.astrorafFarm ? window.astrorafPixelFarm : window.astrorafFarm));
     card.append(row);
   }
 
@@ -301,11 +313,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ---------- Geluid en nog eens kijken ----------
 
   function showSound() {
-    soundBtn.textContent = window.astrorafFarm.sound.muted ? '🔇' : '🔊';
-    soundBtn.setAttribute('aria-pressed', String(!window.astrorafFarm.sound.muted));
+    soundBtn.textContent = window.astrorafSound.muted ? '🔇' : '🔊';
+    soundBtn.setAttribute('aria-pressed', String(!window.astrorafSound.muted));
   }
   soundBtn.addEventListener('click', () => {
-    window.astrorafFarm.sound.toggle();
+    window.astrorafSound.toggle();
     showSound();
   });
   rocket.addEventListener('click', () => {
@@ -322,9 +334,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!isTestSite) return; // zonder juiste stand liever niets tonen
   }
   card.hidden = false;
-  tiltBox.append(window.astrorafFarm.buildParachute());
   showSound();
-  redrawScene();
+  setStyle(farm);
   let drawnWidth = scene.clientWidth;
   new ResizeObserver(() => {
     if (!scene.clientWidth || scene.clientWidth === drawnWidth) return;

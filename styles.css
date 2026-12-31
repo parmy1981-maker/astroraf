@@ -2366,27 +2366,35 @@ a.blog-video:hover { border-color: var(--accent); }
 .donation-text { max-width: 640px; margin: 0 auto; color: var(--text-dim); font-size: 0.95rem; line-height: 1.6; }
 .donation-scene { position: relative; height: 336px; margin-top: 1.25rem; border: 4px solid #f3ead7; border-radius: 22px; overflow: hidden; background: #24387a; }
 .donation-land { position: absolute; inset: 0 auto 0 0; width: 100%; overflow: hidden; }
-.donation-land canvas { position: absolute; top: 0; left: 0; max-width: none; image-rendering: pixelated; pointer-events: none; }
+.donation-land canvas { position: absolute; top: 0; left: 0; max-width: none; pointer-events: none; }
 .donation-crop { width: 0; pointer-events: none; }
-.donation-cow { position: absolute; width: 54px; height: 33px; cursor: pointer; }
+.donation-cow { position: absolute; width: 78px; height: 52px; cursor: pointer; }
 .donation-cow.is-flipped { transform: scaleX(-1); }
-.donation-cow canvas { animation: donation-graze 9s steps(1) var(--wait, 0s) infinite; }
-.donation-cow canvas + canvas { animation-name: donation-graze-down; }
-@keyframes donation-graze { 0% { opacity: 1; } 45%, 100% { opacity: 0; } }
-@keyframes donation-graze-down { 0% { opacity: 0; } 45%, 100% { opacity: 1; } }
+.donation-land .donation-cow canvas + canvas { top: -2px; left: 43px; transform-origin: 8px 20px; animation: donation-graze 9s ease-in-out var(--wait, 0s) infinite; }
+@keyframes donation-graze { 0%, 40%, 100% { transform: none; } 50%, 88% { transform: rotate(62deg); } }
 .donation-rocket { position: absolute; width: 40px; height: 108px; margin-left: -20px; padding: 0; border: 0; background: none; cursor: pointer; }
 .donation-rocket-tilt { position: relative; display: block; }
-.donation-rocket img { position: relative; display: block; width: 40px; max-width: none; height: 108px; image-rendering: pixelated; }
-.donation-rocket canvas { position: absolute; bottom: 101px; left: -10px; display: none; image-rendering: pixelated; }
-.has-chute canvas { display: block; }
+.donation-rocket img { position: relative; display: block; width: 40px; max-width: none; height: 108px; object-fit: contain; }
+.donation-rocket canvas { position: absolute; bottom: 104px; left: -22px; display: none; }
+.has-chute canvas { display: block; transform-origin: 50% 100%; animation: donation-chute 0.35s ease-out; }
+@keyframes donation-chute { from { transform: scale(0.15, 0.6); } 70% { transform: scale(1.12, 0.95); } to { transform: none; } }
 /* Water dat onder druk uit de raket spuit */
-.donation-rocket-tilt::after { content: ""; position: absolute; top: 98%; left: 50%; width: 24px; height: 48px; margin-left: -12px; background: linear-gradient(#fff 0 20%, #cfeaff 20% 45%, #8fc8f5 45% 70%, rgba(143, 200, 245, 0.45) 70%); clip-path: polygon(38% 0, 62% 0, 62% 20%, 75% 20%, 75% 45%, 88% 45%, 88% 70%, 100% 70%, 100% 100%, 75% 100%, 75% 88%, 50% 88%, 50% 100%, 12% 100%, 12% 70%, 0 70%, 12% 45%, 25% 45%, 25% 20%, 38% 20%); opacity: 0; transform-origin: 50% 0; }
-.is-flying .donation-rocket-tilt::after { opacity: 1; animation: donation-jet 0.24s steps(2) infinite alternate; }
+.donation-rocket-tilt::after { content: ""; position: absolute; top: 98%; left: 50%; width: 26px; height: 54px; margin-left: -13px; background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(165, 215, 255, 0.75) 45%, rgba(165, 215, 255, 0)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); opacity: 0; transform-origin: 50% 0; }
+.is-flying .donation-rocket-tilt::after { opacity: 1; animation: donation-jet 0.18s linear infinite alternate; }
 .is-flying img { animation: donation-bob 1.6s ease-in-out infinite alternate; }
 .is-ready img { animation: donation-shake 2.6s linear infinite; transform-origin: 50% 100%; }
 @keyframes donation-jet { from { transform: scale(0.85, 0.75); } to { transform: scale(1.1, 1.15); } }
 @keyframes donation-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
 @keyframes donation-shake { 0%, 70%, 100% { transform: none; } 74%, 82%, 90% { transform: rotate(-1.5deg); } 78%, 86%, 94% { transform: rotate(1.5deg); } }
+/* Pixelstijl */
+.is-pixels .donation-scene canvas, .is-pixels .donation-rocket img { image-rendering: pixelated; }
+.is-pixels .donation-cow { width: 54px; height: 33px; }
+.is-pixels .donation-land .donation-cow canvas { top: 0; left: 0; transform: none; animation: donation-graze-up 9s steps(1) var(--wait, 0s) infinite; }
+.is-pixels .donation-land .donation-cow canvas + canvas { animation-name: donation-graze-down; }
+@keyframes donation-graze-up { 0% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes donation-graze-down { 0% { opacity: 0; } 45%, 100% { opacity: 1; } }
+.is-pixels .donation-rocket canvas { bottom: 101px; left: -10px; }
+.is-pixels .donation-rocket-tilt::after { background: linear-gradient(#fff 0 20%, #cfeaff 20% 45%, #8fc8f5 45% 70%, rgba(143, 200, 245, 0.45) 70%); clip-path: polygon(38% 0, 62% 0, 62% 20%, 75% 20%, 75% 45%, 88% 45%, 88% 70%, 100% 70%, 100% 100%, 75% 100%, 75% 88%, 50% 88%, 50% 100%, 12% 100%, 12% 70%, 0 70%, 12% 45%, 25% 45%, 25% 20%, 38% 20%); }
 .donation-sound { position: absolute; top: 10px; left: 10px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(5, 6, 15, 0.45); font-size: 1.05rem; cursor: pointer; }
 .donation-bar { height: 18px; margin-top: 0.75rem; border: 3px solid #f3ead7; border-radius: 999px; overflow: hidden; background: #4b2f1c; }
 .donation-bar div { width: 0; height: 100%; background: linear-gradient(#a6e36b 35%, #57993a 35%); }
@@ -2408,5 +2416,5 @@ a.blog-video:hover { border-color: var(--accent); }
   .donation { padding: 1.25rem 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .donation-rocket img, .donation-rocket-tilt::after, .donation-cow canvas { animation: none !important; }
+  .donation-rocket img, .donation-rocket-tilt::after, .donation-cow canvas, .donation-rocket canvas { animation: none !important; }
 }
