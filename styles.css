@@ -2316,6 +2316,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 .blog-card { min-width: 0; overflow: hidden; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 14px; }
 .blog-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .blog-photo-whole { aspect-ratio: auto; }
+.blog-photo-upper { object-position: 50% 35%; }
 .blog-body { padding: 1.1rem 1.4rem 1.3rem; }
 .blog-title { margin: 0 0 0.5rem; font-size: 1.2rem; line-height: 1.35; }
 .blog-body p { margin: 0 0 0.75rem; color: var(--text-dim); line-height: 1.7; }
