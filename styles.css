@@ -2341,6 +2341,10 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 .blog-body p { margin: 0 0 0.75rem; color: var(--text-dim); line-height: 1.7; }
 .blog-body > :last-child { margin-bottom: 0; }
 .blog-body a { color: var(--accent); }
+.blog-video { display: grid; place-content: center; justify-items: center; gap: 0.75rem; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 0.5rem; border: 1px solid var(--border); border-radius: 10px; background: radial-gradient(circle at 50% 40%, rgba(169, 196, 255, 0.18), rgba(0, 0, 0, 0.5)); font-weight: 600; text-decoration: none; }
+a.blog-video::before { content: "▶"; display: grid; place-items: center; width: 4rem; height: 4rem; padding-left: 0.3rem; box-sizing: border-box; border-radius: 50%; background: var(--accent); color: var(--bg-3); font-size: 1.5rem; font-variant-emoji: text; }
+a.blog-video:hover { border-color: var(--accent); }
+.blog-body .blog-small { font-size: 0.8rem; line-height: 1.6; }
 .blog-toggle { display: block; padding: 0.3rem 0; background: none; border: none; cursor: pointer; color: var(--accent); font: inherit; font-size: 0.9rem; font-weight: 600; }
 .blog-toggle::after { content: ""; display: inline-block; width: 0.45em; height: 0.45em; margin-left: 0.6em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-0.2em) rotate(45deg); }
 .blog-toggle[aria-expanded="true"]::after { transform: translateY(0.1em) rotate(-135deg); }

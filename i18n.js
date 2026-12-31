@@ -18,6 +18,15 @@ const translations = {
     blog_youtube_date: `31 december 2026`,
     blog_youtube_title: `Ons YouTube-kanaal`,
     blog_youtube_text: `We wilden nog voor het nieuwe jaar alles tiptop in orde brengen, en daar horen natuurlijk ook filmpjes van onze ervaringen bij.`,
+    blog_launch_date: `26 december 2026`,
+    blog_launch_title: `Mijn eerste succesvolle zelfstandige lancering`,
+    blog_launch_lead: `Zonder dingen op te zoeken of na te doen: alles zelf uitgevonden!`,
+    blog_launch_text1: `Het was een zaterdag en ik was al bijna 3 maanden aan het wachten om raketten te lanceren, maar ik vond maar geen goed moment. Tot mijn vader zei: “Kom, we gaan!” Ik viel natuurlijk uit de lucht, maar maakte mij vlug klaar om een van de tofste avonden ooit te beleven.`,
+    blog_launch_text2: `We doen alles geleidelijk: een opbouw om mijn toestel tot het uiterste te drijven. Zo'n opbouw duurt lang, dus we waren daar zeker 4 uur. Maar eens je op een goede en betrouwbare hoeveelheid druk en water komt, krijg je dit als resultaat:`,
+    blog_launch_text3: `Deze lanceerder heb ik de Y-Shooter genoemd, omdat hij vanuit bepaalde hoeken op een Y lijkt. Maar vooral: waarom doe ik dit eigenlijk? 😉 Voor het plezier, en als ik dit kan delen, is het nog leuker.`,
+    blog_launch_note: `Op aanvraag kan ik ook altijd een soort workshop organiseren, zodat jullie deze toffe activiteit eens zelf kunnen doen: <a href="mailto:info@astroraf.be">info@astroraf.be</a>. Maar pas op: ik heb dit getest met volwassenen erbij en op afstand, dus doe dit zeker niet na!`,
+    video_play: `Filmpje afspelen`,
+    video_note: `Het filmpje komt van YouTube. YouTube krijgt pas gegevens van je als je op afspelen klikt.`,
     blog_moon_date: `28 augustus 2026`,
     blog_moon_title: `En dan ook nog een maansverduistering`,
     blog_moon_text: `Voor of na een zonsverduistering is er altijd een maansverduistering, zo'n twee weken ervandaan. We waren toch al zot aan het doen, dus deze deden we er ook nog bij. Om 3 uur 's nachts opstaan, om dan alleen maar wolken te zien...`,
@@ -192,6 +201,7 @@ const translations = {
         <li><strong>Technische/functionele gegevens in je browser:</strong> je taalkeuze en de inhoud van je winkelmandje worden lokaal in je browser bewaard (geen reclame- of trackingcookies); als je inlogt als beheerder, bewaart je browser ook een inlogsessie.</li>
         <li><strong>Berichten over nieuwe albums:</strong> als je je hiervoor inschrijft, bewaren we je e-mailadres en taalkeuze om je een welkomstmail en berichten over nieuwe albums te sturen. Dit gebeurt op basis van je toestemming. Je kan je altijd uitschrijven via de link in de e-mail; je adres wordt dan verwijderd.</li>
         <li><strong>Statistieken en hartjes in de shop:</strong> we tellen per dag hoeveel bezoeken de website krijgt en hoe vaak albums, foto's en artikelen geopend worden. Dat zijn enkel aantallen: we houden niet bij wie dat was en herkennen je niet bij een volgend bezoek. Geef je een artikel een hartje, dan bewaren we daarvoor een anonieme sessie-ID.</li>
+        <li><strong>Filmpjes van YouTube:</strong> een filmpje wordt pas geladen als je op afspelen klikt. Dan maakt je browser verbinding met YouTube (Google), dat daarbij onder meer je IP-adres ontvangt en gegevens in je browser kan bewaren.</li>
       </ul>
 
       <h3>3. Hoe lang bewaren we je gegevens?</h3>
@@ -228,6 +238,15 @@ const translations = {
     blog_youtube_date: `December 31, 2026`,
     blog_youtube_title: `Our YouTube channel`,
     blog_youtube_text: `We wanted to get everything in tip-top shape before the new year, and of course that includes videos of our experiences.`,
+    blog_launch_date: `December 26, 2026`,
+    blog_launch_title: `My first successful launch all by myself`,
+    blog_launch_lead: `Without looking things up or copying anyone: I invented it all myself!`,
+    blog_launch_text1: `It was a Saturday and I had been waiting for almost 3 months to launch rockets, but I just couldn't find a good moment. Until my dad said: “Come on, let's go!” Of course I was completely surprised, but I quickly got ready for one of the coolest evenings ever.`,
+    blog_launch_text2: `We do everything step by step, building up to push my launcher to its limits. That takes a long time, so we were there for at least 4 hours. But once you find a good and reliable amount of pressure and water, this is the result:`,
+    blog_launch_text3: `I named this launcher the Y-Shooter, because from certain angles it looks like a Y. But above all: why do I actually do this? 😉 For fun, and if I can share it, it's even more fun.`,
+    blog_launch_note: `On request, I can also organise a kind of workshop, so you can try this cool activity yourselves: <a href="mailto:info@astroraf.be">info@astroraf.be</a>. But be careful: I tested this with adults present and from a distance, so definitely don't try to copy it!`,
+    video_play: `Play video`,
+    video_note: `This video comes from YouTube. YouTube only receives data from you once you click play.`,
     blog_moon_date: `August 28, 2026`,
     blog_moon_title: `And then a lunar eclipse too`,
     blog_moon_text: `Before or after a solar eclipse there is always a lunar eclipse, about two weeks apart. We were already on a crazy streak, so we added this one too. Getting up at 3 a.m., only to see nothing but clouds...`,
@@ -402,6 +421,7 @@ const translations = {
         <li><strong>Technical/functional data in your browser:</strong> your language choice and the contents of your shopping cart are stored locally in your browser (no advertising or tracking cookies); if you log in as an administrator, your browser also stores a login session.</li>
         <li><strong>Messages about new albums:</strong> if you sign up for these, we keep your e-mail address and language choice to send you a welcome e-mail and messages about new albums. This is based on your consent. You can unsubscribe at any time via the link in the e-mail; your address is then deleted.</li>
         <li><strong>Statistics and likes in the shop:</strong> we count per day how many visits the website gets and how often albums, photos and items are opened. These are numbers only: we do not record who it was and do not recognise you on a next visit. If you like an item, we keep an anonymous session ID for it.</li>
+        <li><strong>YouTube videos:</strong> a video is only loaded once you click play. Your browser then connects to YouTube (Google), which receives your IP address, among other things, and may store data in your browser.</li>
       </ul>
 
       <h3>3. How long do we keep your data?</h3>
@@ -438,6 +458,15 @@ const translations = {
     blog_youtube_date: `31 décembre 2026`,
     blog_youtube_title: `Notre chaîne YouTube`,
     blog_youtube_text: `Nous voulions que tout soit parfaitement en ordre avant la nouvelle année, et les vidéos de nos expériences en font bien sûr partie.`,
+    blog_launch_date: `26 décembre 2026`,
+    blog_launch_title: `Mon premier lancement réussi en toute autonomie`,
+    blog_launch_lead: `Sans rien chercher ni copier : j'ai tout inventé moi-même !`,
+    blog_launch_text1: `C'était un samedi et j'attendais depuis presque 3 mois de pouvoir lancer des fusées, mais je ne trouvais jamais le bon moment. Jusqu'à ce que mon père dise : « Viens, on y va ! » Je ne m'y attendais pas du tout, mais je me suis vite préparé pour vivre l'une des soirées les plus chouettes de ma vie.`,
+    blog_launch_text2: `Nous faisons tout progressivement, pour pousser mon appareil jusqu'à ses limites. Cela prend du temps, nous y sommes donc restés au moins 4 heures. Mais une fois qu'on trouve une quantité de pression et d'eau bonne et fiable, voici le résultat :`,
+    blog_launch_text3: `J'ai appelé ce lanceur le Y-Shooter, parce que, vu sous certains angles, il ressemble à un Y. Mais surtout : pourquoi est-ce que je fais ça ? 😉 Pour le plaisir, et si je peux le partager, c'est encore mieux.`,
+    blog_launch_note: `Sur demande, je peux aussi organiser une sorte d'atelier, pour que vous puissiez essayer vous-mêmes cette chouette activité : <a href="mailto:info@astroraf.be">info@astroraf.be</a>. Mais attention : j'ai testé cela en présence d'adultes et à distance, alors ne le reproduisez surtout pas !`,
+    video_play: `Lire la vidéo`,
+    video_note: `Cette vidéo vient de YouTube. YouTube ne reçoit des données de votre part que lorsque vous cliquez sur lecture.`,
     blog_moon_date: `28 août 2026`,
     blog_moon_title: `Et puis encore une éclipse lunaire`,
     blog_moon_text: `Avant ou après une éclipse solaire, il y a toujours une éclipse lunaire, à environ deux semaines d'écart. Nous étions déjà lancés dans nos folies, alors nous avons ajouté celle-ci aussi. Se lever à 3 heures du matin, pour ne voir que des nuages...`,
@@ -612,6 +641,7 @@ const translations = {
         <li><strong>Données techniques/fonctionnelles dans votre navigateur :</strong> votre choix de langue et le contenu de votre panier sont conservés localement dans votre navigateur (aucun cookie publicitaire ou de suivi) ; si vous vous connectez en tant qu'administrateur, votre navigateur conserve également une session de connexion.</li>
         <li><strong>Messages sur les nouveaux albums :</strong> si vous vous y inscrivez, nous conservons votre adresse e-mail et votre choix de langue afin de vous envoyer un e-mail de bienvenue et des messages sur les nouveaux albums. Ce traitement repose sur votre consentement. Vous pouvez vous désinscrire à tout moment via le lien dans l'e-mail ; votre adresse est alors supprimée.</li>
         <li><strong>Statistiques et « j'aime » dans la boutique :</strong> nous comptons par jour le nombre de visites du site et le nombre d'ouvertures des albums, des photos et des articles. Il s'agit uniquement de nombres : nous n'enregistrons pas de qui il s'agit et ne vous reconnaissons pas lors d'une prochaine visite. Si vous aimez un article, nous conservons pour cela un identifiant de session anonyme.</li>
+        <li><strong>Vidéos YouTube :</strong> une vidéo n'est chargée que lorsque vous cliquez sur lecture. Votre navigateur se connecte alors à YouTube (Google), qui reçoit notamment votre adresse IP et peut conserver des données dans votre navigateur.</li>
       </ul>
 
       <h3>3. Combien de temps conservons-nous vos données ?</h3>
@@ -648,6 +678,15 @@ const translations = {
     blog_youtube_date: `31. Dezember 2026`,
     blog_youtube_title: `Unser YouTube-Kanal`,
     blog_youtube_text: `Wir wollten noch vor dem neuen Jahr alles tipptopp in Ordnung bringen, und dazu gehören natürlich auch Videos von unseren Erlebnissen.`,
+    blog_launch_date: `26. Dezember 2026`,
+    blog_launch_title: `Mein erster erfolgreicher eigenständiger Start`,
+    blog_launch_lead: `Ohne etwas nachzuschlagen oder nachzumachen: alles selbst erfunden!`,
+    blog_launch_text1: `Es war ein Samstag und ich wartete schon fast 3 Monate darauf, Raketen zu starten, aber ich fand einfach keinen guten Moment. Bis mein Vater sagte: „Komm, wir gehen!“ Ich war natürlich völlig überrascht, machte mich aber schnell fertig, um einen der tollsten Abende überhaupt zu erleben.`,
+    blog_launch_text2: `Wir machen alles Schritt für Schritt, um mein Gerät bis ans Äußerste zu bringen. Das dauert lange, also waren wir bestimmt 4 Stunden dort. Aber sobald man eine gute und zuverlässige Menge an Druck und Wasser gefunden hat, bekommt man dieses Ergebnis:`,
+    blog_launch_text3: `Diese Startvorrichtung habe ich Y-Shooter genannt, weil sie aus bestimmten Blickwinkeln wie ein Y aussieht. Aber vor allem: Warum mache ich das eigentlich? 😉 Aus Spaß, und wenn ich das teilen kann, macht es noch mehr Spaß.`,
+    blog_launch_note: `Auf Anfrage kann ich auch gerne eine Art Workshop organisieren, damit ihr diese tolle Aktivität einmal selbst ausprobieren könnt: <a href="mailto:info@astroraf.be">info@astroraf.be</a>. Aber Vorsicht: Ich habe das im Beisein von Erwachsenen und mit Abstand getestet, also macht das auf keinen Fall nach!`,
+    video_play: `Video abspielen`,
+    video_note: `Dieses Video kommt von YouTube. YouTube erhält erst Daten von dir, wenn du auf Abspielen klickst.`,
     blog_moon_date: `28. August 2026`,
     blog_moon_title: `Und dann auch noch eine Mondfinsternis`,
     blog_moon_text: `Vor oder nach einer Sonnenfinsternis gibt es immer eine Mondfinsternis, mit etwa zwei Wochen Abstand. Wir waren sowieso schon verrückt unterwegs, also haben wir diese auch noch mitgenommen. Um 3 Uhr nachts aufstehen, um dann nur Wolken zu sehen...`,
@@ -822,6 +861,7 @@ const translations = {
         <li><strong>Technische/funktionale Daten in deinem Browser:</strong> deine Sprachauswahl und der Inhalt deines Warenkorbs werden lokal in deinem Browser gespeichert (keine Werbe- oder Tracking-Cookies); wenn du dich als Administrator anmeldest, speichert dein Browser zudem eine Anmeldesitzung.</li>
         <li><strong>Nachrichten über neue Alben:</strong> Wenn du dich dafür anmeldest, speichern wir deine E-Mail-Adresse und Sprachauswahl, um dir eine Willkommensmail und Nachrichten über neue Alben zu senden. Dies erfolgt auf Grundlage deiner Einwilligung. Du kannst dich jederzeit über den Link in der E-Mail abmelden; deine Adresse wird dann gelöscht.</li>
         <li><strong>Statistiken und Herzen im Shop:</strong> Wir zählen pro Tag, wie viele Besuche die Website erhält und wie oft Alben, Fotos und Artikel geöffnet werden. Das sind reine Zahlen: Wir erfassen nicht, wer das war, und erkennen dich bei einem nächsten Besuch nicht wieder. Gibst du einem Artikel ein Herz, speichern wir dafür eine anonyme Sitzungs-ID.</li>
+        <li><strong>YouTube-Videos:</strong> Ein Video wird erst geladen, wenn du auf Abspielen klickst. Dein Browser verbindet sich dann mit YouTube (Google), das dabei unter anderem deine IP-Adresse erhält und Daten in deinem Browser speichern kann.</li>
       </ul>
 
       <h3>3. Wie lange speichern wir deine Daten?</h3>

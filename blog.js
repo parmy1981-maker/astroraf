@@ -16,6 +16,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Filmpjes van YouTube worden pas geladen na een klik, zodat YouTube niets te
+  // weten komt van wie enkel leest. Zonder JavaScript is het een gewone link.
+  document.querySelectorAll('.blog-video').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const player = document.createElement('iframe');
+      player.className = 'blog-video';
+      player.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0`;
+      player.title = link.closest('.blog-entry').querySelector('.blog-title').textContent;
+      player.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+      player.allowFullscreen = true;
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      link.replaceWith(player);
+      player.focus();
+    });
+  });
+
   // Kiezen op jaar en maand, telkens één of meer. De knoppen komen uit de
   // verhalen zelf, dus een nieuw verhaal komt er vanzelf bij en je kan nooit op
   // een lege pagina uitkomen. Niets gekozen = alles tonen.
