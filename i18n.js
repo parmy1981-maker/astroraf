@@ -117,6 +117,7 @@ const translations = {
     donation_special_name: `Bedankt, {name}!`,
     donation_special_text: `Deze show is speciaal voor jou. Dankzij jouw {amount} vliegt de raket weer verder.`,
     donation_special_next: `Kijk hoe ver de raket vliegt`,
+    donation_show_again: `🎆 Bekijk mijn show opnieuw`,
     back_to_shop: `Terug naar shop`,
     poster_material_label: `Materiaal`,
     poster_material_mat: `Mat`,
@@ -227,7 +228,7 @@ const translations = {
       <h3>2. Welke gegevens verzamelen we en waarom?</h3>
       <ul>
         <li><strong>Bestellingen:</strong> naam, e-mailadres, adres en bestelinhoud, om je bestelling te kunnen verwerken, leveren en opvolgen. Deze gegevens worden gedeeld met onze betaalpartner Mollie (betalingsverwerking) en, waar nodig, met de postdienst/koerier die je bestelling levert.</li>
-        <li><strong>Donaties:</strong> we bewaren enkel het bedrag, het tijdstip en het betalingsnummer. De betaling zelf verloopt via Mollie.</li>
+        <li><strong>Donaties:</strong> we bewaren enkel het bedrag, het tijdstip en het betalingsnummer. De betaling zelf verloopt via Mollie. De voornaam voor je bedankshow blijft enkel in je eigen browser bewaard en wordt niet bij de donatie opgeslagen.</li>
         <li><strong>Likes op foto's:</strong> om misbruik tegen te gaan (bv. automatisch massaal liken), houden we per like een anonieme sessie-ID, je IP-adres en je land bij. Dit gebeurt op basis van ons gerechtvaardigd belang om de werking van de website te beschermen; we gebruiken dit niet voor profilering of reclame.</li>
         <li><strong>Toegangsaanvragen tot het beheerpaneel:</strong> naam, e-mailadres en eventueel bericht, enkel om jouw aanvraag te kunnen beoordelen en beantwoorden.</li>
         <li><strong>Technische/functionele gegevens in je browser:</strong> je taalkeuze en de inhoud van je winkelmandje worden lokaal in je browser bewaard (geen reclame- of trackingcookies); als je inlogt als beheerder, bewaart je browser ook een inlogsessie.</li>
@@ -366,6 +367,7 @@ const translations = {
     donation_special_name: `Thank you, {name}!`,
     donation_special_text: `This show is just for you. Thanks to your {amount}, the rocket is flying further again.`,
     donation_special_next: `See how far the rocket flies`,
+    donation_show_again: `🎆 Watch my show again`,
     back_to_shop: `Back to shop`,
     poster_material_label: `Material`,
     poster_material_mat: `Matte`,
@@ -479,7 +481,7 @@ const translations = {
       <h3>2. What data do we collect and why?</h3>
       <ul>
         <li><strong>Orders:</strong> name, e-mail address, delivery address and order contents, to process, deliver and follow up your order. This data is shared with our payment partner Mollie (payment processing) and, where needed, with the postal service/courier delivering your order.</li>
-        <li><strong>Donations:</strong> we only keep the amount, the time and the payment number. The payment itself is handled by Mollie.</li>
+        <li><strong>Donations:</strong> we only keep the amount, the time and the payment number. The payment itself is handled by Mollie. The first name for your thank-you show is only kept in your own browser and is not stored with the donation.</li>
         <li><strong>Likes on photos:</strong> to prevent abuse (e.g. automated mass liking), we keep an anonymous session ID, your IP address and your country for each like. This is based on our legitimate interest in protecting the website's operation; we do not use this for profiling or advertising.</li>
         <li><strong>Access requests for the admin panel:</strong> name, e-mail address and an optional message, solely to review and respond to your request.</li>
         <li><strong>Technical/functional data in your browser:</strong> your language choice and the contents of your shopping cart are stored locally in your browser (no advertising or tracking cookies); if you log in as an administrator, your browser also stores a login session.</li>
@@ -621,6 +623,7 @@ const translations = {
     donation_special_name: `Merci, {name} !`,
     donation_special_text: `Ce spectacle est rien que pour vous. Grâce à vos {amount}, la fusée vole encore plus loin.`,
     donation_special_next: `Voir jusqu'où vole la fusée`,
+    donation_show_again: `🎆 Revoir mon spectacle`,
     back_to_shop: `Retour à la boutique`,
     poster_material_label: `Matériau`,
     poster_material_mat: `Mat`,
@@ -731,7 +734,7 @@ const translations = {
       <h3>2. Quelles données collectons-nous et pourquoi ?</h3>
       <ul>
         <li><strong>Commandes :</strong> nom, adresse e-mail, adresse de livraison et contenu de la commande, afin de traiter, livrer et suivre votre commande. Ces données sont partagées avec notre partenaire de paiement Mollie (traitement des paiements) et, si nécessaire, avec le service postal/transporteur qui livre votre commande.</li>
-        <li><strong>Dons :</strong> nous conservons uniquement le montant, le moment et le numéro de paiement. Le paiement lui-même passe par Mollie.</li>
+        <li><strong>Dons :</strong> nous conservons uniquement le montant, le moment et le numéro de paiement. Le paiement lui-même passe par Mollie. Le prénom affiché dans votre spectacle de remerciement reste uniquement dans votre propre navigateur et n'est pas enregistré avec le don.</li>
         <li><strong>« J'aime » sur les photos :</strong> afin d'éviter les abus (par ex. des « j'aime » automatisés en masse), nous conservons, pour chaque « j'aime », un identifiant de session anonyme, votre adresse IP et votre pays. Ce traitement repose sur notre intérêt légitime à protéger le bon fonctionnement du site ; nous ne l'utilisons pas à des fins de profilage ou de publicité.</li>
         <li><strong>Demandes d'accès au panneau de gestion :</strong> nom, adresse e-mail et message facultatif, uniquement afin d'examiner et de répondre à votre demande.</li>
         <li><strong>Données techniques/fonctionnelles dans votre navigateur :</strong> votre choix de langue et le contenu de votre panier sont conservés localement dans votre navigateur (aucun cookie publicitaire ou de suivi) ; si vous vous connectez en tant qu'administrateur, votre navigateur conserve également une session de connexion.</li>
@@ -873,6 +876,7 @@ const translations = {
     donation_special_name: `Danke, {name}!`,
     donation_special_text: `Diese Show ist nur für dich. Dank deiner {amount} fliegt die Rakete wieder weiter.`,
     donation_special_next: `Schau, wie weit die Rakete fliegt`,
+    donation_show_again: `🎆 Meine Show noch einmal ansehen`,
     back_to_shop: `Zurück zum Shop`,
     poster_material_label: `Material`,
     poster_material_mat: `Matt`,
@@ -983,7 +987,7 @@ const translations = {
       <h3>2. Welche Daten erfassen wir und warum?</h3>
       <ul>
         <li><strong>Bestellungen:</strong> Name, E-Mail-Adresse, Lieferadresse und Bestellinhalt, um deine Bestellung zu verarbeiten, zu liefern und nachzuverfolgen. Diese Daten werden mit unserem Zahlungsdienstleister Mollie (Zahlungsabwicklung) und, falls nötig, mit dem Post-/Zustelldienst geteilt, der deine Bestellung liefert.</li>
-        <li><strong>Spenden:</strong> Wir speichern nur den Betrag, den Zeitpunkt und die Zahlungsnummer. Die Zahlung selbst läuft über Mollie.</li>
+        <li><strong>Spenden:</strong> Wir speichern nur den Betrag, den Zeitpunkt und die Zahlungsnummer. Die Zahlung selbst läuft über Mollie. Der Vorname für deine Dankeschön-Show bleibt nur in deinem eigenen Browser gespeichert und wird nicht mit der Spende gespeichert.</li>
         <li><strong>„Gefällt mir“ bei Fotos:</strong> Um Missbrauch zu verhindern (z. B. automatisiertes Massen-Liken), speichern wir pro Like eine anonyme Sitzungs-ID, deine IP-Adresse und dein Land. Dies erfolgt auf Grundlage unseres berechtigten Interesses, den Betrieb der Website zu schützen; wir nutzen dies nicht zu Profiling- oder Werbezwecken.</li>
         <li><strong>Zugangsanfragen für das Verwaltungspanel:</strong> Name, E-Mail-Adresse und optionale Nachricht, ausschließlich um deine Anfrage zu prüfen und zu beantworten.</li>
         <li><strong>Technische/funktionale Daten in deinem Browser:</strong> deine Sprachauswahl und der Inhalt deines Warenkorbs werden lokal in deinem Browser gespeichert (keine Werbe- oder Tracking-Cookies); wenn du dich als Administrator anmeldest, speichert dein Browser zudem eine Anmeldesitzung.</li>

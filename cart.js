@@ -187,7 +187,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return true;
   }
 
-  window.astrorafCart = { add: addToCart, addDonation, render: renderCart };
+  function removeDonation() {
+    saveCart(loadCart().filter((item) => !isDonation(item)));
+    renderCart();
+  }
+
+  window.astrorafCart = { add: addToCart, addDonation, removeDonation };
 
   function changeQty(id, delta) {
     let cart = loadCart();
@@ -313,9 +318,9 @@ document.addEventListener('DOMContentLoaded', () => {
     checkoutStatusMessage.classList.toggle('is-error', Boolean(message) && isError);
   }
 
-  // Onthoudt in deze browser dat er na de betaling een show hoort (zie donation.js).
-  function rememberShow(name, order) {
-    sessionStorage.setItem('astroraf-donation-show', JSON.stringify({ name, order }));
+  // Onthoudt in deze browser de voornaam voor de show na de betaling (zie donation.js).
+  function rememberShow(name) {
+    sessionStorage.setItem('astroraf-donation-show', JSON.stringify({ name }));
   }
 
   // Enkel een donatie: dan zijn naam en adres niet nodig en gaan we meteen betalen.
@@ -329,7 +334,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error);
-      rememberShow('', false);
       window.location.href = body.checkoutUrl;
     } catch (err) {
       console.error('AstroRaf: donatie starten mislukt', err);
@@ -406,7 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const body = await res.json();
         if (!res.ok || !body.checkoutUrl) throw new Error(body.error || 'onbekende fout');
-        if (donationCents(cart)) rememberShow(customer.name.trim().split(/\s+/)[0].slice(0, 14), true);
+        if (donationCents(cart)) rememberShow(customer.name.trim().split(/\s+/)[0].slice(0, 14));
         window.location.href = body.checkoutUrl;
       } catch (err) {
         console.error('AstroRaf: betaling starten mislukt', err);

@@ -53,5 +53,54 @@ $$;
 revoke all on function public.get_donation_progress() from public;
 grant execute on function public.get_donation_progress() to anon, authenticated;
 
--- Controle: dit moet {"goal_cents": 15000, "total_cents": 0} tonen.
+-- 4. De vooruitgang is definitief. Een betaalde donatie kan nooit gewist of
+-- aangepast worden, ook niet per ongeluk in Supabase zelf. En zodra er één echte
+-- donatie betaald is, ligt het doel vast: anders zou de raket kunnen terugvallen.
+create or replace function public.protect_paid_donations()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if tg_op = 'TRUNCATE' then
+    raise exception 'Donaties kunnen niet gewist worden.';
+  end if;
+  if old.status = 'paid' and not old.is_test then
+    if tg_op = 'DELETE' then
+      raise exception 'Een betaalde donatie kan niet gewist worden.';
+    end if;
+    if (new.id, new.status, new.amount_cents, new.is_test) is distinct from (old.id, old.status, old.amount_cents, old.is_test) then
+      raise exception 'Een betaalde donatie kan niet aangepast worden.';
+    end if;
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end;
+$$;
+drop trigger if exists protect_paid_donations on public.shop_donations;
+create trigger protect_paid_donations before update or delete on public.shop_donations
+  for each row execute function public.protect_paid_donations();
+drop trigger if exists protect_all_donations on public.shop_donations;
+create trigger protect_all_donations before truncate on public.shop_donations
+  for each statement execute function public.protect_paid_donations();
+
+-- security definer: wie het doel aanpast, mag zelf de donaties niet lezen.
+create or replace function public.lock_donation_goal()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.goal_cents <> old.goal_cents and exists (select 1 from shop_donations where status = 'paid' and not is_test) then
+    raise exception 'Het doel ligt vast sinds de eerste donatie.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists lock_donation_goal on public.donation_goal;
+create trigger lock_donation_goal before update on public.donation_goal
+  for each row execute function public.lock_donation_goal();
+
+-- Controle: dit moet {"goal_cents": 15000, "total_cents": 0} tonen
+-- (of een hoger totaal als er al donaties zijn).
 select public.get_donation_progress() as stand;

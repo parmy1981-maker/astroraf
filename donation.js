@@ -28,8 +28,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const { WIDTH: PLACE_WIDTH, COUNT: PLACE_COUNT, drawPlace } = window.astrorafWorld;
   // Meteen lezen: cart.js haalt de bestelling straks uit het adres.
-  const returnId = new URLSearchParams(window.location.search).get('donation');
+  const returnParams = new URLSearchParams(window.location.search);
+  const returnId = returnParams.get('donation');
   const SEEN_KEY = 'astroraf-donation-seen';
+  // De show is enkel voor de koper: ze staat alleen in de browser waarin betaald
+  // werd, en pas nadat de server de betaling bevestigd heeft.
+  const PENDING_KEY = 'astroraf-donation-pending'; // betaling die nog bevestigd moet worden
+  const SHOW_KEY = 'astroraf-my-show'; // de laatste show van deze koper
+  const againBtn = document.getElementById('donationShowAgain');
+  const read = (key) => JSON.parse(localStorage.getItem(key) || 'null');
   const isTestSite = window.location.hostname.endsWith('.vercel.app');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -335,29 +342,35 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Terug van Mollie: wachten tot de betaling bevestigd is en dan vliegen.
-  async function handleReturn(id) {
-    history.replaceState(null, '', window.location.pathname);
+  // Terug van Mollie: onthouden welke betaling van deze koper is.
+  function rememberReturn(id) {
+    const saved = JSON.parse(sessionStorage.getItem('astroraf-donation-show') || 'null');
+    sessionStorage.removeItem('astroraf-donation-show');
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ id, name: saved?.name || '', order: returnParams.has('order') }));
+    // Bij een bestelling leest en wist cart.js het adres zelf.
+    if (!returnParams.has('order')) history.replaceState(null, '', window.location.pathname);
+  }
+
+  async function fetchDonation(id) {
+    const res = await fetch(`/api/checkout/donation?id=${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    return res.json();
+  }
+
+  // Wachten tot de betaling bevestigd is, en dan de show en de vlucht.
+  async function handleReturn(pending) {
     rest(totalCents);
     card.scrollIntoView({ block: 'center' });
     setStatus('donation_confirming');
     const deadline = Date.now() + 20000;
     while (Date.now() < deadline) {
-      const res = await fetch(`/api/checkout/donation?id=${encodeURIComponent(id)}`);
-      if (!res.ok) throw new Error(`status ${res.status}`);
-      const donation = await res.json();
+      const donation = await fetchDonation(pending.id);
       if (donation.status === 'paid') {
-        await loadProgress();
-        // Een testbetaling telt niet mee in de echte stand, maar vliegt wel.
-        const before = donation.is_test ? totalCents : totalCents - donation.amount_cents;
-        rest(before);
-        setStatus('donation_thanks');
-        await showThanks(id, donation.amount_cents);
-        await fly(before, before + donation.amount_cents, true);
-        localStorage.setItem(SEEN_KEY, totalCents);
+        await celebrate(pending, donation);
         return;
       }
       if (['failed', 'canceled', 'expired'].includes(donation.status)) {
+        localStorage.removeItem(PENDING_KEY);
         setStatus('donation_failed');
         return;
       }
@@ -366,24 +379,49 @@ document.addEventListener('DOMContentLoaded', async () => {
     setStatus('donation_pending');
   }
 
-  // Na een aankoop met een donatie erbij: een show met de voornaam, die enkel
-  // in de browser van de bezoeker zelf bewaard werd (zie cart.js).
-  function showThanks(id, cents) {
-    const saved = JSON.parse(sessionStorage.getItem('astroraf-donation-show') || 'null');
-    sessionStorage.removeItem('astroraf-donation-show');
-    if (!saved) return Promise.resolve();
-    localStorage.setItem('astroraf-cart', JSON.stringify(JSON.parse(localStorage.getItem('astroraf-cart') || '[]').filter((item) => item.type !== 'donation')));
-    window.astrorafCart.render();
-    const orderModal = document.getElementById('shopOrderStatusModal');
-    if (saved.order) orderModal.hidden = true;
-    document.getElementById('donationThanksTitle').textContent = saved.name ? t('donation_special_name').replace('{name}', saved.name) : t('donation_special_title');
+  async function celebrate(pending, donation) {
+    await loadProgress();
+    // Een testbetaling telt niet mee in de echte stand, maar vliegt wel.
+    const from = donation.is_test ? totalCents : totalCents - donation.amount_cents;
+    const show = { id: pending.id, name: pending.name, cents: donation.amount_cents, from };
+    localStorage.setItem(SHOW_KEY, JSON.stringify(show));
+    localStorage.removeItem(PENDING_KEY);
+    againBtn.hidden = false;
+    if (pending.order) document.getElementById('shopOrderStatusModal').hidden = true;
+    window.astrorafCart.removeDonation();
+    rest(from);
+    setStatus('donation_thanks');
+    await playShow(show, pending.order);
+    localStorage.setItem(SEEN_KEY, totalCents);
+  }
+
+  // De show, en daarna het stukje dat de raket dankzij deze koper vloog.
+  async function playShow(show, isOrder) {
+    await showThanks(show, isOrder);
+    await fly(show.from, show.from + show.cents, true);
+  }
+
+  againBtn.addEventListener('click', async () => {
+    againBtn.disabled = true;
+    const show = read(SHOW_KEY);
+    await playShow(show, false);
+    againBtn.disabled = false;
+    // Terug naar waar de raket nu echt is, tenzij er intussen iets anders vliegt.
+    const current = flight;
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    if (current === flight) rest(totalCents);
+  });
+
+  // Vuurwerk over het hele scherm, met de voornaam als die ingevuld werd.
+  function showThanks({ id, name, cents }, isOrder) {
+    document.getElementById('donationThanksTitle').textContent = name ? t('donation_special_name').replace('{name}', name) : t('donation_special_title');
     document.getElementById('donationThanksText').textContent = t('donation_special_text').replace('{amount}', euro(cents));
-    document.getElementById('donationThanksOrder').textContent = saved.order ? t('checkout_order_success') : '';
+    document.getElementById('donationThanksOrder').textContent = isOrder ? t('checkout_order_success') : '';
     thanks.hidden = false;
     const stop = window.astrorafShow.thankYou({
       canvas: document.getElementById('donationThanksCanvas'),
       image: tiltBox.querySelector('img'),
-      word: (saved.name || t('donation_special_word')).toUpperCase(),
+      word: (name || t('donation_special_word')).toUpperCase(),
       seed: parseInt(id.slice(0, 7), 16) || 1,
       calm,
       withSound: true,
@@ -460,7 +498,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function showGoalButton() {
     const { data: { session } } = await accountSupabase.auth.getSession();
-    if (!session || session.user.is_anonymous || !session.user.email) return;
+    // Na de eerste donatie ligt het doel vast (zie 0030_donations.sql).
+    if (totalCents > 0 || !session || session.user.is_anonymous || !session.user.email) return;
     const { data } = await accountSupabase.rpc('can_edit_shop');
     editBtn.hidden = !window.astrorafCanEditHere(Boolean(data));
   }
@@ -500,9 +539,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     add('Test: tot het volgende doel', () => fly(shownCents, (Math.floor(shownCents / goalCents) + 1) * goalCents, true));
     add('Test: alle plaatsen tonen', () => { flight += 1; rest((PLACE_COUNT + 2) * goalCents); });
     add('Test: opnieuw', () => { flight += 1; rest(0); });
-    add('Test: bedankje na aankoop', async () => {
-      sessionStorage.setItem('astroraf-donation-show', JSON.stringify({ name: window.prompt('Voornaam van de klant?', 'Raf') || '', order: true }));
-      await showThanks(Math.random().toString(16).slice(2).padEnd(7, '1'), 1000);
+    add('Test: show na betaling', async () => {
+      const show = { id: Math.random().toString(16).slice(2).padEnd(7, '1'), name: window.prompt('Voornaam van de klant? (leeg = zonder naam)', 'Raf') || '', cents: 1000, from: shownCents };
+      localStorage.setItem(SHOW_KEY, JSON.stringify(show));
+      againBtn.hidden = false;
+      await playShow(show, false);
     });
     add('Test: getekend of pixels', () => setStyle(farm === window.astrorafFarm ? window.astrorafPixelFarm : window.astrorafFarm));
     card.append(row);
@@ -558,6 +599,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ---------- Start ----------
 
+  if (returnId) rememberReturn(returnId);
   if (isTestSite) buildTestButtons();
   try {
     await loadProgress();
@@ -576,18 +618,33 @@ document.addEventListener('DOMContentLoaded', async () => {
   }).observe(scene);
   showGoalButton().catch((err) => console.error('AstroRaf: recht op de shop nakijken mislukt', err));
 
+  againBtn.hidden = !read(SHOW_KEY);
+  const pending = read(PENDING_KEY);
   if (returnId) {
-    handleReturn(returnId).catch((err) => {
+    handleReturn(pending).catch((err) => {
       console.error('AstroRaf: donatie bevestigen mislukt', err);
       setStatus('donation_pending');
     });
     return;
+  }
+  // Werd een betaling pas later bevestigd, dan krijgt de koper de show nu.
+  if (pending) {
+    try {
+      const donation = await fetchDonation(pending.id);
+      if (donation.status === 'paid') {
+        await celebrate({ ...pending, order: false }, donation);
+        return;
+      }
+      if (['failed', 'canceled', 'expired'].includes(donation.status)) localStorage.removeItem(PENDING_KEY);
+    } catch (err) {
+      console.error('AstroRaf: eerdere donatie nakijken mislukt', err);
+    }
   }
 
   // De raket vertrekt van waar deze bezoeker haar de vorige keer zag.
   const seen = Math.min(Number(localStorage.getItem(SEEN_KEY)) || 0, totalCents);
   rest(seen);
   await whenVisible();
-  if (shownCents === seen) await fly(seen, totalCents);
+  if (flight === 0) await fly(seen, totalCents);
   localStorage.setItem(SEEN_KEY, totalCents);
 });

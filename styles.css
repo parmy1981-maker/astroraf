@@ -2417,6 +2417,8 @@ a.blog-video:hover { border-color: var(--accent); }
 .donation-controls { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
 .donation-controls button { width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: rgba(5, 6, 15, 0.55); color: #fff; font-size: 1.05rem; line-height: 1; cursor: pointer; }
 .cart-item img.is-whole, .checkout-summary-item img.is-whole { object-fit: contain; }
+.donation-again { margin-top: 1rem; }
+.donation-again[hidden] { display: none; }
 .donation-choice { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
 .donation-form .donation-to-cart { border: 1px solid var(--accent); background: transparent; color: var(--accent); }
 .donation-thanks { position: fixed; inset: 0; z-index: 1200; overflow: hidden; background: #070720; }
