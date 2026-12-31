@@ -2294,6 +2294,12 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* ---------- Blog (tijdlijn, nieuwste bovenaan) ---------- */
 .blog-intro { max-width: 560px; margin: 1.5rem auto 0; color: var(--text-dim); line-height: 1.6; text-wrap: balance; }
+/* Volgende projecten, genummerd in de volgorde waarin ze komen */
+.blog-projects { max-width: 860px; margin: 2.5rem auto 0; text-align: left; }
+.blog-projects-title { margin: 0 0 1rem; font-size: 1.3rem; color: var(--text); }
+.blog-projects-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: project; }
+.blog-projects-list li { counter-increment: project; }
+.blog-projects-list .blog-title::before { content: counter(project) ". "; color: var(--accent); }
 .blog-filter { display: grid; gap: 0.75rem; max-width: 860px; margin: 1.75rem auto 0; color: var(--text-dim); font-size: 0.9rem; }
 .blog-filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
 .blog-filter-row[hidden] { display: none; }
