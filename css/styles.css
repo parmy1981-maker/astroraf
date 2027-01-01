@@ -2420,11 +2420,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 .blog-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .blog-photo-whole { aspect-ratio: auto; }
 .blog-photo-upper { object-position: 50% 35%; }
-/* Staande foto: op een breed scherm naast de tekst, op een gsm erboven */
+/* Staande foto: op een breed scherm rechts, met de tekst errond; op een gsm erboven */
 @media (min-width: 641px) {
-  .blog-card-side { display: grid; grid-template-columns: 1fr 38%; align-items: start; }
-  .blog-card-side .blog-photo { grid-column: 2; }
-  .blog-card-side .blog-body { grid-column: 1; grid-row: 1; }
+  .blog-card-side .blog-photo { float: right; width: 43%; margin: 0 0 1rem 1.4rem; border-bottom-left-radius: 14px; }
 }
 .blog-body { padding: 1.1rem 1.4rem 1.3rem; }
 .blog-title { margin: 0 0 0.5rem; font-size: 1.2rem; line-height: 1.35; }
