@@ -451,6 +451,11 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 }
 
 .checkout-submit:hover { opacity: 0.85; }
+.checkout-submit:active { transform: scale(0.98); }
+.checkout-submit.is-busy { display: flex; align-items: center; justify-content: center; gap: 0.6rem; background: transparent; color: var(--accent); opacity: 1; cursor: progress; }
+.checkout-submit.is-busy::before { content: ""; flex: none; width: 1.1em; height: 1.1em; box-sizing: border-box; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: checkout-busy 0.8s linear infinite; }
+@keyframes checkout-busy { to { transform: rotate(360deg); } }
+.checkout-message.is-error { margin: 0 0 1rem; padding: 0.7rem 1rem; border: 1px solid #ff5d7a; border-radius: 10px; background: rgba(255, 93, 122, 0.12); }
 
 .checkout-form-note {
   margin: 0.75rem 0 0;

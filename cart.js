@@ -317,6 +317,17 @@ document.addEventListener('DOMContentLoaded', () => {
     checkoutStatusMessage.hidden = !message;
     checkoutStatusMessage.textContent = message || '';
     checkoutStatusMessage.classList.toggle('is-error', Boolean(message) && isError);
+    // De melding staat onder de titel: daarheen scrollen als je onderaan op de knop klikte.
+    if (message) checkoutStatusMessage.closest('.modal-panel').scrollTop = 0;
+  }
+
+  // Het starten van een betaling duurt even: toon meteen dat de klik gelukt is.
+  function setPaying(paying) {
+    checkoutSubmitBtn.disabled = paying || !selectedMethod;
+    checkoutSubmitBtn.classList.toggle('is-busy', paying);
+    checkoutSubmitBtn.setAttribute('aria-busy', String(paying));
+    checkoutSubmitBtn.dataset.i18n = paying ? 'checkout_busy' : 'checkout_submit';
+    checkoutSubmitBtn.textContent = t(checkoutSubmitBtn.dataset.i18n);
   }
 
   // Onthoudt in deze browser de voornaam voor de show na de betaling (zie donation.js).
@@ -403,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
         productId, fieldId, material, qty, acceptedSurchargeFieldIds: acceptedSurchargeFieldIds || [],
       }));
 
-      checkoutSubmitBtn.disabled = true;
+      setPaying(true);
       showCheckoutStatus('');
 
       try {
@@ -421,12 +432,12 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (err) {
         console.error('AstroRaf: betaling starten mislukt', err);
         showCheckoutStatus(failText(err));
-        checkoutSubmitBtn.disabled = false;
+        setPaying(false);
       }
     });
     // Wie bij Mollie op "terug" drukt, kan de knop opnieuw gebruiken.
     window.addEventListener('pageshow', (e) => {
-      if (e.persisted) checkoutSubmitBtn.disabled = !selectedMethod;
+      if (e.persisted) setPaying(false);
     });
   }
 
