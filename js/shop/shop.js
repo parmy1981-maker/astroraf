@@ -37,7 +37,7 @@ const supabaseClient = supabase.createClient(
 
   let categories = [];
   let productsByCategory = {};
-  let preorderIds = new Set(); // artikels met het label "Komt binnenkort"
+  let preorderIds = new Set(); // artikels met het label "Nog niet beschikbaar"
   let preorderReady = false; // bestaat de kolom preorder al in de database?
   let currentProduct = null;
   let currentCategory = null;
@@ -309,7 +309,8 @@ const supabaseClient = supabase.createClient(
   // ========== 4. Gegevens ophalen ==========
 
   // Haalt op welke artikels in pre-order staan. Apart van de rest, zodat de
-  // shop gewoon blijft werken als SQL 31 nog niet uitgevoerd is.
+  // shop gewoon blijft werken als SQL 31 nog niet uitgevoerd is (dan staan
+  // alle T-shirts in pre-order, zie loadData).
   async function loadPreorders() {
     const { data, error } = await supabaseClient.from('shop_products').select('id').eq('preorder', true);
     preorderReady = !error;
@@ -351,6 +352,9 @@ const supabaseClient = supabase.createClient(
     (prodRows || []).forEach((product) => {
       if (!productsByCategory[product.category_id]) productsByCategory[product.category_id] = [];
       productsByCategory[product.category_id].push(product);
+      // Zonder SQL 31 is er nog geen vinkje: herken de T-shirts aan hun naam.
+      const category = categories.find((c) => c.id === product.category_id);
+      if (!preorderReady && /t[- ]?shirt/i.test(`${product.title_nl} ${category?.name_nl}`)) preorderIds.add(product.id);
     });
 
     (fieldRows || []).forEach((field) => {
@@ -1138,7 +1142,7 @@ const supabaseClient = supabase.createClient(
       textInputs[key] = input;
     });
 
-    // Vinkje "Komt binnenkort / pre-order"
+    // Vinkje "Nog niet beschikbaar / pre-order"
     const preorderInput = document.createElement('input');
     preorderInput.type = 'checkbox';
     preorderInput.checked = isEdit && preorderIds.has(product.id);
@@ -1147,8 +1151,8 @@ const supabaseClient = supabase.createClient(
     preorderField.className = 'form-field shop-mandatory-field';
     const preorderSpan = document.createElement('span');
     preorderSpan.textContent = preorderReady
-      ? 'Komt binnenkort (pre-order): klanten zien een label en kunnen al bestellen'
-      : 'Komt binnenkort (pre-order): voer eerst SQL 31 uit in Supabase';
+      ? 'Nog niet beschikbaar (pre-order): klanten zien een label en kunnen al bestellen'
+      : 'Nog niet beschikbaar (pre-order): staat automatisch aan bij T-shirts. Voer SQL 31 uit in Supabase om dit zelf te kiezen';
     preorderField.append(preorderInput, preorderSpan);
     form.appendChild(preorderField);
 
