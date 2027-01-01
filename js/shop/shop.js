@@ -733,7 +733,7 @@ const supabaseClient = supabase.createClient(
       if (!field.mandatory) {
         checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
-        checkbox.checked = true;
+        // Standaard uit: de klant kiest zelf of hij deze kost erbij wil.
         checkbox.addEventListener('change', updateDetailTotal);
         labelWrap.appendChild(checkbox);
       }

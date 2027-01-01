@@ -52,7 +52,7 @@ const translations = {
     blog_sun_more: `De campinggroep, &ldquo;De Bende&rdquo;, is van België naar Spanje gereden. We hebben één dag voorbereid op de zonsverduistering.`,
     blog_telescope_date: `26 juli 2025`,
     blog_telescope_title: `Een eigen telescoop`,
-    blog_telescope_text: `Mijn ouders zagen dat ik meer en meer geïnteresseerd was in astronomie en alles errond. Daarom zeiden ze de dag vooraf dat ik samen met hen een telescoop mocht kiezen! Daarvoor zijn we helemaal naar de andere kant van ons kleine landje gereden, speciaal voor mij. Super lief dus ❤️`,
+    blog_telescope_text: `Mijn ouders zagen dat ik meer en meer geïnteresseerd was in astronomie en alles errond. Daarom zeiden ze de dag vooraf dat ik samen met hen een telescoop mocht kiezen! Daarvoor zijn we helemaal naar de andere kant van ons kleine landje gereden, speciaal voor mij. Superlief dus ❤️`,
     blog_telescope_more1: `We hebben onze telescoop gekocht bij Astroshop. De meneer die ons uitleg gaf, stelde drie types voor: eentje waar je je gsm op kon steken, een gewone en een uitgebreide. Die laatste was moeilijker, want het was een Newton die met de as van de aarde meebeweegt.`,
     blog_telescope_more2: `Mijn vader en moeder gingen naar die met de gsm, maar ik was zo gefascineerd door die Newton, met al die speciale dingen errond. Die wilde ik! De meneer aan de balie zei dat het een uitdaging zou worden met zo'n toestel. En JA, dat was het ;)`,
     alt_blog_own_telescope: `Mijn telescoop: een zwart-witte Newton op een statief`,
@@ -172,11 +172,11 @@ const translations = {
     back_to_albums: `Terug naar albums`,
     footer_terms: `Algemene voorwaarden`,
     footer_privacy: `Privacybeleid`,
-    footer_colophon: `Wouter Parmentier &middot; Oude bosweg 2, 8920 Poelkapelle, België &middot; BTW BE0723668993`,
+    footer_colophon: `Wouter Parmentier &middot; Oude Bosweg 2, 8920 Poelkapelle, België &middot; BTW BE0723668993`,
     terms_title: `Algemene voorwaarden`,
     terms_content: `
       <h3>1. Wie zijn wij?</h3>
-      <p>Deze webshop (astroraf.be) wordt uitgebaat door Wouter Parmentier, Oude bosweg 2, 8920 Poelkapelle, België, ondernemingsnummer/BTW BE0723668993. Je kan ons bereiken via <a href="mailto:info@astroraf.be">info@astroraf.be</a>.</p>
+      <p>Deze webshop (astroraf.be) wordt uitgebaat door Wouter Parmentier, Oude Bosweg 2, 8920 Poelkapelle, België, ondernemingsnummer/BTW BE0723668993. Je kan ons bereiken via <a href="mailto:info@astroraf.be">info@astroraf.be</a>.</p>
 
       <h3>2. Toepassingsgebied</h3>
       <p>Deze algemene voorwaarden zijn van toepassing op elke bestelling die je via astroraf.be plaatst. Door een bestelling te plaatsen, aanvaard je deze voorwaarden.</p>
@@ -200,7 +200,7 @@ const translations = {
       <p>Voor artikelen die we speciaal volgens jouw bestelling laten afdrukken of vervaardigen ("op bestelling gemaakt"), geldt het herroepingsrecht niet: dergelijke goederen zijn immers op maat van jou gemaakt en kunnen niet opnieuw verkocht worden (artikel VI.53, 3° Wetboek van Economisch Recht).</p>
       <p>Voor artikelen die we reeds in voorraad hebben en die niet specifiek voor jou gemaakt worden, heb je als consument het recht om binnen 14 kalenderdagen na ontvangst de overeenkomst zonder opgave van reden te herroepen. Je brengt ons hiervan op de hoogte via <a href="mailto:info@astroraf.be">info@astroraf.be</a>; de kosten en het risico van de terugzending zijn voor jouw rekening, en je ontvangt het aankoopbedrag terug zodra we het artikel in goede staat hebben terugontvangen.</p>
       <p>Weet je niet zeker of jouw bestelling op maat gemaakt werd of uit voorraad kwam? Neem gerust contact met ons op via <a href="mailto:info@astroraf.be">info@astroraf.be</a>, dan bekijken we dit samen.</p>
-      <p>Wil je, om welke reden dan ook, een artikel terugsturen, neem dan altijd eerst contact met ons op via <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; zonder voorafgaand akkoord kunnen we een terugzending niet verwerken of vergoeden. De kosten van een terugzending zijn steeds voor jouw rekening, ook wanneer we een terugname buiten het wettelijke herroepingsrecht uit coulance aanvaarden (bijvoorbeeld bij een gepersonaliseerd artikel zoals een T-shirt dat toch niet past) &mdash; behalve wanneer het artikel een gebrek vertoont waarvoor wij verantwoordelijk zijn (zie punt 8 hieronder); in dat geval draagt Raf alle kosten, zoals wettelijk verplicht.</p>
+      <p>Wil je, om welke reden dan ook, een artikel terugsturen, neem dan altijd eerst contact met ons op via <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; zonder voorafgaand akkoord kunnen we een terugzending niet verwerken of vergoeden. De kosten van een terugzending zijn steeds voor jouw rekening, ook wanneer we een terugname buiten het wettelijke herroepingsrecht uit coulance aanvaarden (bijvoorbeeld bij een gepersonaliseerd artikel zoals een T-shirt dat toch niet past) &mdash; behalve wanneer het artikel een gebrek vertoont waarvoor wij verantwoordelijk zijn (zie punt 8 hieronder); in dat geval dragen wij alle kosten, zoals wettelijk verplicht.</p>
 
       <h3>8. Conformiteit en klachten over een product</h3>
       <p>Als consument geniet je van de wettelijke garantie: een product moet overeenstemmen met wat redelijkerwijze verwacht mag worden (bv. een afdruk zonder druk- of materiaalfouten). Vermoed je een gebrek, neem dan snel contact op via <a href="mailto:info@astroraf.be">info@astroraf.be</a>, met een foto en omschrijving van het probleem.</p>
@@ -212,18 +212,18 @@ const translations = {
       <p>Onze aansprakelijkheid is beperkt tot het bedrag van je bestelling, behalve in geval van opzet of grove fout.</p>
 
       <h3>11. Klachten en geschillen</h3>
-      <p>Heb je een klacht? Neem eerst contact met ons op via <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; we zoeken graag samen naar een oplossing. Kom je er met ons niet uit, dan kan je als EU-consument ook terecht bij het Europese platform voor onlinegeschillenbeslechting: <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a>.</p>
+      <p>Heb je een klacht? Neem eerst contact met ons op via <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; we zoeken graag samen naar een oplossing.</p>
 
       <h3>12. Toepasselijk recht en bevoegde rechter</h3>
       <p>Op deze overeenkomst is Belgisch recht van toepassing, met behoud van de dwingende bepalingen ter bescherming van de consument in jouw land van verblijf.</p>
-      <p>Bij een geschil zijn, voor zover wettelijk toegelaten, de rechtbanken van het gerechtelijk arrondissement West-Vlaanderen, afdeling Ieper bevoegd (het rechtsgebied van onze bedrijfszetel). Dit doet geen afbreuk aan jouw recht als consument om de zaak in plaats daarvan voor te leggen aan de rechtbank van je eigen woonplaats, zoals de wet je toelaat.</p>
+      <p>Bij een geschil zijn, voor zover wettelijk toegelaten, de rechtbanken van het gerechtelijk arrondissement West-Vlaanderen, afdeling Ieper, bevoegd (het rechtsgebied van onze bedrijfszetel). Dit doet geen afbreuk aan jouw recht als consument om de zaak in plaats daarvan voor te leggen aan de rechtbank van je eigen woonplaats, zoals de wet je toelaat.</p>
 
-      <p class="legal-updated">Laatst bijgewerkt: november 2026.</p>
+      <p class="legal-updated">Laatst bijgewerkt: januari 2027.</p>
     `,
     privacy_title: `Privacyverklaring`,
     privacy_content: `
       <h3>1. Wie is verantwoordelijk voor je gegevens?</h3>
-      <p>Wouter Parmentier, Oude bosweg 2, 8920 Poelkapelle, België (BTW BE0723668993) is verantwoordelijk voor de verwerking van persoonsgegevens via astroraf.be. Vragen? Mail naar <a href="mailto:info@astroraf.be">info@astroraf.be</a>.</p>
+      <p>Wouter Parmentier, Oude Bosweg 2, 8920 Poelkapelle, België (BTW BE0723668993) is verantwoordelijk voor de verwerking van persoonsgegevens via astroraf.be. Vragen? Mail naar <a href="mailto:info@astroraf.be">info@astroraf.be</a>.</p>
 
       <h3>2. Welke gegevens verzamelen we en waarom?</h3>
       <ul>
@@ -317,7 +317,7 @@ const translations = {
     story_p3: `A few weeks later I heard that a lot of people from Astrolab were going to Spain. I thought: if everyone's doing that to see the total solar eclipse, then I'm in too. Convincing my mother was of course not hard &#9829;. But my father sometimes has health issues, and especially over such a distance he had his doubts... In the end we still managed to convince him &mdash; partly because we'd be going with a whole group: &ldquo;the camping group&rdquo;, every one of them fantastic people. They all drove from Belgium to Spain for me &#9829;&#9829;&#9829;.`,
     story_p4: `Those days out there were tough &mdash; it was way too hot &mdash; but the energy was definitely there. We spent one day preparing for the eclipse, and on the day itself we were already there six hours in advance. But it was worth it: a beautiful experience, telescope and all. One of the best experiences ever, maybe even the best.`,
     story_p5: `Afterwards we left the campsite, but before we set off, my godmother said: &ldquo;A name for you could maybe be AstroRaf.&rdquo; And that's how AstroRaf began.`,
-    story_p6: `Now I really want to thank everyone: my coach, everyone from Astrolab IRIS, the astrophotography community, and especially the camping group (it's sometimes tough on a campsite, but you all stay amazing). And definitely not to forget: the people I met there, and also you, reading this ;)`,
+    story_p6: `Now I really want to thank everyone: my coach, everyone from Astrolab IRIS, the astrophotography community, and especially the camping group (it's sometimes tough on a campsite, but you all stay amazing). And not to forget: the people I met there, and also you, reading this ;)`,
     gallery_title: `A glimpse of the night sky`,
     gallery_cta: `View all albums &rarr;`,
     albums_title: `Albums`,
@@ -335,7 +335,7 @@ const translations = {
     shop_specials_title: `Specials`,
     shop_empty: `The first products will appear here soon.`,
     shop_note: `You're always welcome to contact me. I love hearing what's on your mind.`,
-    shop_personal_note: `All profit from this shop goes towards the website, to keep it online, towards my projects and towards parts for my telescope, so I can take even better photos. What I'm working on right now is building a launch system for rockets. That's turning out to be quite hard, because I want to do it without using any chemicals &mdash; I want to do it using centrifugal force. I'll definitely keep you posted on this project. One of my previous projects was taking these photos with my telescope and building this website. Interested in something specific, like a poster with a particular photo? I have plenty &mdash; they're definitely not all online &mdash; so I can arrange something specific for you. Thank you already for visiting my website. As a young person, I'm truly grateful to you, because you reading this is what lets me keep going with all of this :)`,
+    shop_personal_note: `All profit from this shop goes towards the website, to keep it online, towards my projects and towards parts for my telescope, so I can take even better photos. What I'm working on right now is building a launch system for rockets. That's turning out to be quite hard, because I want to do it without using any chemicals &mdash; I want to do it using centrifugal force. I'll definitely keep you posted on this project. One of my previous projects was taking these photos with my telescope and building this website. Interested in something specific, like a poster with a particular photo? I have plenty &mdash; they're definitely not all online &mdash; so I can arrange something specific for you. Thank you for visiting my website. As a young person, I'm truly grateful to you, because you reading this is what lets me keep going with all of this :)`,
     donation_title: `Help my rocket land!`,
     donation_text: `This is my own rocket. With every donation it flies further across the field. Once the goal is reached, it lands and then sets off for a new place. The further it gets, the crazier it becomes! Your support goes towards the website, my projects and parts for my telescope.`,
     donation_custom: `Other amount`,
@@ -424,7 +424,7 @@ const translations = {
       <p>These terms and conditions apply to every order placed through astroraf.be. By placing an order, you accept these terms.</p>
 
       <h3>3. Offer and prices</h3>
-      <p>All prices on the website are shown in euro and include 21% VAT, unless stated otherwise. Any additional costs (such as shipping) are clearly shown before you confirm your order. We do our best to present all information as accurately as possible.</p>
+      <p>All prices on the website are shown in euros and include 21% VAT, unless stated otherwise. Any additional costs (such as shipping) are clearly shown before you confirm your order. We do our best to present all information as accurately as possible.</p>
       <p>We always reserve the right to cancel an order &mdash; for example in the event of an obvious pricing or description error, when an item turns out to no longer be available, or in case of a serious suspicion of fraud. In that case you will receive a full refund of any amount already paid.</p>
 
       <h3>4. Formation of the contract</h3>
@@ -442,7 +442,7 @@ const translations = {
       <p>For items we print or produce specifically to your order ("made to order"), the right of withdrawal does not apply: such goods are made especially for you and cannot be resold (Article VI.53, 3° of the Belgian Economic Law Code).</p>
       <p>For items we already hold in stock and which are not made specifically for you, you have the right as a consumer to withdraw from the contract within 14 calendar days of receipt, without giving any reason. Let us know via <a href="mailto:info@astroraf.be">info@astroraf.be</a>; the cost and risk of the return shipment are your responsibility, and you will be refunded once we receive the item back in good condition.</p>
       <p>Not sure whether your order was made to order or came from stock? Just contact us at <a href="mailto:info@astroraf.be">info@astroraf.be</a> and we'll sort it out together.</p>
-      <p>If you want to return an item for any reason, always contact us first at <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; without prior agreement we cannot process or refund a return. Return shipping costs are always your responsibility, including when we accept a return as a courtesy outside the statutory right of withdrawal (for example a personalised item such as a T-shirt that doesn't fit) &mdash; except when the item has a defect for which we are responsible (see point 8 below); in that case Raf bears all costs, as required by law.</p>
+      <p>If you want to return an item for any reason, always contact us first at <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; without prior agreement we cannot process or refund a return. Return shipping costs are always your responsibility, including when we accept a return as a courtesy outside the statutory right of withdrawal (for example a personalised item such as a T-shirt that doesn't fit) &mdash; except when the item has a defect for which we are responsible (see point 8 below); in that case we bear all costs, as required by law.</p>
 
       <h3>8. Conformity and complaints about a product</h3>
       <p>As a consumer you benefit from the statutory warranty: a product must conform to what can reasonably be expected (e.g. a print free of printing or material defects). If you suspect a defect, please contact us promptly at <a href="mailto:info@astroraf.be">info@astroraf.be</a>, with a photo and description of the issue.</p>
@@ -454,13 +454,13 @@ const translations = {
       <p>Our liability is limited to the amount of your order, except in case of intent or gross negligence.</p>
 
       <h3>11. Complaints and disputes</h3>
-      <p>Do you have a complaint? Please contact us first at <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; we're happy to look for a solution together. If we cannot resolve it, as an EU consumer you can also turn to the European Online Dispute Resolution platform: <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a>.</p>
+      <p>Do you have a complaint? Please contact us first at <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; we're happy to look for a solution together.</p>
 
       <h3>12. Governing law and competent court</h3>
       <p>These terms are governed by Belgian law, without prejudice to the mandatory consumer protection provisions of your country of residence.</p>
       <p>In the event of a dispute, and to the extent permitted by law, the courts of the judicial district of West Flanders (Ieper division) are competent (the district of our registered business address). This does not affect your right as a consumer to bring the matter before the court of your own place of residence instead, as the law allows.</p>
 
-      <p class="legal-updated">Last updated: November 2026.</p>
+      <p class="legal-updated">Last updated: January 2027.</p>
     `,
     privacy_title: `Privacy policy`,
     privacy_content: `
@@ -520,7 +520,7 @@ const translations = {
     blog_launch_text3: `J'ai appelé ce lanceur le Y-Shooter, parce que, vu sous certains angles, il ressemble à un Y. Mais surtout : pourquoi est-ce que je fais ça ? 😉 Pour le plaisir, et si je peux le partager, c'est encore mieux.`,
     blog_launch_note: `Sur demande, je peux aussi organiser une sorte d'atelier, pour que vous puissiez essayer vous-mêmes cette chouette activité : <a href="mailto:info@astroraf.be">info@astroraf.be</a>. Mais attention : j'ai testé cela en présence d'adultes et à distance, alors ne le reproduisez surtout pas !`,
     video_play: `Lire la vidéo`,
-    video_note: `Cliquez sur play pour regarder la vidéo, ou visitez <a href="https://www.youtube.com/@AstroRaf" target="_blank" rel="noopener">ma chaîne complète</a>.`,
+    video_note: `Cliquez sur lecture pour regarder la vidéo, ou visitez <a href="https://www.youtube.com/@AstroRaf" target="_blank" rel="noopener">ma chaîne complète</a>.`,
     blog_moon_date: `28 août 2026`,
     blog_moon_title: `Et puis encore une éclipse lunaire`,
     blog_moon_text: `Avant ou après une éclipse solaire, il y a toujours une éclipse lunaire, à environ deux semaines d'écart. Nous étions déjà lancés dans nos folies, alors nous avons ajouté celle-ci aussi. Se lever à 3 heures du matin, pour ne voir que des nuages...`,
@@ -558,11 +558,11 @@ const translations = {
     story_p2: `Le 29 mars 2025, il y a eu une éclipse solaire en Belgique. Je l'ai vue, et j'en suis tombé amoureux. J'étais à l'Astrolab, où le soleil et la lune étaient projetés sur un écran blanc. C'est là que j'ai su&nbsp;: j'ai regardé la petite carte et j'ai vu la date du 12 août 2026.`,
     story_p3: `Quelques semaines plus tard, j'ai appris que beaucoup de gens de l'Astrolab allaient partir en Espagne. Je me suis dit&nbsp;: si tout le monde fait ça pour voir l'éclipse totale, alors moi aussi, ça me tente. Convaincre ma mère n'a bien sûr pas été difficile &#9829;. Mais mon père a parfois des soucis de santé, et surtout sur une telle distance, il hésitait... Finalement, on a quand même réussi à le convaincre &mdash; aussi parce qu'on partait avec tout un groupe&nbsp;: &laquo;&nbsp;le groupe du camping&nbsp;&raquo;, des gens absolument formidables. Ils sont tous partis de Belgique jusqu'en Espagne pour moi &#9829;&#9829;&#9829;.`,
     story_p4: `Ces jours-là, j'en ai bavé &mdash; il faisait bien trop chaud là-bas &mdash; mais l'énergie était bien présente. Nous avons préparé l'éclipse pendant une journée, et le jour même, nous étions déjà sur place six heures à l'avance. Mais cela en valait la peine&nbsp;: une expérience magnifique, télescope compris. Une des meilleures expériences de ma vie, peut-être même la meilleure.`,
-    caption_bende: `Le groupe de camping dynamique et enthousiaste, pour qui aucun défi n'est trop grand. Surnommé &laquo;&nbsp;La Bande&nbsp;&raquo; en flamand occidental.`,
+    caption_bende: `Le groupe de camping dynamique et enthousiaste, pour qui aucun défi n'est trop grand. Surnommé &laquo;&nbsp;De Bende&nbsp;&raquo; (&laquo;&nbsp;La Bande&nbsp;&raquo;) en flamand occidental.`,
     caption_paraat: `Dans une chaleur étouffante de 36&nbsp;&deg;C, nous étions prêts six heures à l'avance.<br>Déterminés, concentrés, attendant avec impatience ce moment unique.`,
     caption_fysicus: `J'y ai rencontré des gens formidables, tous passionnés<br>&mdash; et surtout le physicien. Tout le monde était si gentil...`,
     story_p5: `Ensuite, nous avons quitté le camping, mais avant de partir, ma marraine a dit&nbsp;: &laquo;&nbsp;Un nom pour toi pourrait peut-être être AstroRaf.&nbsp;&raquo; Et c'est ainsi qu'AstroRaf est né.`,
-    story_p6: `Maintenant, je tiens vraiment à remercier tout le monde&nbsp;: mon coach, tout le monde de l'Astrolab IRIS, l'astrophotographie, et surtout le groupe du camping (ce n'est pas toujours facile sur un camping, mais vous restez formidables). Et surtout, à ne pas oublier&nbsp;: les gens que j'y ai rencontrés, et vous aussi, qui lisez ceci ;)`,
+    story_p6: `Maintenant, je tiens vraiment à remercier tout le monde&nbsp;: mon coach, tout le monde de l'Astrolab IRIS, l'astrophotographie, et surtout le groupe du camping (ce n'est pas toujours facile dans un camping, mais vous restez formidables). Et surtout, à ne pas oublier&nbsp;: les gens que j'y ai rencontrés, et vous aussi, qui lisez ceci ;)`,
     gallery_title: `Un aperçu du ciel étoilé`,
     gallery_cta: `Voir tous les albums &rarr;`,
     albums_title: `Albums`,
@@ -684,7 +684,7 @@ const translations = {
       <p>Pour les articles que nous imprimons ou fabriquons spécifiquement selon votre commande (« fabriqués sur mesure »), le droit de rétractation ne s'applique pas : ces biens sont en effet confectionnés spécialement pour vous et ne peuvent être revendus (article VI.53, 3° du Code de droit économique belge).</p>
       <p>Pour les articles que nous avons déjà en stock et qui ne sont pas fabriqués spécifiquement pour vous, vous disposez, en tant que consommateur, du droit de vous rétracter du contrat dans un délai de 14 jours calendaires à compter de la réception, sans devoir justifier votre décision. Informez-nous via <a href="mailto:info@astroraf.be">info@astroraf.be</a> ; les frais et le risque du renvoi sont à votre charge, et vous serez remboursé dès que nous aurons reçu l'article en bon état.</p>
       <p>Vous ne savez pas si votre commande a été fabriquée sur mesure ou provenait du stock ? Contactez-nous simplement à <a href="mailto:info@astroraf.be">info@astroraf.be</a>, nous regarderons cela ensemble.</p>
-      <p>Si vous souhaitez retourner un article, pour quelque raison que ce soit, contactez-nous toujours d'abord à <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; sans accord préalable, nous ne pouvons traiter ni rembourser un retour. Les frais de retour sont toujours à votre charge, y compris lorsque nous acceptons un retour par courtoisie en dehors du droit de rétractation légal (par exemple un article personnalisé comme un T-shirt qui ne convient pas) &mdash; sauf lorsque l'article présente un défaut dont nous sommes responsables (voir le point 8 ci-dessous) ; dans ce cas, Raf prend en charge tous les frais, comme la loi l'exige.</p>
+      <p>Si vous souhaitez retourner un article, pour quelque raison que ce soit, contactez-nous toujours d'abord à <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; sans accord préalable, nous ne pouvons traiter ni rembourser un retour. Les frais de retour sont toujours à votre charge, y compris lorsque nous acceptons un retour par courtoisie en dehors du droit de rétractation légal (par exemple un article personnalisé comme un T-shirt qui ne convient pas) &mdash; sauf lorsque l'article présente un défaut dont nous sommes responsables (voir le point 8 ci-dessous) ; dans ce cas, nous prenons en charge tous les frais, comme la loi l'exige.</p>
 
       <h3>8. Conformité et réclamations concernant un produit</h3>
       <p>En tant que consommateur, vous bénéficiez de la garantie légale : un produit doit correspondre à ce qui peut raisonnablement être attendu (par ex. un tirage sans défaut d'impression ou de matériau). Si vous suspectez un défaut, contactez-nous rapidement à <a href="mailto:info@astroraf.be">info@astroraf.be</a>, avec une photo et une description du problème.</p>
@@ -696,13 +696,13 @@ const translations = {
       <p>Notre responsabilité est limitée au montant de votre commande, sauf en cas de faute intentionnelle ou de faute grave.</p>
 
       <h3>11. Réclamations et litiges</h3>
-      <p>Vous avez une réclamation ? Contactez-nous d'abord à <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; nous chercherons volontiers une solution ensemble. Si nous ne parvenons pas à un accord, en tant que consommateur européen, vous pouvez également vous adresser à la plateforme européenne de règlement en ligne des litiges : <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a>.</p>
+      <p>Vous avez une réclamation ? Contactez-nous d'abord à <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; nous chercherons volontiers une solution ensemble.</p>
 
       <h3>12. Droit applicable et tribunal compétent</h3>
       <p>Ces conditions sont régies par le droit belge, sans préjudice des dispositions impératives de protection des consommateurs de votre pays de résidence.</p>
       <p>En cas de litige, et dans la mesure permise par la loi, les tribunaux de l'arrondissement judiciaire de Flandre-Occidentale, division d'Ypres, sont compétents (l'arrondissement de notre siège social). Ceci ne porte pas atteinte à votre droit, en tant que consommateur, de porter l'affaire devant le tribunal de votre propre domicile, comme la loi vous le permet.</p>
 
-      <p class="legal-updated">Dernière mise à jour : novembre 2026.</p>
+      <p class="legal-updated">Dernière mise à jour : janvier 2027.</p>
     `,
     privacy_title: `Politique de confidentialité`,
     privacy_content: `
@@ -714,7 +714,7 @@ const translations = {
         <li><strong>Commandes :</strong> nom, adresse e-mail, adresse de livraison et contenu de la commande, afin de traiter, livrer et suivre votre commande. Ces données sont partagées avec notre partenaire de paiement Mollie (traitement des paiements) et, si nécessaire, avec le service postal/transporteur qui livre votre commande.</li>
         <li><strong>Dons :</strong> nous conservons uniquement le montant, le moment et le numéro de paiement. Le paiement lui-même passe par Mollie. Le prénom affiché dans votre spectacle de remerciement reste uniquement dans votre propre navigateur et n'est pas enregistré avec le don.</li>
         <li><strong>« J'aime » sur les photos :</strong> afin d'éviter les abus (par ex. des « j'aime » automatisés en masse), nous conservons, pour chaque « j'aime », un identifiant de session anonyme, votre adresse IP et votre pays. Ce traitement repose sur notre intérêt légitime à protéger le bon fonctionnement du site ; nous ne l'utilisons pas à des fins de profilage ou de publicité.</li>
-        <li><strong>Demandes d'accès au panneau de gestion :</strong> nom, adresse e-mail et message facultatif, uniquement afin d'examiner et de répondre à votre demande.</li>
+        <li><strong>Demandes d'accès au panneau de gestion :</strong> nom, adresse e-mail et message facultatif, uniquement afin d'examiner votre demande et d'y répondre.</li>
         <li><strong>Données techniques/fonctionnelles dans votre navigateur :</strong> votre choix de langue et le contenu de votre panier sont conservés localement dans votre navigateur (aucun cookie publicitaire ou de suivi) ; si vous vous connectez en tant qu'administrateur, votre navigateur conserve également une session de connexion.</li>
         <li><strong>Messages sur les nouveaux albums :</strong> si vous vous y inscrivez, nous conservons votre adresse e-mail et votre choix de langue afin de vous envoyer un e-mail de bienvenue et des messages sur les nouveaux albums. Ce traitement repose sur votre consentement. Vous pouvez vous désinscrire à tout moment via le lien dans l'e-mail ; votre adresse est alors supprimée.</li>
         <li><strong>Statistiques et « j'aime » dans la boutique :</strong> nous comptons par jour le nombre de visites du site et le nombre d'ouvertures des albums, des photos et des articles. Il s'agit uniquement de nombres : nous n'enregistrons pas de qui il s'agit et ne vous reconnaissons pas lors d'une prochaine visite. Si vous aimez un article, nous conservons pour cela un identifiant de session anonyme.</li>
@@ -926,7 +926,7 @@ const translations = {
       <p>Für Artikel, die wir speziell nach deiner Bestellung drucken oder herstellen („auf Bestellung gefertigt“), gilt kein Widerrufsrecht: Solche Waren werden eigens für dich angefertigt und können nicht weiterverkauft werden (Artikel VI.53, 3° des belgischen Wirtschaftsgesetzbuchs).</p>
       <p>Für Artikel, die wir bereits auf Lager haben und die nicht speziell für dich hergestellt werden, hast du als Verbraucher das Recht, den Vertrag innerhalb von 14 Kalendertagen nach Erhalt ohne Angabe von Gründen zu widerrufen. Teile uns dies über <a href="mailto:info@astroraf.be">info@astroraf.be</a> mit; die Kosten und das Risiko der Rücksendung trägst du selbst, und du erhältst den Kaufbetrag zurück, sobald wir den Artikel in einwandfreiem Zustand zurückerhalten haben.</p>
       <p>Bist du nicht sicher, ob deine Bestellung eigens gefertigt wurde oder aus dem Lager kam? Kontaktiere uns einfach unter <a href="mailto:info@astroraf.be">info@astroraf.be</a>, dann klären wir das gemeinsam.</p>
-      <p>Möchtest du aus irgendeinem Grund einen Artikel zurücksenden, kontaktiere uns dafür immer zuerst unter <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; ohne vorherige Zustimmung können wir eine Rücksendung nicht bearbeiten oder erstatten. Die Rücksendekosten trägst du immer selbst, auch wenn wir eine Rücknahme außerhalb des gesetzlichen Widerrufsrechts aus Kulanz akzeptieren (z. B. bei einem personalisierten Artikel wie einem T-Shirt, das nicht passt) &mdash; außer wenn der Artikel einen Mangel aufweist, für den wir verantwortlich sind (siehe Punkt 8 unten); in diesem Fall trägt Raf alle Kosten, wie gesetzlich vorgeschrieben.</p>
+      <p>Möchtest du aus irgendeinem Grund einen Artikel zurücksenden, kontaktiere uns dafür immer zuerst unter <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; ohne vorherige Zustimmung können wir eine Rücksendung nicht bearbeiten oder erstatten. Die Rücksendekosten trägst du immer selbst, auch wenn wir eine Rücknahme außerhalb des gesetzlichen Widerrufsrechts aus Kulanz akzeptieren (z. B. bei einem personalisierten Artikel wie einem T-Shirt, das nicht passt) &mdash; außer wenn der Artikel einen Mangel aufweist, für den wir verantwortlich sind (siehe Punkt 8 unten); in diesem Fall tragen wir alle Kosten, wie gesetzlich vorgeschrieben.</p>
 
       <h3>8. Konformität und Beschwerden zu einem Produkt</h3>
       <p>Als Verbraucher profitierst du von der gesetzlichen Gewährleistung: Ein Produkt muss dem entsprechen, was vernünftigerweise erwartet werden darf (z. B. ein Druck ohne Druck- oder Materialfehler). Vermutest du einen Mangel, melde dich bitte zeitnah unter <a href="mailto:info@astroraf.be">info@astroraf.be</a>, mit Foto und Beschreibung des Problems.</p>
@@ -938,13 +938,13 @@ const translations = {
       <p>Unsere Haftung ist auf den Betrag deiner Bestellung begrenzt, außer im Falle von Vorsatz oder grober Fahrlässigkeit.</p>
 
       <h3>11. Beschwerden und Streitigkeiten</h3>
-      <p>Du hast eine Beschwerde? Kontaktiere uns zuerst unter <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; wir suchen gerne gemeinsam nach einer Lösung. Kommen wir zu keiner Einigung, kannst du dich als EU-Verbraucher auch an die europäische Plattform zur Online-Streitbeilegung wenden: <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a>.</p>
+      <p>Du hast eine Beschwerde? Kontaktiere uns zuerst unter <a href="mailto:info@astroraf.be">info@astroraf.be</a> &mdash; wir suchen gerne gemeinsam nach einer Lösung.</p>
 
       <h3>12. Anwendbares Recht und zuständiges Gericht</h3>
       <p>Auf diese Bedingungen findet belgisches Recht Anwendung, unbeschadet der zwingenden Verbraucherschutzbestimmungen deines Wohnsitzlandes.</p>
       <p>Bei einer Streitigkeit sind, soweit gesetzlich zulässig, die Gerichte des Gerichtsbezirks Westflandern, Abteilung Ypern, zuständig (der Bezirk unseres Firmensitzes). Dies berührt nicht dein Recht als Verbraucher, die Angelegenheit stattdessen vor das Gericht deines eigenen Wohnsitzes zu bringen, soweit das Gesetz dies erlaubt.</p>
 
-      <p class="legal-updated">Zuletzt aktualisiert: November 2026.</p>
+      <p class="legal-updated">Zuletzt aktualisiert: Januar 2027.</p>
     `,
     privacy_title: `Datenschutzerklärung`,
     privacy_content: `
@@ -959,7 +959,7 @@ const translations = {
         <li><strong>Zugangsanfragen für das Verwaltungspanel:</strong> Name, E-Mail-Adresse und optionale Nachricht, ausschließlich um deine Anfrage zu prüfen und zu beantworten.</li>
         <li><strong>Technische/funktionale Daten in deinem Browser:</strong> deine Sprachauswahl und der Inhalt deines Warenkorbs werden lokal in deinem Browser gespeichert (keine Werbe- oder Tracking-Cookies); wenn du dich als Administrator anmeldest, speichert dein Browser zudem eine Anmeldesitzung.</li>
         <li><strong>Nachrichten über neue Alben:</strong> Wenn du dich dafür anmeldest, speichern wir deine E-Mail-Adresse und Sprachauswahl, um dir eine Willkommensmail und Nachrichten über neue Alben zu senden. Dies erfolgt auf Grundlage deiner Einwilligung. Du kannst dich jederzeit über den Link in der E-Mail abmelden; deine Adresse wird dann gelöscht.</li>
-        <li><strong>Statistiken und Herzen im Shop:</strong> Wir zählen pro Tag, wie viele Besuche die Website erhält und wie oft Alben, Fotos und Artikel geöffnet werden. Das sind reine Zahlen: Wir erfassen nicht, wer das war, und erkennen dich bei einem nächsten Besuch nicht wieder. Gibst du einem Artikel ein Herz, speichern wir dafür eine anonyme Sitzungs-ID.</li>
+        <li><strong>Statistiken und Herzen im Shop:</strong> Wir zählen pro Tag, wie viele Besuche die Website erhält und wie oft Alben, Fotos und Artikel geöffnet werden. Das sind reine Zahlen: Wir erfassen nicht, wer das war, und erkennen dich beim nächsten Besuch nicht wieder. Gibst du einem Artikel ein Herz, speichern wir dafür eine anonyme Sitzungs-ID.</li>
         <li><strong>YouTube-Videos:</strong> Ein Video wird erst geladen, wenn du auf Abspielen klickst. Dein Browser verbindet sich dann mit YouTube (Google), das dabei unter anderem deine IP-Adresse erhält und Daten in deinem Browser speichern kann.</li>
       </ul>
 
