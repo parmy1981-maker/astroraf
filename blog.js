@@ -1,5 +1,4 @@
-// "Lees verder" klapt de rest van het verhaal open; de knop staat eronder en
-// wordt dan "Lees minder".
+// De blog: filmpjes en kiezen op jaar en maand.
 document.addEventListener('DOMContentLoaded', () => {
   // Een filmpje dat uit beeld verdwijnt, mag niet hoorbaar blijven doorspelen.
   function stopVideos(container) {
@@ -7,22 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
       player.src = player.src.replace('autoplay=1', 'autoplay=0');
     });
   }
-
-  document.querySelectorAll('.blog-toggle').forEach((button) => {
-    const more = button.previousElementSibling;
-    button.addEventListener('click', () => {
-      const topBefore = button.getBoundingClientRect().top;
-      const open = more.hidden;
-      more.hidden = !open;
-      button.setAttribute('aria-expanded', String(open));
-      button.dataset.i18n = open ? 'blog_read_less' : 'blog_read_more';
-      button.textContent = (translations[document.documentElement.lang] || translations.nl)[button.dataset.i18n];
-      // Bij het inklappen blijft de knop op dezelfde plaats op het scherm, zodat
-      // je niet plots ergens verder op de pagina staat.
-      if (!open) stopVideos(more);
-      if (!open) window.scrollBy({ top: button.getBoundingClientRect().top - topBefore, behavior: 'instant' });
-    });
-  });
 
   // Filmpjes van YouTube worden pas geladen na een klik, zodat YouTube niets te
   // weten komt van wie enkel leest. Zonder JavaScript is het een gewone link.

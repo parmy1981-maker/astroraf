@@ -39,7 +39,11 @@ export default async function handler(req, res) {
   const lang = ['nl', 'en', 'fr', 'de'].includes(req.body?.lang) ? req.body.lang : 'nl';
   const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 50) : [];
 
-  if (!name || !email || !method || !items.length) {
+  // Een donatie die samen met de bestelling betaald wordt (zie donation.js).
+  const donationCents = req.body?.donationCents || 0;
+  const validDonation = donationCents === 0 || (Number.isInteger(donationCents) && donationCents >= 100 && donationCents <= 100000);
+
+  if (!name || !email || !method || !items.length || !validDonation) {
     res.status(400).json({ error: 'Ongeldige bestelling' });
     return;
   }
@@ -63,6 +67,7 @@ export default async function handler(req, res) {
 
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   let order;
+  let donation;
 
   try {
     const productIds = [...new Set(validItems.map((i) => i.productId))];
@@ -174,11 +179,21 @@ export default async function handler(req, res) {
     });
     [order] = await insertOrderRes.json();
 
-    await sbFetch('shop_order_items', serviceKey, {
-      method: 'POST',
-      headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify(orderItems.map((i) => ({ ...i, order_id: order.id }))),
-    });
+    // Wat niet op elkaar moet wachten, gebeurt tegelijk: zo is de klant sneller bij Mollie.
+    // De donatie staat apart van de bestelling, zodat ze niet als verkoop telt.
+    const [, donationRes] = await Promise.all([
+      sbFetch('shop_order_items', serviceKey, {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify(orderItems.map((i) => ({ ...i, order_id: order.id }))),
+      }),
+      donationCents ? sbFetch('shop_donations', serviceKey, {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ amount_cents: donationCents, is_test: process.env.VERCEL_ENV === 'preview' }),
+      }) : null,
+    ]);
+    if (donationRes) [donation] = await donationRes.json();
 
     const mollieRes = await fetch('https://api.mollie.com/v2/payments', {
       method: 'POST',
@@ -187,37 +202,36 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        amount: { currency: 'EUR', value: (totalCents / 100).toFixed(2) },
+        amount: { currency: 'EUR', value: ((totalCents + donationCents) / 100).toFixed(2) },
         description: `AstroRaf.be bestelling #${order.id.slice(0, 8)}`,
-        redirectUrl: `${baseUrl(req)}/shop.html?order=${order.id}`,
+        redirectUrl: `${baseUrl(req)}/shop.html?order=${order.id}${donation ? `&donation=${donation.id}` : ''}`,
         webhookUrl: `${baseUrl(req)}/api/checkout/webhook`,
         method,
-        metadata: { orderId: order.id, shippingLabel: shippingLabel || '' },
+        metadata: {
+          orderId: order.id,
+          shippingLabel: shippingLabel || '',
+          ...(donation ? { donationId: donation.id, donationCents } : {}),
+        },
         locale: { nl: 'nl_BE', fr: 'fr_BE', de: 'de_DE' }[lang] || 'en_US',
       }),
     });
     if (!mollieRes.ok) throw new Error(await mollieRes.text());
     const payment = await mollieRes.json();
 
-    await sbFetch(`shop_orders?id=eq.${order.id}`, serviceKey, {
+    const isTest = payment.mode === 'test' || process.env.VERCEL_ENV === 'preview';
+    const patch = (path, body) => sbFetch(path, serviceKey, {
       method: 'PATCH',
       headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({ mollie_payment_id: payment.id, mollie_method: method, status: 'pending' }),
+      body: JSON.stringify(body),
     });
-
-    // Testbestellingen (Mollie-testsleutel of Vercel-testversie) markeren, zodat
-    // ze niet als verkoop in de statistieken staan. Mag de betaling nooit blokkeren.
-    if (payment.mode === 'test' || process.env.VERCEL_ENV === 'preview') {
-      try {
-        await sbFetch(`shop_orders?id=eq.${order.id}`, serviceKey, {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ is_test: true }),
-        });
-      } catch (testErr) {
-        console.error('checkout/create-payment: testbestelling markeren mislukt', testErr);
-      }
-    }
+    await Promise.all([
+      patch(`shop_orders?id=eq.${order.id}`, { mollie_payment_id: payment.id, mollie_method: method, status: 'pending' }),
+      donation && patch(`shop_donations?id=eq.${donation.id}`, { mollie_payment_id: payment.id, status: 'pending', is_test: isTest }),
+      // Testbestellingen (Mollie-testsleutel of Vercel-testversie) markeren, zodat
+      // ze niet als verkoop in de statistieken staan. Mag de betaling nooit blokkeren.
+      isTest && patch(`shop_orders?id=eq.${order.id}`, { is_test: true })
+        .catch((testErr) => console.error('checkout/create-payment: testbestelling markeren mislukt', testErr)),
+    ]);
 
     res.status(200).json({ orderId: order.id, checkoutUrl: payment._links.checkout.href });
   } catch (err) {
@@ -233,6 +247,17 @@ export default async function handler(req, res) {
         console.error('checkout/create-payment: order op failed zetten mislukt', patchErr);
       }
     }
-    res.status(502).json({ error: 'Betaling kon niet gestart worden, probeer opnieuw.' });
+    if (donation) {
+      await sbFetch(`shop_donations?id=eq.${donation.id}`, serviceKey, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ status: 'failed' }),
+      }).catch((patchErr) => console.error('checkout/create-payment: donatie op failed zetten mislukt', patchErr));
+    }
+    res.status(502).json({
+      error: 'Betaling kon niet gestart worden, probeer opnieuw.',
+      // Enkel op de testversie: de echte oorzaak, om te kunnen herstellen.
+      ...(process.env.VERCEL_ENV === 'preview' ? { detail: String(err.message).slice(0, 300) } : {}),
+    });
   }
 }

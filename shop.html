@@ -11,6 +11,12 @@
 <script src="phone-readonly.js" defer></script>
 <script src="shop.js" defer></script>
 <script src="account-nav.js" defer></script>
+<script src="donation-sound.js" defer></script>
+<script src="donation-scene.js" defer></script>
+<script src="donation-scene-pixels.js" defer></script>
+<script src="donation-world.js" defer></script>
+<script src="donation-show.js" defer></script>
+<script src="donation.js" defer></script>
 <script src="stats-panel.js" defer></script>
 <script src="access-requests-panel.js" defer></script>
 <script src="i18n.js" defer></script>
@@ -51,15 +57,27 @@
     </div>
   </div>
 
+  <div class="donation-thanks" id="donationThanks" role="dialog" aria-modal="true" aria-labelledby="donationThanksTitle" hidden>
+    <canvas id="donationThanksCanvas"></canvas>
+    <div class="donation-thanks-text">
+      <h2 id="donationThanksTitle"></h2>
+      <p id="donationThanksText"></p>
+      <p id="donationThanksOrder"></p>
+      <button type="button" class="checkout-submit" id="donationThanksClose" data-i18n="donation_special_next">Kijk hoe ver de raket vliegt</button>
+    </div>
+  </div>
+
   <div class="modal" id="checkoutModal" hidden>
     <div class="modal-backdrop" data-modal-close></div>
     <div class="modal-panel">
       <button type="button" class="modal-close" data-modal-close aria-label="Close">&times;</button>
-      <h2 class="section-title" data-i18n="checkout_title">Bestelling afronden</h2>
+      <h2 class="section-title" id="checkoutTitle" data-i18n="checkout_title">Bestelling afronden</h2>
 
+      <p class="checkout-form-note checkout-message" id="checkoutStatusMessage" role="alert" hidden></p>
       <div class="checkout-summary" id="checkoutSummary"></div>
 
       <form id="checkoutForm" class="checkout-form">
+        <fieldset class="checkout-customer" id="checkoutCustomer">
         <label class="form-field">
           <span data-i18n="checkout_name">Naam</span>
           <input type="text" name="name" required>
@@ -76,12 +94,12 @@
           <span data-i18n="checkout_notes">Opmerkingen (optioneel)</span>
           <textarea name="notes" rows="3"></textarea>
         </label>
+        </fieldset>
         <div class="poster-option-group" id="checkoutMethodGroup">
           <span class="poster-option-label" data-i18n="checkout_method_label">Betaalmethode</span>
           <div class="checkout-methods" id="checkoutMethods"></div>
         </div>
         <button type="submit" class="checkout-submit" id="checkoutSubmitBtn" disabled data-i18n="checkout_submit">Bestelling versturen</button>
-        <p class="checkout-form-note" id="checkoutStatusMessage" hidden></p>
       </form>
     </div>
   </div>
@@ -100,6 +118,59 @@
       <p class="section-text" data-i18n-html="shop_personal_note">Alle winst van deze shop gaat naar de website, om ze online te houden, naar mijn projecten en naar onderdelen voor mijn telescoop, zodat ik nog betere foto's kan nemen. Waar ik nu mee bezig ben, is een raketlanceerder maken. Dat gaat best moeilijk, omdat ik het wil doen zonder chemische stoffen te gebruiken &mdash; ik wil het doen met middelpuntvliedende kracht. Ik hou jullie zeker op de hoogte van dit project. Eén van mijn vorige projecten was deze foto's nemen met mijn telescoop en deze website bouwen. Heb je interesse in iets specifieks, zoals een poster met een bepaalde foto? Ik heb er genoeg &mdash; ze staan zeker niet allemaal online &mdash; dus ik kan zeker voor iets specifieks zorgen. Ik bedank jullie alvast voor het bezoeken van mijn website. Als jongere ben ik jullie zeker dankbaar, want doordat jij dit leest, kan ik hiermee voortdoen :)</p>
       <p class="section-text shop-vat-note" data-i18n="price_vat_note">Alle prijzen zijn inclusief 21% btw.</p>
     </div>
+
+    <section class="donation" id="donation" hidden>
+      <h2 class="donation-title" data-i18n="donation_title">Laat mijn raket landen!</h2>
+      <p class="donation-text" data-i18n="donation_text">Dit is mijn eigen raket. Met elke donatie vliegt ze verder over de akker. Is het doel bereikt, dan landt ze en vertrekt ze daarna naar een nieuwe plek. Hoe verder ze komt, hoe gekker het wordt! Je steun gaat naar de website, mijn projecten en onderdelen voor mijn telescoop.</p>
+      <div class="donation-scene" id="donationScene">
+        <div class="donation-view" id="donationView" tabindex="0" role="region" aria-label="AstroRaf">
+          <div class="donation-world" id="donationWorld">
+            <div class="donation-farm" id="donationFarm">
+              <div class="donation-land" id="donationBare"></div>
+              <div class="donation-land donation-crop" id="donationCrop"></div>
+              <div class="donation-land donation-trees" id="donationTrees"></div>
+            </div>
+            <div id="donationPlaces"></div>
+            <div class="donation-dim" id="donationDim"></div>
+            <div id="donationSigns"></div>
+            <button type="button" class="donation-rocket" id="donationRocket" title="Laat de raket nog eens vliegen" data-i18n-title="donation_replay">
+              <span class="donation-rocket-tilt" id="donationTilt">
+                <img src="foto's/Raket.png" alt="" width="122" height="360">
+              </span>
+            </button>
+          </div>
+        </div>
+        <canvas class="donation-show" id="donationShow" hidden></canvas>
+        <p class="donation-next" id="donationNext" hidden></p>
+        <div class="donation-controls">
+          <button type="button" id="donationSound" data-i18n-title="donation_sound" title="Geluid aan of uit"></button>
+          <button type="button" id="donationToStart" data-i18n-title="donation_to_start" title="Terug naar het begin">⏮</button>
+          <button type="button" id="donationBack" data-i18n-title="donation_back" title="Naar links">◀</button>
+          <button type="button" id="donationAhead" data-i18n-title="donation_ahead" title="Naar rechts">▶</button>
+          <button type="button" id="donationToRocket" data-i18n-title="donation_to_rocket" title="Naar de raket">🚀</button>
+        </div>
+      </div>
+      <div class="donation-bar"><div id="donationBar"></div></div>
+      <p class="donation-progress"><strong id="donationAmount"></strong> <span class="donation-place" id="donationPlace"></span>
+        <button type="button" class="back-link" id="donationGoalEdit" hidden>Doel aanpassen</button></p>
+      <p class="donation-landed" data-i18n="donation_landed">Geland! Bij de volgende donatie vertrekt de raket naar een nieuwe plek.</p>
+      <form class="donation-form" id="donationForm">
+        <div class="donation-amounts">
+          <button type="button" class="material-btn" data-amount="5" aria-pressed="false">€ 5</button>
+          <button type="button" class="material-btn" data-amount="10" aria-pressed="true">€ 10</button>
+          <button type="button" class="material-btn" data-amount="20" aria-pressed="false">€ 20</button>
+          <button type="button" class="material-btn" data-amount="50" aria-pressed="false">€ 50</button>
+          <input type="number" id="donationCustom" min="1" max="1000" step="0.01" inputmode="decimal" placeholder="Ander bedrag" data-i18n-placeholder="donation_custom" aria-label="Ander bedrag (€)">
+        </div>
+        <div class="donation-choice">
+          <button type="submit" class="checkout-submit" data-i18n="donation_button">Direct doneren</button>
+          <button type="button" class="checkout-submit donation-to-cart" id="donationToCart" data-i18n="donation_to_cart">In mijn winkelmandje</button>
+        </div>
+      </form>
+      <p class="donation-status" id="donationStatus" role="status"></p>
+      <button type="button" class="material-btn donation-again" id="donationShowAgain" hidden data-i18n="donation_show_again">🎆 Bekijk mijn show opnieuw</button>
+      <p class="donation-note" data-i18n="donation_note">Een donatie is een vrije gift: je krijgt er geen artikel en geen fiscaal attest voor.</p>
+    </section>
 
     <div id="shopAdminTiles"></div>
 
@@ -164,7 +235,7 @@
 
   <footer class="site-footer">
     <div class="footer-info">
-      <span class="footer-copy">&copy; 2026 AstroRaf.be &middot; v2.12</span>
+      <span class="footer-copy">&copy; 2026 AstroRaf.be &middot; v2.13</span>
       <a href="admin.html" class="account-link" id="accountLink">Inloggen</a>
       <span class="account-email" id="accountEmail" hidden></span>
       <button type="button" class="account-admin-icon" id="accessRequestsIcon" hidden title="Gebruikersbeheer">

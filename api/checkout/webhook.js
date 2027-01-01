@@ -42,6 +42,7 @@ const CUSTOMER_MAIL_TEXT = {
     intro: 'Bedankt voor je bestelling bij AstroRaf.be! We hebben je betaling ontvangen en gaan je bestelling voorbereiden.',
     subtotal: 'Subtotaal',
     shipping: 'Toeslagen',
+    donation: 'Donatie voor de raket',
     total: 'Totaal',
     outro: 'Heb je vragen over je bestelling? Antwoord gewoon op deze e-mail.',
   },
@@ -51,6 +52,7 @@ const CUSTOMER_MAIL_TEXT = {
     intro: 'Thank you for your order at AstroRaf.be! We have received your payment and will start preparing your order.',
     subtotal: 'Subtotal',
     shipping: 'Surcharges',
+    donation: 'Donation for the rocket',
     total: 'Total',
     outro: 'Any questions about your order? Just reply to this e-mail.',
   },
@@ -60,6 +62,7 @@ const CUSTOMER_MAIL_TEXT = {
     intro: 'Merci pour votre commande chez AstroRaf.be ! Nous avons reçu votre paiement et allons préparer votre commande.',
     subtotal: 'Sous-total',
     shipping: 'Suppléments',
+    donation: 'Don pour la fusée',
     total: 'Total',
     outro: 'Une question sur votre commande ? Répondez simplement à cet e-mail.',
   },
@@ -69,10 +72,40 @@ const CUSTOMER_MAIL_TEXT = {
     intro: 'Danke für deine Bestellung bei AstroRaf.be! Wir haben deine Zahlung erhalten und bereiten deine Bestellung vor.',
     subtotal: 'Zwischensumme',
     shipping: 'Zuschläge',
+    donation: 'Spende für die Rakete',
     total: 'Gesamt',
     outro: 'Fragen zu deiner Bestellung? Antworte einfach auf diese E-Mail.',
   },
 };
+
+// Een donatie (zie donation.js) heeft geen artikelen, voorraad of klantgegevens.
+// Net als bij een bestelling telt enkel de eerste overgang naar "paid".
+async function handleDonation(payment, status, sbHeaders) {
+  const patchRes = await fetch(
+    `${SUPABASE_URL}/rest/v1/shop_donations?id=eq.${encodeURIComponent(payment.metadata.donationId)}&status=neq.paid`,
+    {
+      method: 'PATCH',
+      headers: { ...sbHeaders, Prefer: 'return=representation' },
+      body: JSON.stringify({ status, ...(status === 'paid' ? { paid_at: new Date().toISOString() } : {}) }),
+    }
+  );
+  if (!patchRes.ok) throw new Error(await patchRes.text());
+  const [donation] = await patchRes.json();
+  // Bij een bestelling staat de donatie al in de mail over die bestelling.
+  if (!donation || status !== 'paid' || payment.metadata.orderId) return;
+
+  try {
+    const mailRes = await sendMail({
+      to: 'info@astroraf.be',
+      subject: `AstroRaf.be — ${donation.is_test ? 'testdonatie' : 'nieuwe donatie'} van ${formatEuro(donation.amount_cents)}`,
+      html: `<p>Er is ${formatEuro(donation.amount_cents)} gedoneerd op AstroRaf.be. De raket vliegt verder!</p>
+        <p>Mollie-betaling: ${escapeHtml(payment.id)}</p>`,
+    });
+    if (!mailRes.ok) throw new Error(await mailRes.text());
+  } catch (mailErr) {
+    console.error('checkout/webhook: melding van donatie mislukt', mailErr);
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -116,6 +149,22 @@ export default async function handler(req, res) {
 
   const statusMap = { paid: 'paid', open: 'pending', pending: 'pending', authorized: 'pending', failed: 'failed', canceled: 'canceled', expired: 'expired' };
   const localStatus = statusMap[payment.status] || 'pending';
+
+  const donationCents = payment.metadata?.orderId ? payment.metadata.donationCents || 0 : 0;
+  if (payment.metadata?.donationId) {
+    try {
+      await handleDonation(payment, localStatus, sbHeaders);
+      if (!payment.metadata.orderId) {
+        res.status(200).json({ ok: true });
+        return;
+      }
+    } catch (err) {
+      console.error('checkout/webhook: donatie bijwerken mislukt', err);
+      // Mollie probeert het later opnieuw; alles hieronder kan veilig nog eens.
+      res.status(500).json({ error: 'Bijwerken mislukt' });
+      return;
+    }
+  }
 
   try {
     if (localStatus !== 'paid') {
@@ -189,7 +238,8 @@ export default async function handler(req, res) {
         <ul>${itemLines}</ul>
         <p>Subtotaal: ${formatEuro(order.subtotal_cents)}<br>
         ${escapeHtml(payment.metadata?.shippingLabel || 'Toeslagen')}: ${formatEuro(order.shipping_cents)}<br>
-        <b>Totaal: ${formatEuro(order.total_cents)}</b></p>
+        ${donationCents ? `Donatie voor de raket: ${formatEuro(donationCents)}<br>` : ''}
+        <b>Totaal: ${formatEuro(order.total_cents + donationCents)}</b></p>
         <p><b>${escapeHtml(order.customer_name)}</b> &lt;${escapeHtml(order.customer_email)}&gt;<br>
         ${escapeHtml(order.customer_address)}</p>
         <p>Opmerkingen: ${order.customer_notes ? escapeHtml(order.customer_notes) : '(geen)'}</p>
@@ -237,7 +287,8 @@ export default async function handler(req, res) {
         <ul>${itemLines}</ul>
         <p>${t.subtotal}: ${formatEuro(order.subtotal_cents)}<br>
         ${escapeHtml(payment.metadata?.shippingLabel || t.shipping)}: ${formatEuro(order.shipping_cents)}<br>
-        <b>${t.total}: ${formatEuro(order.total_cents)}</b></p>
+        ${donationCents ? `${t.donation}: ${formatEuro(donationCents)}<br>` : ''}
+        <b>${t.total}: ${formatEuro(order.total_cents + donationCents)}</b></p>
         <p>${t.outro}</p>
       `;
 
