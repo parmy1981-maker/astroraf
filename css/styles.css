@@ -2545,6 +2545,16 @@ a.blog-video span { margin-bottom: 0.3rem; padding: 0.25rem 0.9rem; border-radiu
 @keyframes donation-jet { from { transform: scale(0.85, 0.75); } to { transform: scale(1.1, 1.15); } }
 @keyframes donation-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
 @keyframes donation-shake { 0%, 70%, 100% { transform: none; } 74%, 82%, 90% { transform: rotate(-1.5deg); } 78%, 86%, 94% { transform: rotate(1.5deg); } }
+/* Pixelstijl */
+.is-pixels .donation-crop { -webkit-mask-image: none; mask-image: none; }
+.is-pixels .donation-scene canvas, .is-pixels .donation-rocket img { image-rendering: pixelated; }
+.is-pixels .donation-cow { width: 54px; height: 33px; }
+.is-pixels .donation-land .donation-cow canvas { top: 0; left: 0; transform: none; animation: donation-graze-up 9s steps(1) var(--wait, 0s) infinite; }
+.is-pixels .donation-land .donation-cow canvas + canvas { animation-name: donation-graze-down; }
+@keyframes donation-graze-up { 0% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes donation-graze-down { 0% { opacity: 0; } 45%, 100% { opacity: 1; } }
+.is-pixels .donation-rocket canvas { bottom: 101px; left: -10px; }
+.is-pixels .donation-rocket-tilt::after { background: linear-gradient(#fff 0 20%, #cfeaff 20% 45%, #8fc8f5 45% 70%, rgba(143, 200, 245, 0.45) 70%); clip-path: polygon(38% 0, 62% 0, 62% 20%, 75% 20%, 75% 45%, 88% 45%, 88% 70%, 100% 70%, 100% 100%, 75% 100%, 75% 88%, 50% 88%, 50% 100%, 12% 100%, 12% 70%, 0 70%, 12% 45%, 25% 45%, 25% 20%, 38% 20%); }
 .donation-bar { height: 18px; margin-top: 0.75rem; border: 3px solid #f3ead7; border-radius: 999px; overflow: hidden; background: #4b2f1c; }
 .donation-bar div { width: 0; height: 100%; background: linear-gradient(#a6e36b 35%, #57993a 35%); }
 .donation-progress { margin: 0.9rem 0 0; font-size: 1.15rem; }

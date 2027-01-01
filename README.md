@@ -33,6 +33,7 @@ js/shop/                Winkel
 js/donaties/            De raket
   donation.js             Stand, vliegen en knoppen
   donation-scene.js       Tekeningen van de boerderij en de akker
+  donation-scene-pixels.js  Dezelfde boerderij in pixelstijl (enkel via een testknop)
   donation-world.js       De plaatsen na de boerderij
   donation-show.js        Superlancering en bedankje
   donation-sound.js       Geluid

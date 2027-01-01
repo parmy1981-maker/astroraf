@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let shownCents = 0; // wat de balk nu toont
   let flight = 0; // nummer van de lopende vlucht; een nieuwe vlucht stopt de vorige
   let statusKey = null;
-  const farm = window.astrorafFarm; // tekent het landschap
+  let farm = window.astrorafFarm; // tekenstijl van het landschap
   let pose = null; // laatst getekende stand van de raket
   let growTrees = null; // laat de bomen groeien waar de raket al geweest is
   let ground = 0; // hoogte van de grond in het beeld (px)
@@ -333,6 +333,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // Kiest de tekenstijl: getekend of pixels.
+  function setStyle(newFarm) {
+    farm = newFarm;
+    window.astrorafDraw.pixels = farm === window.astrorafPixelFarm;
+    card.classList.toggle('is-pixels', farm === window.astrorafPixelFarm);
+    tiltBox.querySelector('img').src = farm.rocket;
+    tiltBox.querySelector('canvas')?.remove();
+    tiltBox.append(farm.buildParachute());
+    redrawScene();
+  }
+
   // Tekent alles opnieuw, bv. als het scherm een andere breedte krijgt.
   function redrawScene() {
     farmWidth = view.clientWidth;
@@ -580,6 +591,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       saveTestTotal(show.from + show.cents);
       await playShow(show, false);
     });
+    add('Test: getekend of pixels', () => setStyle(farm === window.astrorafFarm ? window.astrorafPixelFarm : window.astrorafFarm));
     add('Test: + € 300', () => testFly(shownCents + 30000));
     card.append(row);
   }
@@ -646,8 +658,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   card.hidden = false;
   showSound();
-  tiltBox.append(farm.buildParachute());
-  redrawScene();
+  setStyle(farm);
   let drawnWidth = scene.clientWidth;
   new ResizeObserver(() => {
     if (!scene.clientWidth || scene.clientWidth === drawnWidth) return;

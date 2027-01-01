@@ -17,7 +17,7 @@
 
   // Maakt een leeg tekenvlak, scherp op elk scherm.
   function makeCanvas(width, height) {
-    const scale = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+    const scale = window.astrorafDraw.pixels ? 1 / 3 : Math.min(3, Math.max(2, window.devicePixelRatio || 1));
     const canvas = document.createElement('canvas');
     canvas.width = width * scale;
     canvas.height = height * scale;
@@ -800,7 +800,7 @@
 
   // Ook gebruikt door de andere werelden, zie donation-world.js.
   window.astrorafDraw = {
-    random, makeCanvas, shade, blob, shape, line, petals, PLANTS, drawBarn, drawBackground, drawField, drawCowBody, drawCowHead,
+    pixels: false, random, makeCanvas, shade, blob, shape, line, petals, PLANTS, drawBarn, drawBackground, drawField, drawCowBody, drawCowHead,
   };
-  window.astrorafFarm = { drawLandscape, buildParachute };
+  window.astrorafFarm = { drawLandscape, buildParachute, rocket: "foto's/Raket.png" };
 })();
