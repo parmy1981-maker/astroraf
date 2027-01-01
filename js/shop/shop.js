@@ -37,8 +37,6 @@ const supabaseClient = supabase.createClient(
 
   let categories = [];
   let productsByCategory = {};
-  let preorderIds = new Set(); // artikels met het label "Nog niet beschikbaar"
-  let preorderReady = false; // bestaat de kolom preorder al in de database?
   let currentProduct = null;
   let currentCategory = null;
   let currentImages = [];
@@ -308,15 +306,6 @@ const supabaseClient = supabase.createClient(
 
   // ========== 4. Gegevens ophalen ==========
 
-  // Haalt op welke artikels in pre-order staan. Apart van de rest, zodat de
-  // shop gewoon blijft werken als SQL 31 nog niet uitgevoerd is (dan staan
-  // alle T-shirts in pre-order, zie loadData).
-  async function loadPreorders() {
-    const { data, error } = await supabaseClient.from('shop_products').select('id').eq('preorder', true);
-    preorderReady = !error;
-    preorderIds = new Set((data || []).map((row) => row.id));
-  }
-
   // Haalt rubrieken, prijsvelden en artikels op uit de database.
   async function loadData() {
     const { data: catRows, error: catError } = await supabaseClient
@@ -344,7 +333,6 @@ const supabaseClient = supabase.createClient(
         .from('shop_category_fields')
         .select('id,category_id,field_type,label,price_cents,mandatory,sort_order')
         .order('sort_order', { ascending: true }),
-      loadPreorders(),
     ]);
     if (prodError) throw prodError;
     if (fieldError) throw fieldError;
@@ -352,9 +340,6 @@ const supabaseClient = supabase.createClient(
     (prodRows || []).forEach((product) => {
       if (!productsByCategory[product.category_id]) productsByCategory[product.category_id] = [];
       productsByCategory[product.category_id].push(product);
-      // Zonder SQL 31 is er nog geen vinkje: herken de T-shirts aan hun naam.
-      const category = categories.find((c) => c.id === product.category_id);
-      if (!preorderReady && /t[- ]?shirt/i.test(`${product.title_nl} ${category?.name_nl}`)) preorderIds.add(product.id);
     });
 
     (fieldRows || []).forEach((field) => {
@@ -511,12 +496,6 @@ const supabaseClient = supabase.createClient(
     media.className = 'photo-media';
     media.appendChild(btn);
     if (images.length) media.appendChild(buildLikeButton(product.id));
-    if (preorderIds.has(product.id)) {
-      const badge = document.createElement('span');
-      badge.className = 'shop-preorder-badge';
-      registerLangRef(badge, 'text', () => t('shop_preorder_badge'));
-      media.appendChild(badge);
-    }
 
     item.appendChild(media);
     item.appendChild(label);
@@ -611,7 +590,6 @@ const supabaseClient = supabase.createClient(
   const shopSurcharges = document.getElementById('shopSurcharges');
   const shopDetailTotal = document.getElementById('shopDetailTotal');
   const shopAddToCart = document.getElementById('shopAddToCart');
-  const shopPreorderNote = document.getElementById('shopPreorderNote');
   const shopDetailProductNumber = document.getElementById('shopDetailProductNumber');
   const shopDetailEditBtn = document.getElementById('shopDetailEditBtn');
   const shopAdminTiles = document.getElementById('shopAdminTiles');
@@ -652,10 +630,6 @@ const supabaseClient = supabase.createClient(
       shopDetailProductNumber.textContent = isEditor ? `#${currentProduct.product_number}` : '';
     }
     if (shopDetailEditBtn) shopDetailEditBtn.hidden = !isEditor;
-
-    const isPreorder = preorderIds.has(currentProduct.id);
-    if (shopPreorderNote) shopPreorderNote.hidden = !isPreorder;
-    if (shopAddToCart) shopAddToCart.textContent = t(isPreorder ? 'shop_preorder_add' : 'cart_add');
   }
 
   // Elk prijsveld van de rubriek (of, zonder prijsvelden, het artikel zelf)
@@ -997,7 +971,6 @@ const supabaseClient = supabase.createClient(
           fieldId: row.field ? row.field.id : null,
           fieldLabel: row.field ? row.field.label : null,
           material,
-          preorder: preorderIds.has(currentProduct.id),
           qty: row.currentQty(),
           unitPriceCents: row.unitCents,
           acceptedSurchargeFieldIds: acceptedSurcharges,
@@ -1141,20 +1114,6 @@ const supabaseClient = supabase.createClient(
       form.appendChild(field);
       textInputs[key] = input;
     });
-
-    // Vinkje "Nog niet beschikbaar / pre-order"
-    const preorderInput = document.createElement('input');
-    preorderInput.type = 'checkbox';
-    preorderInput.checked = isEdit && preorderIds.has(product.id);
-    preorderInput.disabled = !preorderReady;
-    const preorderField = document.createElement('label');
-    preorderField.className = 'form-field shop-mandatory-field';
-    const preorderSpan = document.createElement('span');
-    preorderSpan.textContent = preorderReady
-      ? 'Nog niet beschikbaar (pre-order): klanten zien een label en kunnen al bestellen'
-      : 'Nog niet beschikbaar (pre-order): staat automatisch aan bij T-shirts. Voer SQL 31 uit in Supabase om dit zelf te kiezen';
-    preorderField.append(preorderInput, preorderSpan);
-    form.appendChild(preorderField);
 
     // Prijs per variant-veld van de gekozen rubriek (vervangt de vlakke
     // prijs hierboven zodra de rubriek eigen velden heeft).
@@ -1529,7 +1488,6 @@ const supabaseClient = supabase.createClient(
         // (zie flatStockStepper.wrapper.hidden hierboven) -- anders blijft dit
         // gewoon ongebruikt staan in de database, de velden-stock geldt dan.
         fields.stock_qty = flatStockStepper.getValue();
-        if (preorderReady) fields.preorder = preorderInput.checked;
 
         const alreadySaved = Boolean(savedProduct);
         if (alreadySaved) {

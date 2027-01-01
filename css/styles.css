@@ -1218,39 +1218,6 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 
 .shop-note { margin: 3rem auto 0; }
 
-/* Label "Nog niet beschikbaar / PRE-ORDER" op de foto van een artikel */
-.shop-preorder-badge {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 0.4rem 0.5rem;
-  border-radius: 0 0 10px 10px;
-  background: #ffd166;
-  color: #1a1400;
-  font-size: 0.95rem;
-  font-weight: 800;
-  line-height: 1.25;
-  text-align: center;
-  white-space: pre-line;
-  pointer-events: none;
-}
-
-/* Hetzelfde, met uitleg, bij het geopende artikel */
-.shop-preorder-note {
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.9rem 1rem;
-  border-radius: 10px;
-  background: #ffd166;
-  color: #1a1400;
-  font-size: 0.92rem;
-  line-height: 1.45;
-  text-align: center;
-}
-.shop-preorder-note strong { font-size: 1.35rem; font-weight: 800; line-height: 1.25; white-space: pre-line; }
-.shop-preorder-note[hidden] { display: none; }
-
 .shop-section {
   text-align: left;
   margin-top: 3rem;
