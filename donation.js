@@ -343,6 +343,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function saveTestTotal(cents) {
     totalCents = cents;
+    if (!isTestSite) return; // op de echte site is de stand na herladen weer de echte
     localStorage.setItem(TEST_KEY, cents);
     localStorage.setItem(SEEN_KEY, cents);
   }
@@ -488,12 +489,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ---------- Beheer en test ----------
 
-  async function showGoalButton() {
+  // De testknoppen en het doel zijn enkel voor wie de shop mag bewerken.
+  async function showShopTools() {
     const { data: { session } } = await accountSupabase.auth.getSession();
+    if (!session || session.user.is_anonymous || !session.user.email) return;
+    const { data: canEdit } = await accountSupabase.rpc('can_edit_shop');
+    if (canEdit !== true) return;
+    buildTestButtons();
     // Na de eerste donatie ligt het doel vast (zie 0030_donations.sql).
-    if (totalCents > 0 || !session || session.user.is_anonymous || !session.user.email) return;
-    const { data } = await accountSupabase.rpc('can_edit_shop');
-    editBtn.hidden = !window.astrorafCanEditHere(Boolean(data));
+    editBtn.hidden = totalCents > 0 || !window.astrorafCanEditHere(true);
   }
 
   editBtn.addEventListener('click', async () => {
@@ -538,8 +542,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     add('Test: opnieuw', () => { flight += 1; saveTestTotal(0); rest(0); });
     add('Test: show na betaling', async () => {
       const show = { id: Math.random().toString(16).slice(2).padEnd(7, '1'), name: window.prompt('Voornaam van de klant? (leeg = zonder naam)', 'Raf') || '', cents: 1000, from: shownCents };
-      localStorage.setItem(SHOW_KEY, JSON.stringify(show));
-      againBtn.hidden = false;
+      if (isTestSite) {
+        localStorage.setItem(SHOW_KEY, JSON.stringify(show));
+        againBtn.hidden = false;
+      }
       saveTestTotal(show.from + show.cents);
       await playShow(show, false);
     });
@@ -599,7 +605,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ---------- Start ----------
 
   if (returnId) rememberReturn(returnId);
-  if (isTestSite) buildTestButtons();
   try {
     await loadProgress();
   } catch (err) {
@@ -616,7 +621,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     drawnWidth = scene.clientWidth;
     redrawScene();
   }).observe(scene);
-  showGoalButton().catch((err) => console.error('AstroRaf: recht op de shop nakijken mislukt', err));
+  showShopTools().catch((err) => console.error('AstroRaf: recht op de shop nakijken mislukt', err));
 
   againBtn.hidden = !read(SHOW_KEY);
   const pending = read(PENDING_KEY);
