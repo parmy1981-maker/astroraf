@@ -552,8 +552,6 @@ window.astrorafDynamicAlbumsReady = (async () => {
     if (isEditor) buildNewAlbumTile();
   }
 
-  // ---------- Image compression ----------
-
   // ========== Toevoegen, aanpassen en wissen ==========
 
   // Verkleint een foto voor het uploaden, zodat de site snel blijft.

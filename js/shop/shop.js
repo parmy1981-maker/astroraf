@@ -989,8 +989,6 @@ const supabaseClient = supabase.createClient(
     });
   }
 
-  // ---------- Admin: artikelen/rubrieken/instellingen (enkel editors) ----------
-
   // ========== 8. Artikel toevoegen of bewerken ==========
 
   // Wist een artikel met zijn foto's, na bevestiging.
@@ -2126,8 +2124,6 @@ const supabaseClient = supabase.createClient(
     buildNewProductTile();
     buildCategoriesTile();
   }
-
-  // ---------- Query-param-navigatie vanuit albums ----------
 
   // ========== 10. Starten en filteren ==========
 
