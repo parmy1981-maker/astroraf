@@ -2483,6 +2483,7 @@ a.blog-video span { margin-bottom: 0.3rem; padding: 0.25rem 0.9rem; border-radiu
 .donation-form .donation-to-cart { border: 1px solid var(--accent); background: transparent; color: var(--accent); }
 .donation-form .checkout-submit:disabled { opacity: 0.5; cursor: default; }
 .donation-status { margin: 0.75rem 0 0; color: var(--accent); }
+.donation-status.is-error { color: #ff5d7a; font-weight: 600; }
 .donation-status:empty { display: none; }
 .donation-note { margin: 0.75rem 0 0; color: var(--text-dim); font-size: 0.8rem; }
 .donation-test { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 1rem 0 0; }

@@ -76,6 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function setStatus(key) {
     statusKey = key;
     status.textContent = key ? t(key) : '';
+    status.classList.toggle('is-error', key === 'donation_failed');
   }
 
   // Plaats waar de raket is (0 = boerderij) en hoe ver ze daar al geraakt is.
