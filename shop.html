@@ -160,7 +160,10 @@
           <button type="button" class="material-btn" data-amount="50" aria-pressed="false">€ 50</button>
           <input type="number" id="donationCustom" min="1" max="1000" step="0.01" inputmode="decimal" placeholder="Ander bedrag" data-i18n-placeholder="donation_custom" aria-label="Ander bedrag (€)">
         </div>
-        <button type="submit" class="checkout-submit" data-i18n="donation_to_cart">In mijn winkelmandje</button>
+        <div class="donation-choice">
+          <button type="submit" class="checkout-submit" data-i18n="donation_button">Direct doneren</button>
+          <button type="button" class="checkout-submit donation-to-cart" id="donationToCart" data-i18n="donation_to_cart">In mijn winkelmandje</button>
+        </div>
       </form>
       <p class="donation-status" id="donationStatus" role="status"></p>
       <button type="button" class="material-btn donation-again" id="donationShowAgain" hidden data-i18n="donation_show_again">🎆 Bekijk mijn show opnieuw</button>

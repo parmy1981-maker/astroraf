@@ -481,10 +481,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     selectAmount(customInput.value ? null : form.querySelector('[data-amount="10"]'));
   });
 
-  // Doneren gaat altijd via het winkelmandje (zie cart.js).
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  document.getElementById('donationToCart').addEventListener('click', () => {
+    if (!form.reportValidity()) return;
     setStatus(window.astrorafCart.addDonation(chosenCents()) ? 'donation_in_cart' : 'donation_cart_max');
+  });
+
+  const directBtn = form.querySelector('[type="submit"]');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    directBtn.disabled = true;
+    setStatus('donation_starting');
+    try {
+      await window.astrorafCart.startDonation(chosenCents());
+    } catch (err) {
+      console.error('AstroRaf: donatie starten mislukt', err);
+      setStatus('donation_failed');
+      if (err.detail) status.append(` ${err.detail}`);
+      directBtn.disabled = false;
+    }
+  });
+  // Wie bij Mollie op "terug" drukt, kan de knop opnieuw gebruiken.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    directBtn.disabled = false;
+    setStatus(null);
   });
 
   // ---------- Beheer en test ----------

@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCart();
   }
 
-  window.astrorafCart = { add: addToCart, addDonation, removeDonation };
+  window.astrorafCart = { add: addToCart, addDonation, removeDonation, startDonation };
 
   function changeQty(id, delta) {
     let cart = loadCart();
@@ -335,18 +335,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const failText = (err) => [t('checkout_order_failed'), err.detail].filter(Boolean).join(' ');
 
+  // Naar de betaalpagina voor een donatie; ook de knop "Direct doneren" gebruikt dit.
+  async function startDonation(cents) {
+    const res = await fetch('/api/checkout/donation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amountCents: cents, lang: currentLang() }),
+    });
+    const body = await res.json();
+    if (!res.ok) throw paymentError(body);
+    window.location.href = body.checkoutUrl;
+  }
+
   // Enkel een donatie: dan zijn naam en adres niet nodig en gaan we meteen betalen.
   async function payDonationOnly(cents) {
     checkoutBtns.forEach((btn) => { btn.disabled = true; });
     try {
-      const res = await fetch('/api/checkout/donation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amountCents: cents, lang: currentLang() }),
-      });
-      const body = await res.json();
-      if (!res.ok) throw paymentError(body);
-      window.location.href = body.checkoutUrl;
+      await startDonation(cents);
     } catch (err) {
       console.error('AstroRaf: donatie starten mislukt', err);
       window.alert(failText(err));
