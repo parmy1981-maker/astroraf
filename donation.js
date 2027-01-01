@@ -196,7 +196,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Vliegt van het ene bedrag naar het andere, met een landing en een nieuwe
   // superlancering bij elk doel onderweg.
-  async function fly(from, to, withSound) {
+  async function fly(from, to, isDonor) {
+    const withSound = isDonor;
     flight += 1;
     const current = flight;
     nextText.hidden = true;
@@ -204,9 +205,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       rest(to);
       return;
     }
-    // Wie lang niet geweest is, ziet enkel de laatste plaats.
+    // Wie doneert, ziet elke landing en lancering van zijn donatie. Een bezoeker die
+    // lang niet geweest is, ziet enkel de laatste plaats.
     const lastStart = whereIs(to).place * goalCents;
-    let at = from >= lastStart - goalCents ? from : lastStart;
+    let at = isDonor || from >= lastStart - goalCents ? from : lastStart;
     rest(at);
     shownCents = to;
     while (at < to) {
@@ -542,6 +544,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await playShow(show, false);
     });
     add('Test: getekend of pixels', () => setStyle(farm === window.astrorafFarm ? window.astrorafPixelFarm : window.astrorafFarm));
+    add('Test: + € 300', () => testFly(shownCents + 30000));
     card.append(row);
   }
 
