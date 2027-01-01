@@ -16,7 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
       player.className = 'blog-video';
       player.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0`;
       player.title = link.closest('.blog-entry').querySelector('.blog-title').textContent;
-      player.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+      // Geen zwevend venstertje: sommige browsers leggen daarvoor een knop over het
+      // filmpje, net boven op de knop voor volledig scherm van YouTube.
+      player.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture 'none'";
       player.allowFullscreen = true;
       player.referrerPolicy = 'strict-origin-when-cross-origin';
       link.replaceWith(player);
@@ -40,12 +42,14 @@ document.addEventListener('DOMContentLoaded', () => {
     })),
   }));
 
+  // Naam van de maand in de gekozen taal, met een hoofdletter.
   function monthName(month) {
     const name = new Intl.DateTimeFormat(document.documentElement.lang, { month: 'long', timeZone: 'UTC' })
       .format(new Date(Date.UTC(2000, month - 1)));
     return name.charAt(0).toUpperCase() + name.slice(1);
   }
 
+  // Vult een rij met keuzeknoppen (jaar of maand), met "Alles" vooraan.
   function fillRow(row, chosen, options) {
     const focused = row.contains(document.activeElement) ? document.activeElement.dataset.value : null;
     const all = (translations[document.documentElement.lang] || translations.nl).blog_filter_all;
@@ -68,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (focused !== null) buttons.find((button) => button.dataset.value === focused)?.focus();
   }
 
+  // Toont enkel de verhalen van de gekozen jaren en maanden.
   function showSelection() {
     const inYear = sections.filter(({ year }) => !chosenYears.size || chosenYears.has(year));
     const months = [...new Set(inYear.flatMap(({ entries }) => entries.map(({ month }) => month)))].filter(Boolean).sort();

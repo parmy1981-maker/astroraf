@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // testbetalingen tellen niet mee in de echte stand.
   const TEST_KEY = 'astroraf-donation-test-total';
   const againBtn = document.getElementById('donationShowAgain');
+  // Leest iets uit de browser.
   const read = (key) => JSON.parse(localStorage.getItem(key) || 'null');
   const isTestSite = window.location.hostname.endsWith('.vercel.app');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,20 +56,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   let farmWidth = 0;
   let stageCount = 1; // hoeveel plaatsen er te zien zijn, de boerderij inbegrepen
 
+  // ========== Hulpjes ==========
+
+  // De gekozen taal: nl, en, fr of de.
   function currentLang() {
     return localStorage.getItem('astroraf-lang') || 'nl';
   }
 
+  // Zoekt een tekst op in de gekozen taal (zie js/algemeen/i18n.js).
   function t(key) {
     return (translations[currentLang()] || translations.nl)[key];
   }
 
+  // Bedrag in de schrijfwijze van de gekozen taal.
   function euro(cents) {
     const locale = { nl: 'nl-BE', en: 'en-IE', fr: 'fr-BE', de: 'de-DE' }[currentLang()];
     return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', minimumFractionDigits: cents % 100 ? 2 : 0 })
       .format(cents / 100);
   }
 
+  // Toont een melding onder de knoppen; "niet gelukt" in het rood.
   function setStatus(key) {
     statusKey = key;
     status.textContent = key ? t(key) : '';
@@ -84,25 +91,34 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   // Waar de raket vertrekt en landt: het begin van de akker en elk doel.
   const padAt = (index) => (index === 0 ? 42 : farmWidth + (index - 1) * PLACE_WIDTH - 42);
+  // Hoe ver naar rechts staat de raket bij dit bedrag?
   const xAt = (cents) => {
     const { place, part } = whereIs(cents);
     return mix(padAt(place), padAt(place + 1), part);
   };
+  // Naam van een plaats, bv. "Boerderij".
   const placeName = (index) => {
     const names = t('donation_places').split('|');
     return names[index] || `${names.at(-1)} ${index - names.length + 2}`;
   };
+  // Waarde tussen a en b: 0 is a, 1 is b.
   const mix = (a, b, part) => a + (b - a) * part;
+  // Laat een beweging zacht starten en stoppen.
   const smooth = (part) => part * part * (3 - 2 * part);
   // Deel van de vlucht tussen twee momenten, van 0 tot 1.
   const phase = (time, start, end) => smooth(Math.min(1, Math.max(0, (time - start) / (end - start))));
+  // Staat de raket op een platform?
   const onGround = (part) => part <= 0 || part >= 1;
   const REST_TILT = 62; // schuine stand als de raket in de lucht wacht (graden)
 
   // Hoogte waarop de raket wacht, en het hoogste punt dat nog in beeld past.
   const waitHeight = () => world.clientHeight * 0.2;
+  // Hoogste punt dat de raket kan bereiken.
   const topHeight = () => world.clientHeight - ground - rocket.offsetHeight - 26;
 
+  // ========== De wereld tekenen ==========
+
+  // Zet de raket op haar plaats en kleurt alles groen tot daar.
   function draw(next) {
     pose = next;
     const { cents, height, tilt, flying, chute } = next;
@@ -131,8 +147,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ---------- De wereld: scrollen en tekenen wat in beeld komt ----------
 
+  // Totale breedte van alle plaatsen.
   const stageEnd = () => farmWidth + (stageCount - 1) * PLACE_WIDTH;
 
+  // Laat het beeld meebewegen met de raket.
   function follow(left, behavior = 'instant') {
     view.scrollTo({ left: left - view.clientWidth * 0.42, behavior });
   }
@@ -147,6 +165,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // Voegt een element toe op een bepaalde plaats.
   function addAt(parent, className, left, content) {
     const el = document.createElement('div');
     el.className = className;
@@ -156,6 +175,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return el;
   }
 
+  // Maakt alle plaatsen die al bereikt zijn.
   function buildWorld(count) {
     stageCount = count;
     places.replaceChildren();
@@ -175,6 +195,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     drawNearby();
   }
 
+  // Zet een paaltje met een bedrag.
   function addSign(cents, extra = '') {
     const label = document.createElement('span');
     label.dataset.cents = cents;
@@ -182,6 +203,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     addAt(signs, `donation-sign ${extra}`, xAt(cents), label);
   }
 
+  // Toont de raket stil bij dit bedrag.
   function rest(cents) {
     shownCents = cents;
     const { place, part } = whereIs(cents);
@@ -222,6 +244,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     rest(to);
   }
 
+  // ========== Vliegen ==========
+
+  // De superlancering naar de volgende plaats.
   async function launchTo(place, current, withSound) {
     const start = place * goalCents;
     rocket.classList.add('is-ignited');
@@ -263,11 +288,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const share = from <= 0 || entering ? 1 : (xAt(to) - xAt(from)) / width;
     // Bij het vertrek van de grond eerst vooral omhoog, daarna pas vooruit.
     const forward = (time) => (launching ? time ** 1.7 : smooth(time));
+    // Hoogte van de raket op dit moment van de vlucht.
     const heightAt = (time) => mix(fromHeight, toHeight, entering ? 1 - (1 - time) ** 2 : time) + arc * 4 * time * (1 - time);
 
     if (withSound && !entering) window.astrorafSound.launch(arcTime / 1000);
     return new Promise((resolve) => {
       let began;
+      // Tekent één beeld van de vlucht.
       const step = (now) => {
         if (current !== flight) { resolve(); return; }
         began ??= now;
@@ -306,6 +333,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // Kiest de tekenstijl: getekend of pixels.
   function setStyle(newFarm) {
     farm = newFarm;
     window.astrorafDraw.pixels = farm === window.astrorafPixelFarm;
@@ -316,6 +344,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     redrawScene();
   }
 
+  // Tekent alles opnieuw, bv. als het scherm een andere breedte krijgt.
   function redrawScene() {
     farmWidth = view.clientWidth;
     farmBox.style.width = `${farmWidth}px`;
@@ -330,6 +359,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ---------- Gegevens ----------
 
+  // ========== Stand en bedankje ==========
+
+  // Haalt het doel en het totaal op uit de database.
   async function loadProgress() {
     const { data, error } = await accountSupabase.rpc('get_donation_progress');
     if (error) throw error;
@@ -338,6 +370,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (isTestSite) totalCents = Math.max(totalCents, Number(localStorage.getItem(TEST_KEY)) || 0);
   }
 
+  // Bewaart een teststand, enkel in deze browser.
   function saveTestTotal(cents) {
     totalCents = cents;
     if (!isTestSite) return; // op de echte site is de stand na herladen weer de echte
@@ -345,6 +378,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     localStorage.setItem(SEEN_KEY, cents);
   }
 
+  // Wacht tot de raket in beeld staat.
   function whenVisible() {
     return new Promise((resolve) => {
       const observer = new IntersectionObserver((entries) => {
@@ -365,6 +399,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!returnParams.has('order')) history.replaceState(null, '', window.location.pathname);
   }
 
+  // Vraagt of een donatie betaald is.
   async function fetchDonation(id) {
     const res = await fetch(`/api/checkout/donation?id=${encodeURIComponent(id)}`);
     if (!res.ok) throw new Error(`status ${res.status}`);
@@ -394,6 +429,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (isTestSite) status.append(' Testversie: Mollie kan de betaling pas bevestigen als "Vercel Authentication" uit staat (Vercel, Settings, Deployment Protection).');
   }
 
+  // Viert een betaalde donatie: de raket vliegt en het bedankje verschijnt.
   async function celebrate(pending, donation) {
     await loadProgress();
     // Een testbetaling telt niet mee in de echte stand, maar vliegt wel.
@@ -445,6 +481,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const closeBtn = document.getElementById('donationThanksClose');
     closeBtn.focus({ preventScroll: true });
     return new Promise((resolve) => {
+      // Sluit het bedankje.
       const close = () => {
         stop();
         thanks.hidden = true;
@@ -452,6 +489,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         card.scrollIntoView({ block: 'center' });
         resolve();
       };
+      // Escape sluit het bedankje ook.
       const onKey = (event) => { if (event.key === 'Escape') close(); };
       closeBtn.addEventListener('click', close, { once: true });
       document.addEventListener('keydown', onKey);
@@ -460,8 +498,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ---------- Doneren ----------
 
+  // ========== Knoppen ==========
+
+  // Het gekozen of ingevulde bedrag.
   const chosenCents = () => Math.round(Number(customInput.value || form.querySelector('[aria-pressed="true"]').dataset.amount) * 100);
 
+  // Duidt de gekozen bedragknop aan.
   function selectAmount(button) {
     form.querySelectorAll('[data-amount]').forEach((other) => {
       other.setAttribute('aria-pressed', String(other === button));
@@ -525,6 +567,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function buildTestButtons() {
     const row = document.createElement('p');
     row.className = 'donation-test';
+    // Voegt een testknop toe.
     const add = (label, onClick) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -533,6 +576,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       button.addEventListener('click', onClick);
       row.append(button);
     };
+    // Laat de raket vliegen zonder te betalen.
     const testFly = (cents) => {
       const from = shownCents;
       saveTestTotal(cents);
@@ -564,6 +608,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ---------- Geluid en nog eens kijken ----------
 
+  // Zet het juiste luidsprekertje op de geluidsknop.
   function showSound() {
     soundBtn.textContent = window.astrorafSound.muted ? '🔇' : '🔊';
     soundBtn.setAttribute('aria-pressed', String(!window.astrorafSound.muted));
@@ -579,6 +624,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ---------- Rondkijken ----------
 
   view.addEventListener('scroll', drawNearby, { passive: true });
+  // Koppelt een knop die naar een plaats in het landschap scrolt.
   const look = (id, left) => document.getElementById(id).addEventListener('click', () => view.scrollTo({ left: left(), behavior: calm ? 'instant' : 'smooth' }));
   look('donationToStart', () => 0);
   look('donationBack', () => view.scrollLeft - view.clientWidth * 0.8);

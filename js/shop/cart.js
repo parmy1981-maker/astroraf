@@ -1,3 +1,7 @@
+// Het winkelmandje en het venster "Bestelling afronden".
+// Het mandje wordt bewaard in de browser van de bezoeker (localStorage). De prijzen
+// hier zijn enkel om te tonen: api/checkout/create-payment.js rekent alles
+// opnieuw uit met de prijzen uit de database.
 const materialNames = {
   nl: { mat: 'Mat', glans: 'Glans' },
   en: { mat: 'Matte', glans: 'Glossy' },
@@ -5,31 +9,18 @@ const materialNames = {
   de: { mat: 'Matt', glans: 'Glänzend' },
 };
 
-// formatSizes blijft (nog gebruikt door shop.js om de postervoorbeeld-doos
-// op maat van het gekozen formaat te schalen) -- formatNames/formatLabel(Full)
-// zijn weg, weergave gebeurt nu via het veld-label dat de editor zelf kiest.
-const formatSizes = {
-  a4: '21 × 29,7 cm',
-  a3: '29,7 × 42 cm',
-  '40x60': '40 × 60 cm',
-  a2: '42 × 59,4 cm',
-  'a2-lang': '29,7 × 84 cm',
-  b2: '50 × 70 cm',
-  '60x80': '60 × 80 cm',
-  a1: '59,4 × 84 cm',
-  '60x90': '60 × 90 cm',
-  b1: '70 × 100 cm',
-  a0: '84 × 118,8 cm',
-  b0: '100 × 140 cm',
-  abri: '118,5 × 175 cm',
-};
+// ========== Hulpjes ==========
 
+// Bedrag in cent als tekst, bv. 1250 wordt €12,50.
 function formatEuro(cents) {
   return `€${(cents / 100).toFixed(2).replace('.', ',')}`;
 }
 
 const CART_KEY = 'astroraf-cart';
 
+// ========== Het mandje bewaren en tonen ==========
+
+// Leest het mandje uit de browser (leeg als er niets of iets ongeldigs staat).
 function loadCart() {
   try {
     const raw = localStorage.getItem(CART_KEY);
@@ -40,10 +31,12 @@ function loadCart() {
   }
 }
 
+// Bewaart het mandje in de browser.
 function saveCart(cart) {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
 }
 
+// Zet het mandje net onder de balk bovenaan, ook als die hoger wordt op een gsm.
 function positionCartWidget() {
   const header = document.querySelector('.site-header');
   const widget = document.getElementById('cartWidget');
@@ -76,15 +69,18 @@ document.addEventListener('DOMContentLoaded', () => {
   let selectedMethod = null;
   let donationOnly = 0; // bedrag in cent als er enkel gedoneerd wordt
 
+  // De gekozen taal: nl, en, fr of de.
   function currentLang() {
     return localStorage.getItem('astroraf-lang') || 'nl';
   }
 
+  // Zoekt een tekst op in de gekozen taal (zie js/algemeen/i18n.js).
   function t(key) {
     const dict = (typeof translations !== 'undefined' && translations[currentLang()]) || {};
     return dict[key] || '';
   }
 
+  // Naam van het materiaal in de gekozen taal.
   function materialLabel(material) {
     const dict = materialNames[currentLang()] || materialNames.nl;
     return dict[material] || material;
@@ -92,8 +88,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Een donatie staat als één regel in het winkelmandje, zonder aantal.
   const isDonation = (item) => item.type === 'donation';
+  // Bedrag van de donatie in het mandje, of 0.
   const donationCents = (cart) => cart.find(isDonation)?.amountCents || 0;
 
+  // Omschrijving van één regel in het mandje, bv. "Poster — A3 — Mat".
   function cartItemLine(item, separator) {
     if (isDonation(item)) return `${t('donation_cart_item')}${separator}${formatEuro(item.amountCents)}`;
     const parts = [item.label, item.categoryLabel];
@@ -102,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return parts.filter(Boolean).join(separator);
   }
 
+  // Tekent het mandje opnieuw: aantal, regels, knoppen en totaal.
   function renderCart() {
     const cart = loadCart();
     const total = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -166,6 +165,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ========== Het mandje wijzigen ==========
+
+  // Legt een artikel in het mandje, of verhoogt het aantal als het er al in ligt.
   function addToCart(item) {
     const cart = loadCart();
     const existing = cart.find((entry) => entry.id === item.id);
@@ -188,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return true;
   }
 
+  // Haalt de donatie uit het mandje.
   function removeDonation() {
     saveCart(loadCart().filter((item) => !isDonation(item)));
     renderCart();
@@ -195,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.astrorafCart = { add: addToCart, addDonation, removeDonation, donateNow: showCheckout };
 
+  // Verhoogt of verlaagt het aantal van een artikel. Bij 0 verdwijnt het.
   function changeQty(id, delta) {
     let cart = loadCart();
     const item = cart.find((entry) => entry.id === id);
@@ -207,6 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCart();
   }
 
+  // Haalt een artikel volledig uit het mandje.
   function removeItem(id) {
     const cart = loadCart().filter((entry) => entry.id !== id);
     saveCart(cart);
@@ -236,6 +241,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return categoryIds.reduce((max, id) => Math.max(max, categorySurchargeCentsFor(id, cart)), 0);
   }
 
+  // ========== Venster "Bestelling afronden" ==========
+
+  // Maakt een regel met een bedrag in het overzicht (subtotaal, toeslag, totaal).
   function totalsRow(label, cents, strong) {
     const row = document.createElement('div');
     row.className = 'checkout-summary-item';
@@ -245,6 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return row;
   }
 
+  // Toont het overzicht van de bestelling met alle bedragen.
   function renderCheckoutSummary() {
     if (!checkoutSummary) return;
     checkoutSummary.innerHTML = '';
@@ -274,6 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
     checkoutSummary.appendChild(totalsRow(t('checkout_summary_total'), subtotal + surcharge + donationCents(cart), true));
   }
 
+  // Haalt de betaalmethodes op die in Mollie aan staan en toont ze als knoppen.
   async function loadCheckoutMethods() {
     if (!checkoutMethods) return;
     selectedMethod = null;
@@ -312,6 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Toont een melding onder de titel van het venster; fouten in het rood.
   function showCheckoutStatus(message, isError = true) {
     if (!checkoutStatusMessage) return;
     checkoutStatusMessage.hidden = !message;
@@ -345,6 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return err;
   }
+  // Tekst bij een mislukte betaling, met de reden van de server erbij als die er is.
   const failText = (err) => [t('checkout_order_failed'), err.detail].filter(Boolean).join(' ');
 
   // Zonder artikelen (knop "Direct doneren", of enkel een donatie in het mandje)
@@ -365,11 +377,13 @@ document.addEventListener('DOMContentLoaded', () => {
     checkoutModal.hidden = false;
   }
 
+  // Opent het betaalvenster. Ligt er enkel een donatie in het mandje, dan zonder naam en adres.
   function openCheckoutModal() {
     const cart = loadCart();
     showCheckout(cart.length && cart.every(isDonation) ? donationCents(cart) : 0);
   }
 
+  // Sluit het betaalvenster.
   function closeCheckoutModal() {
     if (checkoutModal) checkoutModal.hidden = true;
   }
@@ -441,6 +455,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ========== Terug van de betaalpagina ==========
+
+  // Na Mollie komt de klant terug met ?order=... in het adres: hier tonen we of het gelukt is.
   async function handleOrderReturn() {
     const orderId = new URLSearchParams(window.location.search).get('order');
     if (!orderId || !shopOrderStatus || !shopOrderStatusModal) return;

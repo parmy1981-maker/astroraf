@@ -3,6 +3,7 @@
 // wat daar werkelijk is ingeschakeld.
 const MOLLIE_LOCALES = { nl: 'nl_BE', fr: 'fr_BE', de: 'de_DE' };
 
+// Start: geeft de lijst van betaalmethodes met hun logo.
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'Method not allowed' });

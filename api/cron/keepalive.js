@@ -1,3 +1,5 @@
+// Houdt de gratis database wakker: zonder bezoek valt ze na een tijd in slaap.
+// Wordt elk uur opgeroepen door .github/workflows/keepalive.yml.
 const SUPABASE_URL = 'https://fqjlfonsdazjwgwchvko.supabase.co';
 const TIJDZONE = 'Europe/Brussels';
 
@@ -7,6 +9,7 @@ function doelUur(dag) {
   return (dag < 25 ? dag : dag - 10) % 24;
 }
 
+// De dag, het uur en de datum in Belgische tijd.
 function lokaalDagUurDatum(datum) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: TIJDZONE,

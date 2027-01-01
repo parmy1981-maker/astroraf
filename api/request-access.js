@@ -1,10 +1,14 @@
+// Iemand zonder rechten vraagt toegang via admin.html. We bewaren de aanvraag en
+// sturen een mail naar AstroRaf.
 const SUPABASE_URL = 'https://fqjlfonsdazjwgwchvko.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_wBNO6y-u6E3ZV3_UOb1LMg_KnPPTdax';
 
+// Maakt tekst veilig om in een mail te zetten.
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Verstuurt een mail via Resend.
 async function sendMail({ to, subject, html, replyTo }) {
   return fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -22,6 +26,7 @@ async function sendMail({ to, subject, html, replyTo }) {
   });
 }
 
+// Start: kijkt na wie het vraagt, bewaart de aanvraag en mailt.
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });

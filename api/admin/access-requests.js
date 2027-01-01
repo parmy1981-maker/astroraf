@@ -1,10 +1,10 @@
+// Gebruikersbeheer, de kant van de server (het venster zelf staat in
+// js/beheer/access-requests-panel.js). Kijkt altijd eerst na of de vrager
+// echt beheerder is.
 const SUPABASE_URL = 'https://fqjlfonsdazjwgwchvko.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_wBNO6y-u6E3ZV3_UOb1LMg_KnPPTdax';
 
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
+// Verstuurt een mail via Resend.
 async function sendMail({ to, subject, html }) {
   return fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -16,6 +16,7 @@ async function sendMail({ to, subject, html }) {
   });
 }
 
+// Kijkt na of de vrager ingelogd is én beheerder is. Zo niet, dan stopt het hier.
 async function requireAdmin(req, res) {
   const authHeader = req.headers.authorization || '';
   const accessToken = authHeader.replace(/^Bearer\s+/i, '');
@@ -65,6 +66,7 @@ function rightsOf(editor) {
   };
 }
 
+// Geeft de lijst van alle personen met hun rechten.
 async function handleList(req, res, serviceKey) {
   const [editorsRes, requestsRes] = await Promise.all([
     fetch(`${SUPABASE_URL}/rest/v1/editors?select=email,role,can_albums,can_shop,last_seen_at`, {
@@ -110,6 +112,7 @@ async function handleList(req, res, serviceKey) {
   res.status(200).json({ requests: list });
 }
 
+// Zet een recht aan of uit, of wist een persoon.
 async function handleAction(req, res, serviceKey, adminEmail) {
   const email = String(req.body?.email || '').toLowerCase().trim();
   const { action, right, on } = req.body || {};
@@ -125,6 +128,7 @@ async function handleAction(req, res, serviceKey, adminEmail) {
     return;
   }
 
+  // Leest of schrijft in de database.
   const sbFetch = async (path, init = {}) => {
     const sbRes = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
       ...init,
@@ -193,6 +197,7 @@ async function handleAction(req, res, serviceKey, adminEmail) {
   res.status(200).json({ ok: true });
 }
 
+// Start: lijst opvragen (GET) of iets wijzigen (POST).
 export default async function handler(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;

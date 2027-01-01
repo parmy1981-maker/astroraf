@@ -10,12 +10,14 @@
   const PAD = { x: WIDTH - 42, y: 234 }; // hier landt de raket
   const TURN = Math.PI * 2;
 
+  // Tekent een rechthoek met ronde hoeken.
   function box(ctx, color, x, y, w, h, radius = 3) {
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, radius);
     ctx.fill();
   }
+  // Tekent een gebogen lijn.
   function curve(ctx, color, thickness, x0, y0, cx, cy, x1, y1) {
     ctx.strokeStyle = color;
     ctx.lineWidth = thickness;
@@ -24,10 +26,12 @@
     ctx.quadraticCurveTo(cx, cy, x1, y1);
     ctx.stroke();
   }
+  // Tekent een oog.
   function eye(ctx, x, y, size = 1.6) {
     blob(ctx, '#ffffff', x, y, size * 1.7);
     blob(ctx, '#1d1513', x + size * 0.4, y, size);
   }
+  // Tekent een lachende mond.
   function smile(ctx, x, y, size, color = '#3a1d1d') {
     ctx.strokeStyle = color;
     ctx.lineWidth = Math.max(1, size * 0.3);
@@ -35,12 +39,14 @@
     ctx.arc(x, y, size, 0.2, Math.PI - 0.2);
     ctx.stroke();
   }
+  // Zet tekst op de tekening.
   function text(ctx, words, x, y, size, color) {
     ctx.fillStyle = color;
     ctx.font = `800 ${size}px Inter, sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillText(words, x, y);
   }
+  // Tekent een astronautenhelm.
   function helmet(ctx, x, y, r) {
     blob(ctx, 'rgba(190, 225, 255, 0.35)', x, y, r);
     ctx.strokeStyle = '#eef4fb';
@@ -50,6 +56,7 @@
     ctx.stroke();
     curve(ctx, 'rgba(255, 255, 255, 0.8)', 2, x - r * 0.65, y, x - r * 0.6, y - r * 0.6, x, y - r * 0.7);
   }
+  // Tekent een volledige koe.
   const cow = (ctx) => {
     ctx.save();
     ctx.translate(-34, -48);
@@ -345,6 +352,7 @@
       ctx.stroke();
     }],
     cane: [44, 76, (ctx) => {
+      // Tekent een zuurstok.
       const cane = () => { ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-8, -52); ctx.arc(3, -56, 11, Math.PI, TURN); ctx.lineTo(14, -48); };
       ctx.lineWidth = 9;
       ctx.strokeStyle = '#ffffff';
@@ -540,6 +548,7 @@
     }],
   };
 
+  // Tekent één figuur uit de lijst op een eigen tekenvlak.
   function paintProp(name) {
     const [width, height, paint] = PROPS[name];
     const { canvas, ctx } = makeCanvas(width + 8, height + 12);
@@ -550,10 +559,12 @@
 
   // ---------- Landschappen ----------
 
+  // Kleurt de lucht.
   function sky(ctx, ...colors) {
     ctx.fillStyle = shade(ctx, 0, 0, 0, HEIGHT * 0.8, ...colors);
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
   }
+  // Strooit sterren in de lucht.
   function stars(ctx, rand, count, bottom = 140) {
     for (let i = 0; i < count; i += 1) blob(ctx, `rgba(255, 255, 255, ${0.35 + rand() * 0.6})`, rand() * WIDTH, rand() * bottom, 0.6 + rand());
   }
@@ -566,12 +577,14 @@
     ctx.lineTo(WIDTH + 5, HEIGHT);
     ctx.fill();
   }
+  // Strooit stipjes op de grond.
   function speckle(ctx, rand, count, top, ...colors) {
     for (let i = 0; i < count; i += 1) {
       const size = 0.6 + rand() * 2;
       blob(ctx, colors[Math.floor(rand() * colors.length)], rand() * WIDTH, top + rand() * (HEIGHT - top), size * 1.6, size);
     }
   }
+  // Tekent een zon of maan met een gloed.
   function sun(ctx, color, glow, x, y, r) {
     const light = ctx.createRadialGradient(x, y, r * 0.7, x, y, r * 3.2);
     light.addColorStop(0, glow);
@@ -579,6 +592,7 @@
     blob(ctx, light, x, y, r * 3.2);
     blob(ctx, color, x, y, r);
   }
+  // Zet een plant neer.
   function plant(ctx, kind, x, y, size = 1) {
     ctx.save();
     ctx.translate(x, y);
@@ -820,6 +834,7 @@
         for (let row = 0; row < 5; row += 1) {
           const y = 242 + row * 17;
           for (let i = -9; i < 10; i += 1) {
+            // Plaats van een tegel op de dansvloer.
             const at = (n, d) => 450 + n * (54 + (row + d) * 11);
             shape(ctx, colors[Math.floor(rand() * 6)], [[at(i, 0) + 1, y], [at(i + 1, 0) - 1, y], [at(i + 1, 1) - 1, y + 15], [at(i, 1) + 1, y + 15]]);
           }
@@ -918,6 +933,7 @@
     };
   }
 
+  // Tekent het landingsplatform.
   function drawPad(ctx) {
     const { x, y } = PAD;
     [-22, 22].forEach((dx) => line(ctx, '#4d5566', 5, [[x + dx * 0.8, y + 6], [x + dx, y + 44]]));
@@ -932,6 +948,7 @@
     ctx.restore();
   }
 
+  // Maakt een figuur die beweegt (dansen, zweven, zwemmen...).
   function buildThing([name, x, y, size, move], index) {
     const thing = document.createElement('div');
     thing.className = `donation-thing${move ? ` is-${move}` : ''}`;

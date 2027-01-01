@@ -1,3 +1,36 @@
+/* Het uiterlijk van de hele site.
+
+   Zoek op het nummer met een punt (bv. "12.") om naar een hoofdstuk te springen.
+   De volgorde is belangrijk: bij gelijke regels wint de onderste.
+
+    1. Kleuren en basis
+    2. Balk bovenaan en menu
+    3. Winkelmandje
+    4. Vensters en afrekenen
+    5. Openingsbeeld (homepagina)
+    6. Gewone stukken tekst
+    7. Fotoraster
+    8. Onderkant van de pagina
+    9. Voorwaarden en privacy
+   10. Inloggen en beheericoontjes
+   11. Statistieken (admins)
+   12. Gebruikersbeheer (admins)
+   13. Icoontjes onderaan (mail, YouTube...)
+   14. Shop: overzicht
+   15. Shop: artikel bekijken
+   16. Albums
+   17. Nieuwsbrief
+   18. Foto groot bekijken
+   19. Inlogpagina
+   20. Albums beheren (knoppen voor wie mag bewerken)
+   21. Shop beheren
+   22. Blog (tijdlijn, nieuwste bovenaan)
+   23. Donaties (raket en landschap)
+*/
+
+/* ==========================================================
+   1. Kleuren en basis
+   ========================================================== */
 :root {
   --bg-1: #05060f;
   --bg-2: #0b0f2a;
@@ -27,7 +60,9 @@ body {
 
 img { max-width: 100%; display: block; }
 
-/* ---------- Header ---------- */
+/* ==========================================================
+   2. Balk bovenaan en menu
+   ========================================================== */
 .site-header {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -134,7 +169,9 @@ img { max-width: 100%; display: block; }
   .header-actions, .main-nav { justify-self: center; }
 }
 
-/* ---------- Cart ---------- */
+/* ==========================================================
+   3. Winkelmandje
+   ========================================================== */
 .cart-widget {
   position: fixed;
   top: 4.5rem;
@@ -306,7 +343,9 @@ img { max-width: 100%; display: block; }
 
 .checkout-btn:hover { opacity: 0.85; }
 
-/* ---------- Checkout modal ---------- */
+/* ==========================================================
+   4. Vensters en afrekenen
+   ========================================================== */
 .modal {
   position: fixed;
   inset: 0;
@@ -470,7 +509,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   font-size: 0.85rem;
 }
 
-/* ---------- Hero ---------- */
+/* ==========================================================
+   5. Openingsbeeld (homepagina)
+   ========================================================== */
 .hero {
   position: relative;
   min-height: 100vh;
@@ -642,7 +683,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   50% { transform: translateY(4px); opacity: 1; }
 }
 
-/* ---------- Generic sections ---------- */
+/* ==========================================================
+   6. Gewone stukken tekst
+   ========================================================== */
 .section {
   padding: 5rem clamp(1.25rem, 6vw, 4rem);
   max-width: 1100px;
@@ -728,7 +771,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   margin: 2rem 0;
 }
 
-/* ---------- Photo grid ---------- */
+/* ==========================================================
+   7. Fotoraster
+   ========================================================== */
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -818,7 +863,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   padding-bottom: 2px;
 }
 
-/* ---------- Footer ---------- */
+/* ==========================================================
+   8. Onderkant van de pagina
+   ========================================================== */
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -864,6 +911,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   .section:has(> h1) { padding-top: 9.5rem; }
 }
 
+/* ==========================================================
+   9. Voorwaarden en privacy
+   ========================================================== */
 .legal-content h3 {
   color: var(--text);
   font-size: 1.1rem;
@@ -885,6 +935,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   opacity: 0.75;
 }
 
+/* ==========================================================
+   10. Inloggen en beheericoontjes
+   ========================================================== */
 .account-email {
   color: var(--text-dim);
   font-size: 0.72rem;
@@ -927,7 +980,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 
 .access-requests-panel { width: min(640px, 100%); }
 
-/* ---------- Statistieken (admins) ---------- */
+/* ==========================================================
+   11. Statistieken (admins)
+   ========================================================== */
 .stats-panel { width: min(760px, 100%); }
 .stats-periods { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
 .stats-period {
@@ -998,6 +1053,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   margin: -0.5rem 0 0.75rem;
 }
 
+/* ==========================================================
+   12. Gebruikersbeheer (admins)
+   ========================================================== */
 .access-requests-hint {
   color: var(--text-dim);
   font-size: 0.8rem;
@@ -1098,6 +1156,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 .req-delete-btn:hover { border-color: #ff5d7a; color: #ff5d7a; }
 .req-delete-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
+/* ==========================================================
+   13. Icoontjes onderaan (mail, YouTube...)
+   ========================================================== */
 .socials { display: flex; gap: 1rem; }
 
 .socials a {
@@ -1109,7 +1170,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 
 .socials svg { width: 20px; height: 20px; }
 
-/* ---------- Shop ---------- */
+/* ==========================================================
+   14. Shop: overzicht
+   ========================================================== */
 .shop-intro { margin: 1rem auto 0 !important; max-width: 960px !important; }
 
 .shop-grid {
@@ -1207,6 +1270,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   margin-top: 2.5rem;
 }
 
+/* ==========================================================
+   15. Shop: artikel bekijken
+   ========================================================== */
 .poster-configurator {
   display: flex;
   flex-wrap: wrap;
@@ -1479,7 +1545,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   color: var(--accent);
 }
 
-/* ---------- Photo gallery (albums) ---------- */
+/* ==========================================================
+   16. Albums
+   ========================================================== */
 .gallery-page {
   min-height: 100vh;
   padding: 6.5rem clamp(1.25rem, 6vw, 4rem) 4rem;
@@ -1531,6 +1599,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 
 .phone-readonly-note { max-width: 16rem; margin: 0.75rem auto 1.25rem; text-align: center; color: var(--text-dim); font-size: 0.85rem; }
 
+/* ==========================================================
+   17. Nieuwsbrief
+   ========================================================== */
 /* Inschrijven op berichten over nieuwe albums, onder de albumkaartjes */
 .newsletter {
   max-width: 700px;
@@ -1540,7 +1611,6 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* pre-line: de regelovergang in de tekst zelf wordt getoond */
 .newsletter-text { margin: 0 0 1.25rem; line-height: 1.6; white-space: pre-line; }
-.newsletter-email { margin: 0 0 1rem; font-size: 1.2rem; font-weight: 600; overflow-wrap: anywhere; }
 .newsletter a { color: var(--accent); }
 .newsletter form + .newsletter-text { margin-top: 1.25rem; }
 
@@ -1774,7 +1844,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 
 .like-btn.is-liked svg { fill: currentColor; }
 
-/* ---------- Lightbox ---------- */
+/* ==========================================================
+   18. Foto groot bekijken
+   ========================================================== */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -1875,7 +1947,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 
 .lightbox-like.is-liked svg { fill: currentColor; }
 
-/* ---------- Admin page ---------- */
+/* ==========================================================
+   19. Inlogpagina
+   ========================================================== */
 .admin-page { text-align: center; }
 
 .admin-panel {
@@ -1902,7 +1976,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   min-height: 1.2em;
 }
 
-/* ---------- Inline albumbeheer (editor-knoppen) ---------- */
+/* ==========================================================
+   20. Albums beheren (knoppen voor wie mag bewerken)
+   ========================================================== */
 .icon-btn {
   position: absolute;
   top: 0.6rem;
@@ -2113,6 +2189,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   opacity: 0.75;
 }
 
+/* ==========================================================
+   21. Shop beheren
+   ========================================================== */
 #shopAdminTiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 240px));
@@ -2301,7 +2380,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
   border-color: var(--accent);
 }
 
-/* ---------- Blog (tijdlijn, nieuwste bovenaan) ---------- */
+/* ==========================================================
+   22. Blog (tijdlijn, nieuwste bovenaan)
+   ========================================================== */
 .blog-intro { max-width: 560px; margin: 1.5rem auto 0; color: var(--text-dim); line-height: 1.6; text-wrap: balance; }
 /* Volgende projecten, genummerd in de volgorde waarin ze komen */
 .blog-projects { max-width: 860px; margin: 2.5rem auto 0; text-align: left; }
@@ -2368,6 +2449,9 @@ a.blog-video span { margin-bottom: 0.3rem; padding: 0.25rem 0.9rem; border-radiu
   .blog-date { padding-top: 0; text-align: left; }
 }
 
+/* ==========================================================
+   23. Donaties (raket en landschap)
+   ========================================================== */
 /* Donaties: een akker als levensbalk, met de raket erboven */
 .donation { max-width: 960px; margin: 1.5rem auto 0; padding: 1.5rem 1.75rem; border: 1px solid var(--border); border-radius: 14px; text-align: center; }
 .donation[hidden], .gallery-page:has(#shopDetail:not([hidden])) .donation { display: none; }

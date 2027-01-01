@@ -79,10 +79,12 @@ const TEXT = {
   },
 };
 
+// Maakt tekst veilig om in HTML te zetten.
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Geeft een geldige taal terug, standaard nl.
 function pickLang(value) {
   return Object.hasOwn(TEXT, value) ? value : 'nl';
 }
@@ -94,6 +96,7 @@ function baseUrl(req) {
   return /^[a-z0-9-]+\.vercel\.app$/i.test(host) ? `https://${host}` : 'https://astroraf.be';
 }
 
+// Leest of schrijft in de tabel met inschrijvingen.
 async function db(query, { method = 'GET', body, prefer } = {}) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const res = await fetch(`${TABLE_URL}${query}`, {
@@ -111,6 +114,7 @@ async function db(query, { method = 'GET', body, prefer } = {}) {
   return text ? JSON.parse(text) : null;
 }
 
+// Verstuurt de welkomstmail met een link om uit te schrijven.
 async function sendWelcome(req, row) {
   const t = TEXT[pickLang(row.lang)];
   const base = baseUrl(req);
@@ -142,6 +146,7 @@ async function sendWelcome(req, row) {
   if (!res.ok) throw new Error(await res.text());
 }
 
+// Inschrijven: adres nakijken, bewaren en mailen.
 async function handleSubscribe(req, res) {
   let body;
   try {
@@ -210,6 +215,7 @@ async function handleSubscribe(req, res) {
   res.status(200).json({ ok: true });
 }
 
+// Toont een eenvoudige pagina (uitschrijven bevestigen of gelukt).
 function sendPage(res, status, lang, message, { email, withButton } = {}) {
   const t = TEXT[lang];
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -222,7 +228,7 @@ function sendPage(res, status, lang, message, { email, withButton } = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>AstroRaf.be — ${t.pageTitle}</title>
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
   <section class="gallery-page">
@@ -238,6 +244,7 @@ function sendPage(res, status, lang, message, { email, withButton } = {}) {
 </html>`);
 }
 
+// Uitschrijven: eerst een knop tonen, pas wissen na een klik.
 async function handleUnsubscribe(req, res) {
   const lang = pickLang(req.query.lang);
   const t = TEXT[lang];
@@ -264,6 +271,7 @@ async function handleUnsubscribe(req, res) {
   }
 }
 
+// Start: kiest wat er moet gebeuren.
 export default async function handler(req, res) {
   const isUnsubscribe = req.query?.token !== undefined;
   if (isUnsubscribe && (req.method === 'GET' || req.method === 'POST')) {

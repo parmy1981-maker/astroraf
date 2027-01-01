@@ -1,3 +1,8 @@
 claude.exe
 .claude
 .git
+# Niet nodig op de website zelf
+*.md
+/docs
+/supabase
+/start-local-server.bat

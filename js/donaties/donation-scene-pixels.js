@@ -72,6 +72,7 @@
     };
   }
 
+  // Maakt een leeg tekenvlak in grote blokjes.
   function makeCanvas(width, height) {
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -81,17 +82,20 @@
     return canvas;
   }
 
+  // Tekent één blokje of rechthoek.
   function dot(ctx, color, x, y, width = 1, height = 1) {
     ctx.fillStyle = color;
     ctx.fillRect(Math.round(x), Math.round(y), width, height);
   }
 
+  // Tekent een figuur die in letters is uitgeschreven: elke letter is een kleur.
   function drawMap(ctx, map, x, y) {
     map.forEach((row, dy) => [...row].forEach((char, dx) => {
       if (char !== '.') dot(ctx, COLORS[char], x + dx, y + dy);
     }));
   }
 
+  // Maakt van zo'n figuur een eigen tekenvlak.
   function spriteCanvas(map) {
     const canvas = makeCanvas(map[0].length, map.length);
     drawMap(canvas.getContext('2d'), map, 0, 0);
@@ -100,6 +104,7 @@
 
   // ---------- Lucht, wei en boerderij ----------
 
+  // Tekent de boerderij met silo.
   function drawBarn(ctx, x, base) {
     // Silo
     dot(ctx, '#2b1d1a', x + 31, base - 31, 11, 31);
@@ -134,14 +139,17 @@
     });
   }
 
+  // Tekent een boom.
   function drawTree(ctx, x, base) {
     dot(ctx, '#4b2f1c', x + 5, base - 7, 3, 7);
     [[2, -17, 9, 3], [0, -14, 13, 5], [1, -9, 11, 3]].forEach(([dx, dy, w, h]) => dot(ctx, '#1f4d2a', x + dx, base + dy, w, h));
     [[3, -16, 5, 2], [1, -13, 6, 3], [8, -11, 3, 2]].forEach(([dx, dy, w, h]) => dot(ctx, '#33703a', x + dx, base + dy, w, h));
   }
 
+  // Hoogte van de bovenrand van de weide.
   const meadowTop = (x) => Math.round(68 - 4 * Math.sin(x / 34) - 2 * Math.sin(x / 13 + 1));
 
+  // Tekent lucht, bergen, weide en boerderij.
   function drawBackground(width) {
     const canvas = makeCanvas(width, HEIGHT);
     const ctx = canvas.getContext('2d');
@@ -191,6 +199,7 @@
 
   // ---------- De akker: overlappende heuveltjes met voren ----------
 
+  // Tekent de akker: dor of begroeid.
   function drawField(width, grown) {
     const canvas = makeCanvas(width, HEIGHT);
     const ctx = canvas.getContext('2d');
@@ -244,6 +253,7 @@
     return canvas;
   }
 
+  // Maakt een koe die beweegt.
   function buildCow(part, width, flipped) {
     const cow = document.createElement('div');
     cow.className = `donation-cow${flipped ? ' is-flipped' : ''}`;

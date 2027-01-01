@@ -1,3 +1,5 @@
+// De 6 foto's met de meeste hartjes op de homepagina. Lukt het ophalen niet, dan
+// blijven de vaste foto's uit index.html staan.
 document.addEventListener('DOMContentLoaded', async () => {
   const grid = document.getElementById('homeGalleryGrid');
   if (!grid) return;
@@ -5,29 +7,35 @@ document.addEventListener('DOMContentLoaded', async () => {
   const STORAGE_BUCKET = 'album-photos';
   const LOCAL_PREFIX = 'local:';
 
+  // De gekozen taal: nl, en, fr of de.
   function currentLang() {
     return localStorage.getItem('astroraf-lang') || 'nl';
   }
 
+  // Naam van het album in de gekozen taal.
   function albumName(album) {
     return album['name_' + currentLang()] || album.name_nl;
   }
 
+  // Bijschrift van de foto, of de albumnaam als er geen is.
   function photoCaption(photo, album) {
     return photo['caption_' + currentLang()] || photo.caption_nl || albumName(album);
   }
 
+  // Zoekt een tekst op in de gekozen taal (zie js/algemeen/i18n.js).
   function t(key) {
     const dict = (typeof translations !== 'undefined' && translations[currentLang()]) || {};
     return dict[key] || '';
   }
 
+  // Webadres van een foto. "local:" betekent een foto uit de map foto's van de site zelf.
   function publicPhotoUrl(storagePath) {
     if (storagePath.startsWith(LOCAL_PREFIX)) return storagePath.slice(LOCAL_PREFIX.length);
     const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
     return data.publicUrl;
   }
 
+  // Haalt alle foto's op en sorteert ze volgens het aantal hartjes.
   async function loadTopEntries(counts) {
     const { data: albumRows, error: albumsError } = await supabaseClient
       .from('albums')
@@ -56,6 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       .slice(0, 6);
   }
 
+  // Reserve: zet enkel het aantal hartjes bij de vaste foto's.
   function fillStaticFallback(counts) {
     grid.querySelectorAll('.photo-grid-item').forEach((item) => {
       const img = item.querySelector('img');
@@ -118,6 +127,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     grid.appendChild(item);
   });
 
+  // Past de teksten aan als de bezoeker van taal wisselt.
   function applyLangRefs() {
     langRefs.forEach((ref) => {
       const value = ref.compute();

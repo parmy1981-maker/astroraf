@@ -5,8 +5,10 @@
   const { paintProp, propNames } = window.astrorafWorld;
   const TURN = Math.PI * 2;
   const BRIGHT = ['#ff5d7a', '#ffd23f', '#6fe07a', '#6cc6f0', '#b28cff', '#ff9a3a', '#ffffff'];
+  // Laat een beweging zacht starten en stoppen.
   const smooth = (part) => { const t = Math.min(1, Math.max(0, part)); return t * t * (3 - 2 * t); };
 
+  // Zet het tekenvlak op de juiste grootte en scherpte.
   function fit(canvas) {
     const scale = Math.min(2, window.devicePixelRatio || 1);
     const { width, height } = canvas.getBoundingClientRect();
@@ -67,6 +69,7 @@
     };
   }
 
+  // Tekent de raket met haar vlam.
   function drawRocket(ctx, image, x, y, angle, height, flame = 1) {
     ctx.save();
     ctx.translate(x, y);
@@ -84,6 +87,7 @@
     ctx.restore();
   }
 
+  // Tekent de planeten die voorbijkomen.
   function drawPlanets(ctx, width, height, shift) {
     [[0.2, 0.3, 26, '#e88f5a', '#8f3c2c'], [0.72, 0.24, 34, '#8fd0f5', '#2f6fb8'], [0.5, 0.78, 17, '#d7b6ff', '#6a3fa8'], [0.92, 0.7, 22, '#ffe08a', '#c98a2b']].forEach(([px, py, r, light, dark], i) => {
       const x = (((px * width - shift * (40 + i * 26)) % (width + 160)) + width + 160) % (width + 160) - 80;
@@ -118,11 +122,13 @@
     return new Promise((resolve) => {
       let began;
       let last;
+      // Stopt de show en ruimt op.
       const stop = (finished) => {
         canvas.hidden = true;
         shaker.style.transform = '';
         resolve(finished);
       };
+      // Tekent één beeld van de superlancering.
       const step = (now) => {
         if (!isCurrent()) { stop(false); return; }
         began ??= now;
@@ -267,9 +273,11 @@
     let exploded = false;
     let next = 4.2;
 
+    // Laat vonken de letters van een woord vormen.
     const spell = (fromX, fromY) => letters.points.forEach(([dx, dy], i) => sparks.add({
       x: fromX, y: fromY, toX: width / 2 + dx, toY: wordY + dy, life: Infinity, size: letters.size, color: colors[Math.floor((dx + width / 2) / width * 6) % 6] || BRIGHT[i % 6],
     }));
+    // Tekent de sterrenhemel.
     const drawSky = (time) => {
       ctx.fillStyle = shade(ctx, 0, 0, 0, height, '#070720', '#1a1550', '#4a2a78');
       ctx.fillRect(0, 0, width, height);
@@ -285,6 +293,7 @@
 
     let began;
     let last;
+    // Tekent één beeld van het bedankje.
     const step = (now) => {
       if (!running) return;
       began ??= now;
@@ -294,6 +303,7 @@
       drawSky(time);
       if (time < BOOM) {
         const part = time / BOOM;
+        // Plaats van de raket op haar weg naar boven.
         const at = (p) => [width / 2 + Math.sin(p * TURN * 1.1) * width * 0.2 * (1 - p), height * 1.1 - (height * 1.1 - wordY) * p ** 1.3];
         const [x, y] = at(part);
         const [nx, ny] = at(part + 0.01);

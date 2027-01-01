@@ -1,3 +1,6 @@
+// De inlogpagina (admin.html). Na het inloggen met Google komt iedereen hier even
+// langs: wie rechten heeft gaat terug naar de vorige pagina, wie geen rechten
+// heeft kan hier toegang vragen.
 const SUPABASE_URL = 'https://fqjlfonsdazjwgwchvko.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_wBNO6y-u6E3ZV3_UOb1LMg_KnPPTdax';
 
@@ -14,12 +17,14 @@ const accessRequestError = document.getElementById('accessRequestError');
 
 let currentSession = null;
 
+// Toont één van de schermen van deze pagina en verbergt de andere.
 function showState(el) {
   [stateLoading, stateLoggedOut, stateNoAccess, stateRequestSent, stateRedirecting].forEach((s) => {
     s.hidden = s !== el;
   });
 }
 
+// Kijkt wie er ingelogd is en welk scherm daarbij hoort.
 async function init() {
   showState(stateLoading);
   accessRequestError.hidden = true;
