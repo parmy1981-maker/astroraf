@@ -97,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const parts = [item.label, item.categoryLabel];
     if (item.fieldLabel) parts.push(item.fieldLabel);
     if (item.material) parts.push(materialLabel(item.material));
+    if (item.preorder) parts.push('Pre-order');
     return parts.filter(Boolean).join(separator);
   }
 
