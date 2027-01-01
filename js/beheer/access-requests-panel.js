@@ -1,14 +1,19 @@
+// Gebruikersbeheer: het venster waarin een beheerder ziet wie er inlogde en met
+// schuivers bepaalt wie albums of de shop mag bewerken. Enkel voor beheerders.
+// Praat met api/admin/access-requests.js, want daar worden de rechten nagekeken.
 const accessReqIcon = document.getElementById('accessRequestsIcon');
 const accessReqBadge = document.getElementById('accessRequestsBadge');
 
 let accessReqSession = null;
 let accessReqModalEl = null;
 
+// Datum en uur in leesbare vorm, of "nooit".
 function accessReqFmtDate(iso) {
   if (!iso) return 'nooit';
   return new Date(iso).toLocaleString('nl-BE', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+// Maakt het venster de eerste keer aan en geeft het daarna gewoon terug.
 function accessReqEnsureModal() {
   if (accessReqModalEl) return accessReqModalEl;
   const el = document.createElement('div');
@@ -32,6 +37,7 @@ function accessReqEnsureModal() {
   return el;
 }
 
+// Sluit het venster.
 function accessReqCloseModal() {
   if (accessReqModalEl) accessReqModalEl.hidden = true;
 }
@@ -49,6 +55,7 @@ const ACCESS_REQ_RIGHTS = [
   ['admin', 'Admin', 'gebruikers beheren en statistieken zien'],
 ];
 
+// Maakt één schuiver (aan of uit) met een label ernaast.
 function accessReqMakeToggle({ label, isOn, disabled, title, onClick }) {
   const wrap = document.createElement('div');
   wrap.className = 'req-toggle-wrap';
@@ -69,6 +76,7 @@ function accessReqMakeToggle({ label, isOn, disabled, title, onClick }) {
   return wrap;
 }
 
+// Maakt de regel van één persoon: naam, laatste login, schuivers en wisknop.
 function accessReqRenderRow(row) {
   const isSelf = row.email === (accessReqSession?.user?.email || '').toLowerCase();
 
@@ -117,10 +125,12 @@ function accessReqRenderRow(row) {
   return wrap;
 }
 
+// Maakt tekst veilig om in HTML te zetten, zodat niemand code kan binnensmokkelen.
 function escapeForHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Stuurt een wijziging (recht aan/uit of persoon wissen) naar de server en ververst de lijst.
 async function accessReqAction(payload) {
   if (!accessReqSession?.access_token) return;
   // Eén wijziging tegelijk: de server rekent verder op de huidige rechten.
@@ -145,6 +155,7 @@ async function accessReqAction(payload) {
   await accessReqLoadList();
 }
 
+// Haalt de lijst met personen en hun rechten op bij de server.
 async function accessReqFetchList() {
   const res = await fetch('/api/admin/access-requests', {
     headers: { Authorization: `Bearer ${accessReqSession.access_token}` },
@@ -154,6 +165,7 @@ async function accessReqFetchList() {
   return body.requests || [];
 }
 
+// Haalt de lijst op en toont ze in het venster.
 async function accessReqLoadList() {
   const listEl = document.getElementById('accessRequestsList');
   try {
@@ -177,12 +189,14 @@ async function accessReqLoadList() {
   }
 }
 
+// Opent het venster en laadt de lijst.
 async function accessReqOpenModal() {
   const modal = accessReqEnsureModal();
   modal.hidden = false;
   await accessReqLoadList();
 }
 
+// Start: toont het icoontje in het menu, enkel als de ingelogde persoon beheerder is.
 async function initAccessRequestsPanel() {
   if (!accessReqIcon) return;
 

@@ -1,9 +1,14 @@
+// Mollie roept dit adres zelf op zodra een betaling verandert. Pas hier weten we
+// zeker dat er betaald is: de bestelling of donatie wordt op "betaald" gezet, de
+// voorraad gaat omlaag en de mails vertrekken.
 const SUPABASE_URL = 'https://fqjlfonsdazjwgwchvko.supabase.co';
 
+// Maakt tekst veilig om in een mail te zetten.
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Verstuurt een mail via Resend.
 async function sendMail({ to, subject, html, replyTo }) {
   return fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -21,6 +26,7 @@ async function sendMail({ to, subject, html, replyTo }) {
   });
 }
 
+// Haalt het betaalnummer uit het bericht van Mollie.
 async function readPaymentId(req) {
   if (req.body?.id) return req.body.id;
   if (typeof req.body === 'string' && req.body) return new URLSearchParams(req.body).get('id');
@@ -31,6 +37,7 @@ async function readPaymentId(req) {
   return new URLSearchParams(raw).get('id');
 }
 
+// Bedrag in cent als tekst, bv. 1250 wordt €12,50.
 function formatEuro(cents) {
   return `€${(cents / 100).toFixed(2).replace('.', ',')}`;
 }
@@ -107,6 +114,7 @@ async function handleDonation(payment, status, sbHeaders) {
   }
 }
 
+// Start: vraagt de echte status op bij Mollie en verwerkt ze.
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });

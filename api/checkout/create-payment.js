@@ -1,15 +1,21 @@
+// Start de betaling van een bestelling. Het mandje van de klant zegt enkel WAT hij
+// wil: prijzen, toeslagen en voorraad worden hier opnieuw uit de database gehaald,
+// zodat niemand zelf een prijs kan verzinnen. Daarna maakt Mollie een betaalpagina.
 const SUPABASE_URL = 'https://fqjlfonsdazjwgwchvko.supabase.co';
 
+// Het adres waarop de site nu draait (echte site of testversie).
 function baseUrl(req) {
   const proto = req.headers['x-forwarded-proto'] || 'https';
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   return `${proto}://${host}`;
 }
 
+// Maakt ingevulde tekst schoon en niet te lang.
 function cleanString(value, maxLength) {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
 }
 
+// Leest of schrijft in de database; geeft een fout als dat mislukt.
 async function sbFetch(path, serviceKey, init) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...init,
@@ -24,6 +30,7 @@ async function sbFetch(path, serviceKey, init) {
   return res;
 }
 
+// Start: bestelling nakijken, bewaren en de betaling aanmaken.
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -219,6 +226,7 @@ export default async function handler(req, res) {
     const payment = await mollieRes.json();
 
     const isTest = payment.mode === 'test' || process.env.VERCEL_ENV === 'preview';
+    // Past een rij in de database aan.
     const patch = (path, body) => sbFetch(path, serviceKey, {
       method: 'PATCH',
       headers: { Prefer: 'return=minimal' },

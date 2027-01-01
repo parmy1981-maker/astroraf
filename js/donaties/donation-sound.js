@@ -12,6 +12,7 @@
     return audio;
   }
 
+  // Speelt één klank.
   function tone(type, notes, start, length, volume, filter) {
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();

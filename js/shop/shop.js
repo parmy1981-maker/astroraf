@@ -1,3 +1,13 @@
+// De shop: artikels tonen en, voor wie dat mag, artikels en rubrieken beheren.
+// Het mandje en het betalen staan in cart.js, de donaties in js/donaties/.
+//
+// Indeling van dit bestand:
+//   1. Hulpjes                            6. Overzicht tonen
+//   2. Hartjes                            7. Artikel bekijken
+//   3. Prijslabel en taal                 8. Artikel toevoegen of bewerken
+//   4. Gegevens ophalen                   9. Rubrieken en prijsvelden beheren
+//   5. Bouwstenen voor beheervensters    10. Starten en filteren
+
 // shop.html laadt, anders dan fotos.html (likes.js), geen enkel script dat
 // een globale supabaseClient aanmaakt -- dus hier zelf aanmaken.
 const supabaseClient = supabase.createClient(
@@ -5,7 +15,7 @@ const supabaseClient = supabase.createClient(
   'sb_publishable_wBNO6y-u6E3ZV3_UOb1LMg_KnPPTdax'
 );
 
-window.astrorafShopReady = (async () => {
+(async () => {
   const shopSections = document.getElementById('shopSections');
   const shopEmpty = document.getElementById('shopEmpty');
   const shopDetail = document.getElementById('shopDetail');
@@ -35,15 +45,20 @@ window.astrorafShopReady = (async () => {
   let isEditor = false;
   const langRefs = [];
 
+  // ========== 1. Hulpjes ==========
+
+  // De gekozen taal: nl, en, fr of de.
   function currentLang() {
     return localStorage.getItem('astroraf-lang') || 'nl';
   }
 
+  // Zoekt een tekst op in de gekozen taal (zie js/algemeen/i18n.js).
   function t(key) {
     const dict = (typeof translations !== 'undefined' && translations[currentLang()]) || {};
     return dict[key] || '';
   }
 
+  // Naam van de rubriek in de gekozen taal.
   function categoryName(category) {
     return category['name_' + currentLang()] || category.name_nl;
   }
@@ -55,19 +70,23 @@ window.astrorafShopReady = (async () => {
     return (category && (category['lead_time_' + currentLang()] || category.lead_time_nl)) || '';
   }
 
+  // Titel van het artikel in de gekozen taal.
   function productTitle(product, category) {
     return product['title_' + currentLang()] || product.title_nl || categoryName(category);
   }
 
+  // Beschrijving van het artikel in de gekozen taal.
   function productDescription(product) {
     return product['description_' + currentLang()] || product.description_nl || '';
   }
 
+  // Webadres van een artikelfoto.
   function mockupUrl(storagePath) {
     const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
     return data.publicUrl;
   }
 
+  // Alle foto's van een artikel, in de juiste volgorde.
   function productImageUrls(product) {
     return (product.shop_product_images || [])
       .slice()
@@ -75,6 +94,7 @@ window.astrorafShopReady = (async () => {
       .map((img) => mockupUrl(img.storage_path));
   }
 
+  // Bedrag in cent als tekst, bv. 1250 wordt €12,50.
   function formatEuro(cents) {
     return `€${(cents / 100).toFixed(2).replace('.', ',')}`;
   }
@@ -87,6 +107,7 @@ window.astrorafShopReady = (async () => {
     return Number.isFinite(parsed) ? Math.max(0, Math.round(parsed * 100)) : 0;
   }
 
+  // Bedrag in cent zoals het in een invulveld hoort, bv. 12,50.
   function centsToEuroInputValue(cents) {
     return ((cents || 0) / 100).toFixed(2).replace('.', ',');
   }
@@ -133,10 +154,12 @@ window.astrorafShopReady = (async () => {
     clearBtn.textContent = 'niet bijhouden';
     wrapper.appendChild(clearBtn);
 
+    // Het ingevulde aantal; leeg betekent onbeperkte voorraad.
     function currentValue() {
       return numInput.value === '' ? null : Math.max(0, parseInt(numInput.value, 10) || 0);
     }
 
+    // Toont het wisknopje enkel als er iets ingevuld is.
     function syncClearVisibility() {
       clearBtn.hidden = numInput.value === '';
     }
@@ -158,10 +181,12 @@ window.astrorafShopReady = (async () => {
     return { wrapper, getValue: currentValue };
   }
 
+  // De prijsvelden van een rubriek, bv. A4 en A3.
   function categoryVariantFields(category) {
     return category ? (categoryFieldsById[category.id] || []).filter((f) => f.field_type === 'variant') : [];
   }
 
+  // De toeslagen van een rubriek, bv. verzending.
   function categorySurchargeFields(category) {
     return category ? (categoryFieldsById[category.id] || []).filter((f) => f.field_type === 'surcharge') : [];
   }
@@ -182,6 +207,9 @@ window.astrorafShopReady = (async () => {
   const LOCAL_LIKES_KEY = 'astroraf-shop-likes';
   let likeCounts = {};
 
+  // ========== 2. Hartjes ==========
+
+  // Welke artikels gaf deze bezoeker een hartje? (bewaard in de browser)
   function likedProductIds() {
     try {
       const likes = JSON.parse(localStorage.getItem(LOCAL_LIKES_KEY) || '[]');
@@ -191,6 +219,7 @@ window.astrorafShopReady = (async () => {
     }
   }
 
+  // Haalt het aantal hartjes van alle artikels op.
   async function loadLikeCounts() {
     const { data, error } = await supabaseClient.rpc('get_shop_like_counts');
     if (error) { console.error('AstroRaf: hartjes opvragen mislukt', error); return; }
@@ -198,6 +227,7 @@ window.astrorafShopReady = (async () => {
     (data || []).forEach((row) => { likeCounts[row.product_id] = row.like_count; });
   }
 
+  // Zet alle hartjes van één artikel juist.
   function refreshLikeButtons(productId) {
     const liked = likedProductIds().includes(productId);
     document.querySelectorAll(`[data-product-like="${productId}"]`).forEach((btn) => {
@@ -207,6 +237,7 @@ window.astrorafShopReady = (async () => {
     });
   }
 
+  // Geeft een hartje of neemt het terug.
   async function toggleProductLike(productId) {
     let { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) {
@@ -228,6 +259,7 @@ window.astrorafShopReady = (async () => {
     refreshLikeButtons(productId);
   }
 
+  // Maakt de hartjesknop van een artikel.
   function buildLikeButton(productId) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -243,6 +275,9 @@ window.astrorafShopReady = (async () => {
     return btn;
   }
 
+  // ========== 3. Prijslabel en taal ==========
+
+  // Prijs onder een artikel in het overzicht, bv. "vanaf €12,50".
   function tilePriceLabel(product, category) {
     const configured = configuredFieldPrices(product, category);
     if (categoryVariantFields(category).length) {
@@ -253,11 +288,13 @@ window.astrorafShopReady = (async () => {
     return formatEuro(product.price_cents ?? 0);
   }
 
+  // Onthoudt een tekst op de pagina, zodat die mee verandert als de bezoeker van taal wisselt.
   function registerLangRef(el, attr, compute) {
     langRefs.push({ el, attr, compute });
     el[attr === 'text' ? 'textContent' : attr] = compute();
   }
 
+  // Past alle onthouden teksten aan de gekozen taal aan.
   function applyLanguage() {
     langRefs.forEach((ref) => {
       const value = ref.compute();
@@ -267,6 +304,9 @@ window.astrorafShopReady = (async () => {
     refreshDetailLanguage();
   }
 
+  // ========== 4. Gegevens ophalen ==========
+
+  // Haalt rubrieken, prijsvelden en artikels op uit de database.
   async function loadData() {
     const { data: catRows, error: catError } = await supabaseClient
       .from('shop_categories')
@@ -308,6 +348,7 @@ window.astrorafShopReady = (async () => {
     });
   }
 
+  // Mag de ingelogde persoon de shop bewerken?
   async function checkIsEditor() {
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -324,6 +365,9 @@ window.astrorafShopReady = (async () => {
   // ---------- Kleine helpers, hergebruikt (niet gedeeld -- elk bestand
   // in dit project herhaalt zijn eigen kopie, zie dynamic-albums.js) ----------
 
+  // ========== 5. Bouwstenen voor beheervensters ==========
+
+  // Maakt een leeg venster met een titel en een sluitknop.
   function buildModal(titleText) {
     const modal = document.createElement('div');
     modal.className = 'modal';
@@ -349,6 +393,7 @@ window.astrorafShopReady = (async () => {
     modal.appendChild(backdrop);
     modal.appendChild(panel);
 
+    // Sluit het venster.
     function close() { modal.remove(); }
     backdrop.addEventListener('click', close);
     closeBtn.addEventListener('click', close);
@@ -357,6 +402,7 @@ window.astrorafShopReady = (async () => {
     return { panel, close };
   }
 
+  // Maakt van een naam een kort stukje voor het webadres, bv. "Mooie Mok" wordt mooie-mok.
   function slugify(name) {
     const base = (name || '')
       .toLowerCase()
@@ -368,6 +414,7 @@ window.astrorafShopReady = (async () => {
     return `${base || 'artikel'}-${suffix}`;
   }
 
+  // Verkleint een foto voor het uploaden, zodat de site snel blijft.
   async function compressImage(file) {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
@@ -384,6 +431,7 @@ window.astrorafShopReady = (async () => {
     });
   }
 
+  // Maakt een ronde knop met een tekening, zoals wissen of bewerken.
   function makeIconButton(extraClass, svgContent, label, onClick) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -394,10 +442,14 @@ window.astrorafShopReady = (async () => {
     return btn;
   }
 
+  // Tekening van het vuilbakje.
   function trashSvg() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0-.8 12.1a2 2 0 0 1-2 1.9H9.8a2 2 0 0 1-2-1.9L7 7"/></svg>';
   }
 
+  // ========== 6. Overzicht tonen ==========
+
+  // Maakt het vakje van één artikel in het overzicht.
   function buildProductTile(product, category, categoryTag) {
     const images = productImageUrls(product);
 
@@ -466,6 +518,7 @@ window.astrorafShopReady = (async () => {
     return item;
   }
 
+  // Maakt een rubriek met een titel en haar artikels.
   function buildSection(titleCompute, products, categoryTag) {
     const section = document.createElement('div');
     section.className = 'shop-section';
@@ -486,6 +539,7 @@ window.astrorafShopReady = (async () => {
     products.forEach(({ product }) => refreshLikeButtons(product.id));
   }
 
+  // Heeft het artikel minstens één foto?
   function hasPhoto(product) {
     return (product.shop_product_images || []).length > 0;
   }
@@ -496,6 +550,7 @@ window.astrorafShopReady = (async () => {
     return (productsByCategory[category.id] || []).filter((p) => isEditor || hasPhoto(p));
   }
 
+  // Maakt het volledige overzicht met alle rubrieken.
   function buildAll() {
     shopSections.innerHTML = '';
     const specials = [];
@@ -553,10 +608,14 @@ window.astrorafShopReady = (async () => {
   let currentVariantRows = [];
   let currentSurchargeRows = [];
 
+  // Is dit de rubriek Posters?
   function isPostersCategory(category) {
     return Boolean(category) && category.slug === 'posters';
   }
 
+  // ========== 7. Artikel bekijken ==========
+
+  // Past de teksten van het geopende artikel aan de gekozen taal aan.
   function refreshDetailLanguage() {
     if (!currentProduct || !currentCategory) return;
     const label = productTitle(currentProduct, currentCategory);
@@ -632,10 +691,12 @@ window.astrorafShopReady = (async () => {
       stepper.append(decBtn, qtyInput, incBtn);
       rowEl.appendChild(stepper);
 
+      // Het gekozen aantal op deze regel.
       function currentQty() {
         return Math.max(0, parseInt(qtyInput.value, 10) || 0);
       }
 
+      // Werkt de regel en het totaal bij na een wijziging van het aantal.
       function refreshRow() {
         const qty = currentQty();
         qtyInput.value = qty;
@@ -691,6 +752,7 @@ window.astrorafShopReady = (async () => {
     });
   }
 
+  // Som van de verplichte en aangevinkte toeslagen.
   function acceptedSurchargeCents() {
     return currentSurchargeRows.reduce((sum, r) => {
       const accepted = r.field.mandatory || (r.checkbox ? r.checkbox.checked : true);
@@ -698,12 +760,14 @@ window.astrorafShopReady = (async () => {
     }, 0);
   }
 
+  // Welke vrijwillige toeslagen zijn aangevinkt?
   function acceptedSurchargeFieldIds() {
     return currentSurchargeRows
       .filter((r) => !r.field.mandatory && r.checkbox && r.checkbox.checked)
       .map((r) => r.field.id);
   }
 
+  // Rekent het totaal uit en toont het.
   function updateDetailTotal() {
     const subtotal = currentVariantRows.reduce((sum, row) => sum + row.unitCents * row.currentQty(), 0);
     const total = subtotal > 0 ? subtotal + acceptedSurchargeCents() : 0;
@@ -717,6 +781,7 @@ window.astrorafShopReady = (async () => {
   // zodat een liggende of staande mockup-foto ook zo getoond wordt.
   function sizePreviewToImage() {
     if (!shopPreviewBox || !shopDetailImg) return;
+    // Past de grootte toe zodra de foto geladen is.
     const apply = () => {
       const nw = shopDetailImg.naturalWidth || 1;
       const nh = shopDetailImg.naturalHeight || 1;
@@ -728,6 +793,7 @@ window.astrorafShopReady = (async () => {
     else shopDetailImg.addEventListener('load', apply, { once: true });
   }
 
+  // Toont de huidige foto, met pijltjes als er meer zijn.
   function renderCurrentImage() {
     if (!currentImages.length || !shopDetailImg) return;
     shopDetailImg.src = currentImages[currentImageIndex];
@@ -747,6 +813,7 @@ window.astrorafShopReady = (async () => {
     sizePreviewToImage();
   }
 
+  // Gaat naar een foto op volgnummer. Na de laatste komt weer de eerste.
   function showImageAtIndex(index) {
     if (!currentImages.length) return;
     currentImageIndex = (index + currentImages.length) % currentImages.length;
@@ -765,12 +832,14 @@ window.astrorafShopReady = (async () => {
     shopLightbox.hidden = false;
   }
 
+  // Verbergt de vergrote foto.
   function closeShopLightbox() {
     if (!shopLightbox) return;
     shopLightbox.hidden = true;
     shopLightboxImg.src = '';
   }
 
+  // Opent de pagina van één artikel.
   function openProductDetail(product, category, images) {
     currentProduct = product;
     currentCategory = category;
@@ -797,6 +866,7 @@ window.astrorafShopReady = (async () => {
     shopDetail.hidden = false;
   }
 
+  // Sluit het artikel en toont weer het overzicht.
   function closeProductDetail() {
     currentProduct = null;
     currentCategory = null;
@@ -819,16 +889,19 @@ window.astrorafShopReady = (async () => {
     else history.replaceState(null, '', window.location.pathname);
   }
 
+  // Vergroot de foto, als eigen stap in de browsergeschiedenis.
   function zoomShopImage() {
     openShopLightbox();
     history.pushState({ ...history.state, zoom: true }, '');
   }
 
+  // Sluit de vergrote foto en gaat één stap terug.
   function leaveShopLightbox() {
     closeShopLightbox();
     if (history.state?.zoom) history.back();
   }
 
+  // Toont wat bij een stap in de browsergeschiedenis hoort (terugknop).
   function showHistoryState(state) {
     const found = state?.product ? findProductById(state.product) : null;
     if (!found || !hasPhoto(found.product)) {
@@ -916,8 +989,9 @@ window.astrorafShopReady = (async () => {
     });
   }
 
-  // ---------- Admin: artikelen/rubrieken/instellingen (enkel editors) ----------
+  // ========== 8. Artikel toevoegen of bewerken ==========
 
+  // Wist een artikel met zijn foto's, na bevestiging.
   async function deleteShopProduct(product) {
     if (!window.confirm('Dit artikel volledig verwijderen? Dit kan niet ongedaan gemaakt worden.')) return;
     try {
@@ -937,6 +1011,7 @@ window.astrorafShopReady = (async () => {
     }
   }
 
+  // Het grote formulier voor een nieuw of bestaand artikel.
   function openShopProductModal(product, category) {
     const isEdit = Boolean(product);
     const { panel } = buildModal(isEdit ? 'Artikel bewerken' : 'Nieuw artikel');
@@ -1050,6 +1125,7 @@ window.astrorafShopReady = (async () => {
     let fieldPriceInputs = {};
     let fieldStockSteppers = {};
 
+    // Toont per prijsveld een vak voor prijs en voorraad.
     function renderFieldPriceInputs(categoryId) {
       priceFieldsContainer.innerHTML = '';
       fieldPriceInputs = {};
@@ -1079,6 +1155,7 @@ window.astrorafShopReady = (async () => {
       });
     }
 
+    // De knop voor prijsvelden werkt enkel als er een bestaande rubriek gekozen is.
     function syncFieldsBtnState() {
       const val = categorySelect.value;
       categoryFieldsBtn.disabled = !val || val === '__new__';
@@ -1166,6 +1243,7 @@ window.astrorafShopReady = (async () => {
     photoField.appendChild(photoResults);
     photoField.appendChild(photoSelected);
 
+    // Toont welke albumfoto gekozen is, met een link om te wissen.
     function renderPhotoSelection(label) {
       selectedPhotoId = label ? selectedPhotoId : null;
       photoSelected.innerHTML = label
@@ -1269,6 +1347,7 @@ window.astrorafShopReady = (async () => {
     let uploadedCount = 0;
     let dragMockupIndex = null;
 
+    // Toont de gekozen foto's; versleep ze om de volgorde te wijzigen.
     function renderMockupList() {
       mockupList.innerHTML = '';
       pendingMockupFiles.forEach((entry, index) => {
@@ -1548,6 +1627,9 @@ window.astrorafShopReady = (async () => {
     }
   }
 
+  // ========== 9. Rubrieken en prijsvelden beheren ==========
+
+  // Maakt het vakje om een nieuw artikel te maken.
   function buildNewProductTile() {
     const tile = document.createElement('button');
     tile.type = 'button';
@@ -1564,6 +1646,7 @@ window.astrorafShopReady = (async () => {
     if (shopAdminTiles) shopAdminTiles.appendChild(tile);
   }
 
+  // Maakt het vakje om de rubrieken te beheren.
   function buildCategoriesTile() {
     const tile = document.createElement('button');
     tile.type = 'button';
@@ -1585,6 +1668,7 @@ window.astrorafShopReady = (async () => {
     return categories.reduce((max, c) => Math.max(max, c.sort_order + 1), 0);
   }
 
+  // Venster met alle rubrieken.
   function openCategoriesModal() {
     const { panel } = buildModal('Rubrieken beheren');
 
@@ -1600,6 +1684,7 @@ window.astrorafShopReady = (async () => {
     let dragCategoryId = null;
     let savingOrder = false;
 
+    // Bewaart de nieuwe volgorde na het verslepen van een rubriek.
     async function reorderCategories(draggedId, targetId) {
       if (savingOrder) return;
       const fromIndex = categories.findIndex((c) => c.id === draggedId);
@@ -1631,6 +1716,7 @@ window.astrorafShopReady = (async () => {
       }
     }
 
+    // Toont de lijst met rubrieken.
     function renderCategoriesList() {
       list.innerHTML = '';
       categories.forEach((category) => {
@@ -1675,6 +1761,19 @@ window.astrorafShopReady = (async () => {
         fieldsBtn.textContent = 'Velden beheren';
         fieldsBtn.addEventListener('click', () => openCategoryFieldsModal(category));
         row.appendChild(fieldsBtn);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'shop-category-field-remove';
+        removeBtn.title = 'Rubriek verwijderen';
+        removeBtn.setAttribute('aria-label', `Rubriek "${category.name_nl}" verwijderen`);
+        removeBtn.innerHTML = trashSvg();
+        removeBtn.addEventListener('click', async () => {
+          removeBtn.disabled = true;
+          if (await deleteCategory(category)) renderCategoriesList();
+          else removeBtn.disabled = false;
+        });
+        row.appendChild(removeBtn);
 
         list.appendChild(row);
       });
@@ -1747,6 +1846,39 @@ window.astrorafShopReady = (async () => {
     panel.appendChild(form);
   }
 
+  // Wist een lege rubriek, na bevestiging. Geeft true als ze weg is.
+  // De database wist anders alle artikels van de rubriek mee, dus kijken we eerst
+  // in de database zelf na of ze echt leeg is.
+  async function deleteCategory(category) {
+    try {
+      const { data: products, error: productsError } = await supabaseClient
+        .from('shop_products')
+        .select('title_nl,product_number')
+        .eq('category_id', category.id);
+      if (productsError) throw productsError;
+      if (products.length) {
+        const names = products.map((p) => `- ${p.title_nl || 'Zonder titel'} (nr. ${p.product_number})`).join('\n');
+        window.alert(`In "${category.name_nl}" zitten nog artikels:\n\n${names}\n\nGeef ze eerst een andere rubriek (via "Artikel bewerken") of verwijder ze. Daarna kan je de rubriek verwijderen.`);
+        return false;
+      }
+      if (!window.confirm(`Rubriek "${category.name_nl}" verwijderen? De prijsvelden van deze rubriek gaan mee verloren. Dit kan niet ongedaan gemaakt worden.`)) return false;
+
+      const { data: removed, error } = await supabaseClient.from('shop_categories').delete().eq('id', category.id).select('id');
+      if (error) throw error;
+      if (!removed.length) throw new Error('de database heeft niets verwijderd. Ben je nog ingelogd?');
+      categories = categories.filter((c) => c.id !== category.id);
+      delete categoryFieldsById[category.id];
+      delete productsByCategory[category.id];
+      buildAll();
+      return true;
+    } catch (err) {
+      console.error('AstroRaf: rubriek verwijderen mislukt', err);
+      window.alert(`Mislukt: ${err.message || err}`);
+      return false;
+    }
+  }
+
+  // Venster met productietijd, prijsvelden en toeslagen van één rubriek.
   function openCategoryFieldsModal(category, onFieldsChanged) {
     const { panel } = buildModal(`Prijsvelden "${category.name_nl}"`);
 
@@ -1820,6 +1952,7 @@ window.astrorafShopReady = (async () => {
 
     let dragFieldId = null;
 
+    // Toont de lijst met velden.
     function renderList() {
       list.innerHTML = '';
       const fields = (categoryFieldsById[category.id] || []).slice().sort((a, b) => a.sort_order - b.sort_order);
@@ -1882,6 +2015,7 @@ window.astrorafShopReady = (async () => {
     }
     renderList();
 
+    // Bewaart de nieuwe volgorde na het verslepen van een veld.
     async function reorderFields(draggedId, targetId) {
       const fields = (categoryFieldsById[category.id] || []).slice().sort((a, b) => a.sort_order - b.sort_order);
       const fromIndex = fields.findIndex((f) => f.id === draggedId);
@@ -2015,6 +2149,7 @@ window.astrorafShopReady = (async () => {
     panel.appendChild(form);
   }
 
+  // Wist een prijsveld, na bevestiging.
   async function deleteCategoryField(field, onDeleted) {
     if (!window.confirm(`Veld "${field.label}" verwijderen? Bijhorende artikelprijzen voor dit veld gaan mee verloren.`)) return;
     try {
@@ -2028,14 +2163,16 @@ window.astrorafShopReady = (async () => {
     }
   }
 
+  // Toont de beheervakjes, enkel voor wie de shop mag bewerken.
   function buildAdminTiles() {
     if (!isEditor || !shopAdminTiles) return;
     buildNewProductTile();
     buildCategoriesTile();
   }
 
-  // ---------- Query-param-navigatie vanuit albums ----------
+  // ========== 10. Starten en filteren ==========
 
+  // Zoekt een artikel met zijn rubriek.
   function findProductById(id) {
     for (const catId of Object.keys(productsByCategory)) {
       const found = productsByCategory[catId].find((p) => p.id === id);
@@ -2044,6 +2181,7 @@ window.astrorafShopReady = (async () => {
     return null;
   }
 
+  // Welke artikels horen bij deze foto?
   async function loadPhotoLinkedProductIds(photoId) {
     const { data, error } = await supabaseClient
       .from('shop_product_photo_links')
@@ -2053,6 +2191,7 @@ window.astrorafShopReady = (async () => {
     return (data || []).map((r) => r.product_id);
   }
 
+  // Toont enkel deze artikels, met een link terug naar alles.
   function renderFiltered(productIds) {
     shopSections.innerHTML = '';
     const idSet = new Set(productIds);
@@ -2078,6 +2217,8 @@ window.astrorafShopReady = (async () => {
     if (shopEmpty) shopEmpty.hidden = anyProducts;
   }
 
+  // Kijkt naar het webadres: ?product=... opent een artikel, ?photo=... toont de artikels bij
+  // een foto.
   async function applyQueryParamFilter() {
     const params = new URLSearchParams(window.location.search);
     const productId = params.get('product');

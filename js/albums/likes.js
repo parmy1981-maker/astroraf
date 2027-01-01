@@ -1,3 +1,6 @@
+// Hartjes bij foto's. Elke bezoeker krijgt ongemerkt een anonieme sessie, zodat
+// de database weet dat iemand maar één hartje per foto geeft. Maakt ook de
+// verbinding met de database (supabaseClient) voor de andere scripts van deze pagina.
 const SUPABASE_URL = 'https://fqjlfonsdazjwgwchvko.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_wBNO6y-u6E3ZV3_UOb1LMg_KnPPTdax';
 
@@ -5,6 +8,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const LOCAL_LIKES_KEY = 'astroraf-likes';
 
+// Leest uit de browser welke foto's deze bezoeker een hartje gaf.
 function loadLocalLikes() {
   try {
     const raw = localStorage.getItem(LOCAL_LIKES_KEY);
@@ -15,16 +19,19 @@ function loadLocalLikes() {
   }
 }
 
+// Bewaart die lijst in de browser.
 function saveLocalLikes(likes) {
   localStorage.setItem(LOCAL_LIKES_KEY, JSON.stringify(likes));
 }
 
+// Gaf deze bezoeker een hartje aan deze foto?
 function isLikedLocally(photoId) {
   return loadLocalLikes().includes(photoId);
 }
 
 let sessionPromise = null;
 
+// Zorgt dat er een (anonieme) sessie is. Gebeurt maar één keer.
 function ensureSession() {
   if (!sessionPromise) {
     sessionPromise = (async () => {
@@ -41,6 +48,7 @@ function ensureSession() {
   return sessionPromise;
 }
 
+// Haalt het aantal hartjes van alle foto's op.
 async function fetchLikeCounts() {
   try {
     const { data, error } = await supabaseClient.from('photo_like_counts').select('photo_id,like_count');
@@ -54,6 +62,7 @@ async function fetchLikeCounts() {
   }
 }
 
+// Geeft een hartje of neemt het terug. Geeft true, false, of null als het mislukt.
 async function toggleRemoteLike(photoId) {
   const session = await ensureSession();
   if (!session) return null;

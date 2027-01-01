@@ -1,9 +1,12 @@
+// Het formulier "hou me op de hoogte van nieuwe albums" op de albumpagina.
+// Het versturen gebeurt in api/newsletter.js.
 (() => {
   const form = document.getElementById('newsletterForm');
   const status = document.getElementById('newsletterStatus');
   if (!form || !status) return;
   const button = form.querySelector('button[type="submit"]');
 
+  // De gekozen taal: nl, en, fr of de.
   const currentLang = () => localStorage.getItem('astroraf-lang') || 'nl';
 
   // Via data-i18n, zodat de melding mee vertaalt als iemand daarna van taal wisselt.

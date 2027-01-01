@@ -15,6 +15,7 @@
     };
   }
 
+  // Maakt een leeg tekenvlak, scherp op elk scherm.
   function makeCanvas(width, height) {
     const scale = window.astrorafDraw.pixels ? 1 / 3 : Math.min(3, Math.max(2, window.devicePixelRatio || 1));
     const canvas = document.createElement('canvas');
@@ -29,12 +30,14 @@
     return { canvas, ctx };
   }
 
+  // Maakt een kleurverloop van het ene punt naar het andere.
   function shade(ctx, x0, y0, x1, y1, ...colors) {
     const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
     colors.forEach((color, i) => gradient.addColorStop(i / (colors.length - 1), color));
     return gradient;
   }
 
+  // Tekent een ovaal of cirkel.
   function blob(ctx, color, x, y, rx, ry = rx, angle = 0) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -42,6 +45,7 @@
     ctx.fill();
   }
 
+  // Tekent een gevulde vorm door de gegeven punten.
   function shape(ctx, color, points) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -50,6 +54,7 @@
     ctx.fill();
   }
 
+  // Tekent een lijn door de gegeven punten.
   function line(ctx, color, thickness, points) {
     ctx.strokeStyle = color;
     ctx.lineWidth = thickness;
@@ -60,9 +65,12 @@
 
   // ---------- Lucht, wei en boerderij ----------
 
+  // Hoogte van de verre heuvels.
   const farTop = (x) => 180 - 15 * Math.sin(x / 81 + 2) - 5 * Math.sin(x / 27);
+  // Hoogte van de bovenrand van de weide.
   const meadowTop = (x) => 204 - 11 * Math.sin(x / 102) - 5 * Math.sin(x / 39 + 1);
 
+  // Kleurt het land onder een bovenrand.
   function drawLand(ctx, width, top, color) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -72,6 +80,7 @@
     ctx.fill();
   }
 
+  // Tekent een boom op de achtergrond.
   function drawTree(ctx, x, base, size) {
     ctx.fillStyle = shade(ctx, x - 4, 0, x + 4, 0, '#7a5434', '#4b301c');
     ctx.fillRect(x - size * 0.09, base - size * 0.5, size * 0.18, size * 0.5);
@@ -85,6 +94,7 @@
     });
   }
 
+  // Tekent de boerderij met silo.
   function drawBarn(ctx, x, base) {
     blob(ctx, 'rgba(20, 45, 25, 0.35)', x + 62, base + 1, 76, 7);
     // Silo
@@ -128,6 +138,7 @@
     line(ctx, '#fbf6ec', 2, [[x + 63, base - 35], [x + 49, base - 1]]);
   }
 
+  // Tekent lucht, bergen, weide en boerderij.
   function drawBackground(width) {
     const { canvas, ctx } = makeCanvas(width, HEIGHT);
     const rand = random(7);
@@ -161,6 +172,7 @@
     }
 
     const barnX = width * 0.6 - 48;
+    // Tekent een stuk omheining.
     const fence = (from, to) => {
       [10, 18].forEach((down) => {
         const rail = [];
@@ -179,6 +191,7 @@
 
   // ---------- Koeien ----------
 
+  // Tekent het lijf van een koe.
   function drawCowBody(ctx) {
     line(ctx, '#e8dfd2', 2, [[9, 17], [5, 24], [6, 33]]); // staart
     blob(ctx, '#3b2c2a', 6, 35, 2, 3.4);
@@ -199,6 +212,7 @@
     ctx.restore();
   }
 
+  // Tekent de kop van een koe.
   function drawCowHead(ctx) {
     line(ctx, '#f3ece1', 11, [[8, 20], [17, 17]]); // hals
     line(ctx, '#d9c49a', 2.4, [[15, 9], [13, 4]]);
@@ -214,6 +228,7 @@
     blob(ctx, '#ffffff', 22, 13, 0.5);
   }
 
+  // Maakt een koe met een kop die beweegt.
   function buildCow(part, width, flipped) {
     const body = makeCanvas(78, 52);
     blob(body.ctx, 'rgba(20, 45, 25, 0.3)', 34, 48, 27, 3);
@@ -243,6 +258,7 @@
     ctx.quadraticCurveTo(0, -height * 0.6, bend, -height);
     ctx.stroke();
   };
+  // Tekent bloemblaadjes in een cirkel.
   const petals = (ctx, color, count, y, radius, rx, ry) => {
     for (let i = 0; i < count; i += 1) {
       const angle = (i / count) * TURN;
@@ -396,6 +412,7 @@
     },
   ];
 
+  // Zet een willekeurige plant neer: dood of in bloei.
   function putPlant(ctx, rand, kinds, x, y, grown, scale = 1) {
     const kind = kinds[Math.floor(rand() * kinds.length)];
     const size = (0.85 + rand() * 0.4) * scale;
@@ -448,9 +465,11 @@
     trees: [[0.4, 268, 'apple', 0.65], [0.72, 292, 'giant', 0.7], [0.06, 316, 'pine', 0.5]],
   };
 
+  // Tekent een heuvel met zijn planten.
   function drawHill(ctx, rand, hill, grown) {
     const { center, top, half, look, plants } = hill;
     const depth = 150;
+    // Hoogte van de heuvel op deze plaats.
     const topAt = (x) => top + depth * (1 - Math.sqrt(1 - Math.min(1, ((x - center) / half) ** 2)));
     ctx.save();
     ctx.beginPath();
@@ -540,11 +559,13 @@
 
   // De vallei: een vlakke akker met rijen naar de horizon en een kronkelende beek.
   function drawValley(ctx, rand, width, middle, grown) {
+    // Hoogte van de bodem van de vallei.
     const floor = (x) => 257 + 4 * Math.sin(x / 47);
     drawLand(ctx, width, floor, shade(ctx, 0, 255, 0, HEIGHT, ...(grown ? ['#a9d96a', '#4d9640'] : ['#a37c54', '#5b3a24'])));
     for (let i = -9; i <= 9; i += 1) {
       line(ctx, grown ? 'rgba(30, 90, 30, 0.4)' : 'rgba(50, 27, 14, 0.45)', 3, [[middle + i * 13, 260], [middle + i * 34, HEIGHT]]);
     }
+    // Eén oever van de beek.
     const bank = (side, grow) => {
       const points = [];
       for (let y = 256; y <= HEIGHT + 4; y += 3) {
@@ -553,6 +574,7 @@
       }
       return points;
     };
+    // Tekent de beek tussen de twee oevers.
     const stream = (color, grow) => shape(ctx, color, [...bank(-1, grow), ...bank(1, grow).reverse()]);
     stream(grown ? '#d8c58c' : '#4a2e1c', 3.5);
     stream(grown ? shade(ctx, 0, 255, 0, HEIGHT, '#a9dcf5', '#3f8fce') : shade(ctx, 0, 255, 0, HEIGHT, '#b0916b', '#8d6d4b'), 0);
@@ -599,8 +621,10 @@
     [[-21, 279], [-7, 274.5], [7, 274.5], [21, 279]].forEach(([dx, y]) => line(ctx, '#a87a4d', 2, [[bridgeX + dx, y], [bridgeX + dx, y - 12]]));
   }
 
+  // Kiest de indeling: breed scherm of gsm.
   const layoutFor = (width) => (width > 600 ? WIDE : NARROW);
 
+  // Tekent de volledige akker: dor of begroeid.
   function drawField(width, grown) {
     const { canvas, ctx } = makeCanvas(width, HEIGHT);
     const rand = random(21);
@@ -618,10 +642,12 @@
   const TREE_WIDTH = 100;
   const TREE_HEIGHT = 104;
 
+  // Tekent een boomstam.
   function drawTrunk(ctx, light, dark, height, thickness) {
     shape(ctx, shade(ctx, -thickness, 0, thickness, 0, light, dark), [[-thickness * 1.5, 0], [-thickness * 0.7, -height * 0.4], [-thickness * 0.5, -height], [thickness * 0.5, -height], [thickness * 0.7, -height * 0.4], [thickness * 1.5, 0]]);
   }
 
+  // Tekent de kruin van een boom.
   function drawCrown(ctx, light, dark, puffs) {
     puffs.forEach(([x, y, r]) => {
       const leaves = ctx.createRadialGradient(x - r * 0.4, y - r * 0.5, 1, x, y, r);
@@ -684,6 +710,7 @@
     },
   };
 
+  // Tekent een kale boom.
   function drawDeadTree(ctx, kind) {
     if (kind === 'giant') {
       ctx.strokeStyle = '#a58355';
@@ -698,6 +725,7 @@
       blob(ctx, '#4a3120', 17, -43, 7, 6);
       return;
     }
+    // Tekent een tak, met daaraan weer kleinere takken.
     const branch = (x, y, angle, length, thickness) => {
       const endX = x + Math.sin(angle) * length;
       const endY = y - Math.cos(angle) * length;
@@ -712,6 +740,7 @@
     if (kind !== 'pine') [[-20, -36], [17, -45]].forEach(([x, y]) => blob(ctx, '#b0793a', x, y, 2.6, 1.5, 0.6)); // laatste blaadjes
   }
 
+  // Maakt de bomen die groeien als de raket voorbijkomt.
   function buildTrees(width) {
     return layoutFor(width).trees.map(([at, base, kind, size], i) => {
       const tree = document.createElement('div');
@@ -732,6 +761,7 @@
     });
   }
 
+  // Tekent de parachute.
   function buildParachute() {
     const { canvas, ctx } = makeCanvas(84, 70);
     [4, 24, 42, 60, 80].forEach((x) => line(ctx, 'rgba(245, 240, 230, 0.9)', 1.1, [[x, 31], [42, 69]]));

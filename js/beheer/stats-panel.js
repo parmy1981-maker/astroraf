@@ -13,6 +13,7 @@
   let sortKey = 'views';
   let requestId = 0;
 
+  // Maakt een HTML-element met een klasse en een tekst.
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -20,10 +21,12 @@
     return node;
   }
 
+  // Datum als leesbare tekst.
   function dayLabel(iso, options) {
     return new Date(`${iso}T00:00:00Z`).toLocaleDateString('nl-BE', { timeZone: 'UTC', ...options });
   }
 
+  // Maakt een vakje met een groot cijfer.
   function buildTile(label, value, note) {
     const tile = el('div', 'stats-tile');
     tile.append(el('span', 'stats-tile-label', label), el('strong', 'stats-tile-value', nf.format(value)));
@@ -31,6 +34,7 @@
     return tile;
   }
 
+  // Maakt een tabel met titels en rijen.
   function buildTable(headers, rows) {
     const wrap = el('div', 'stats-table-wrap');
     const table = el('table', 'stats-table');
@@ -79,9 +83,11 @@
     return [...months.values()];
   }
 
+  // Maakt de staafjesgrafiek van de bezoeken.
   function buildChart(series) {
     const wrap = el('div', 'stats-chart');
     const max = Math.max(...series.map((d) => d.total));
+    // Tekst bij één staafje, bv. "3 mei: 12 bezoeken".
     const text = (d) => `${d.label}: ${nf.format(d.total)} ${d.total === 1 ? 'bezoek' : 'bezoeken'}`;
     const defaultText = max ? `Hoogste: ${text(series.find((d) => d.total === max))}` : 'Nog geen bezoeken geteld.';
     const readout = el('p', 'stats-chart-readout', defaultText);
@@ -110,6 +116,7 @@
     return wrap;
   }
 
+  // Maakt de tabel met artikels: bekeken, hartjes en verkocht.
   function buildProducts(products) {
     const section = el('div');
     const filterLabel = el('label', 'stats-filter');
@@ -119,6 +126,7 @@
     filterLabel.append(checkbox, el('span', '', 'Enkel artikels zonder verkoop'));
     const holder = el('div');
 
+    // Tekent de tabel opnieuw na sorteren of filteren.
     function render() {
       const rows = products
         .filter((p) => !onlyUnsold || p.sold === 0)
@@ -142,6 +150,7 @@
     return section;
   }
 
+  // Webadres van een foto voor de kleine voorbeeldjes.
   function photoUrl(storagePath) {
     // Zelfde afspraak als in dynamic-albums.js: "local:" = bestand in de site zelf.
     if (storagePath.startsWith('local:')) return storagePath.slice('local:'.length);
@@ -190,7 +199,9 @@
     return wrap;
   }
 
+  // Tekent het hele paneel met de opgehaalde cijfers.
   function render(data) {
+    // Telt één kolom op.
     const sum = (rows, key) => rows.reduce((total, r) => total + r[key], 0);
     const todayRow = data.visits.find((v) => v.day === data.today);
     const tiles = el('div', 'stats-tiles');
@@ -226,6 +237,7 @@
     body.replaceChildren(...nodes);
   }
 
+  // Haalt de cijfers op voor de gekozen periode.
   async function load() {
     requestId += 1;
     const current = requestId;
@@ -240,8 +252,10 @@
     render(data);
   }
 
+  // Sluit het paneel.
   function close() { modal.hidden = true; }
 
+  // Maakt het venster met de knoppen voor de periode.
   function buildModal() {
     modal = el('div', 'modal');
     const backdrop = el('div', 'modal-backdrop');

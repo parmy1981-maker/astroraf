@@ -1,8 +1,11 @@
+// Donaties zonder artikel: een betaling starten (POST) of opvragen of ze
+// betaald is (GET). Bewaart geen gegevens van de persoon.
 const SUPABASE_URL = 'https://fqjlfonsdazjwgwchvko.supabase.co';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MIN_CENTS = 100;
 const MAX_CENTS = 100000;
 
+// Leest of schrijft in de tabel met donaties.
 async function donations(query, init) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const res = await fetch(`${SUPABASE_URL}/rest/v1/shop_donations${query}`, {

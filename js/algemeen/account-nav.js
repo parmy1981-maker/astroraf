@@ -1,3 +1,5 @@
+// De knop Inloggen/Uitloggen onderaan elke pagina, en het e-mailadres van wie
+// ingelogd is. Inloggen gaat via Google en komt terug langs admin.html.
 const accountSupabase = (typeof supabaseClient !== 'undefined')
   ? supabaseClient
   : supabase.createClient(
@@ -12,10 +14,12 @@ const ACCOUNT_LABELS = {
   de: { login: 'Anmelden', logout: 'Abmelden' },
 };
 
+// De gekozen taal: nl, en, fr of de.
 function accountCurrentLang() {
   return localStorage.getItem('astroraf-lang') || 'nl';
 }
 
+// Tekst van de knop in de gekozen taal.
 function accountLabelFor(key) {
   const lang = accountCurrentLang();
   return (ACCOUNT_LABELS[lang] || ACCOUNT_LABELS.nl)[key];
@@ -33,11 +37,13 @@ const VISITOR_EXCLUDED_STORAGE = 'astroraf-visitor-excluded';
 // Opruimen: tot v2.5 bewaarde de site hier een willekeurige bezoekerscode.
 localStorage.removeItem('astroraf-visitor-key');
 
+// Zet "Inloggen" of "Uitloggen" op de knop.
 function renderAccountLabel() {
   if (!accountLink) return;
   accountLink.textContent = accountLabelFor(accountIsLoggedIn ? 'logout' : 'login');
 }
 
+// Toont het e-mailadres van wie ingelogd is.
 function renderAccountEmail(email) {
   if (!accountEmailEl) return;
   if (accountIsLoggedIn && email) {
@@ -49,12 +55,14 @@ function renderAccountEmail(email) {
   }
 }
 
+// Klik op Uitloggen.
 async function accountLogoutClick(e) {
   e.preventDefault();
   await accountSupabase.auth.signOut();
   window.location.reload();
 }
 
+// Klik op Inloggen: onthoudt de pagina en gaat naar Google.
 function accountLoginClick(e) {
   e.preventDefault();
   // Bewaard over de Google-redirect heen (zelfde origin, sessionStorage
@@ -67,6 +75,7 @@ function accountLoginClick(e) {
   });
 }
 
+// Kijkt bij het openen van de pagina of er iemand ingelogd is.
 async function initAccountNav() {
   if (!accountLink) return;
 

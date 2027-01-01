@@ -1,3 +1,4 @@
+// Hier vraagt de site na het betalen of een bestelling betaald is.
 const SUPABASE_URL = 'https://fqjlfonsdazjwgwchvko.supabase.co';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

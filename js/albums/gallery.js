@@ -1,8 +1,11 @@
+// Albums en foto's bekijken: een album openen, een foto groot tonen, pijltjes,
+// hartjes en zoeken. De albums zelf worden eerst gemaakt door dynamic-albums.js.
 document.addEventListener('DOMContentLoaded', async () => {
   await (window.astrorafDynamicAlbumsReady || Promise.resolve());
 
   let likeCounts = await fetchLikeCounts();
 
+  // Zet het juiste aantal hartjes bij een foto.
   function updateLikeCountDisplay(id) {
     const count = likeCounts[id] || 0;
     document.querySelectorAll(`[data-like="${id}"] .like-count`).forEach((span) => {
@@ -28,7 +31,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   //   origin = via een fotolink van een andere pagina gekomen: sluiten gaat daarheen terug
   const findPhotoButton = (src) => Array.from(document.querySelectorAll('[data-lightbox-src]'))
     .find((btn) => btn.getAttribute('data-lightbox-src') === src);
+  // Bestaat dit album op de pagina?
   const albumExists = (id) => Array.from(albumDetails).some((s) => s.getAttribute('data-album-detail') === id);
+  // In welk album zit deze fotoknop?
   const albumOf = (btn) => btn.closest('[data-album-detail]')?.getAttribute('data-album-detail');
 
   // Zonder id: het overzicht van alle albums.
@@ -40,11 +45,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // Kleurt een hartje rood of niet.
   function setLikeUI(el, liked) {
     el.classList.toggle('is-liked', liked);
     el.setAttribute('aria-pressed', String(liked));
   }
 
+  // Zet alle hartjes van één foto juist.
   function applyLikeState(id) {
     const liked = isLikedLocally(id);
     document.querySelectorAll('[data-like]').forEach((el) => {
@@ -52,6 +59,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // Klik op een hartje: bewaren in de database en het aantal aanpassen.
   async function handleLikeClick(id) {
     const nowLiked = await toggleRemoteLike(id);
     if (nowLiked === null) return;
@@ -120,6 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let currentPhotoButtons = [];
   let currentPhotoIndex = -1;
 
+  // Toont een foto groot, met bijschrift, hartje en pijltjes.
   function showPhoto(btn) {
     const grid = btn.closest('.photo-grid');
     currentPhotoButtons = grid ? Array.from(grid.querySelectorAll('[data-lightbox-src]')) : [btn];
@@ -141,17 +150,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // Verbergt de grote foto.
   function hidePhoto() {
     if (!lightbox || !lightboxImg) return;
     lightbox.hidden = true;
     lightboxImg.src = '';
   }
 
+  // Telt dat de foto bekeken is (voor de statistieken).
   function recordPhoto(btn) {
     if (btn.dataset.photoId) window.astrorafRecordStat('photo', btn.dataset.photoId);
   }
 
   if (lightbox && lightboxImg) {
+    // Opent een foto op volgnummer. Na de laatste komt weer de eerste.
     const openPhotoAt = (index) => {
       const total = currentPhotoButtons.length;
       if (!total) return;
@@ -163,6 +175,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       history.replaceState({ album, pushed, photo: btn.getAttribute('data-lightbox-src') }, '');
     };
 
+    // Sluit de grote foto en zet de browsergeschiedenis mee terug.
     const closeLightbox = () => {
       hidePhoto();
       const { album, photo, pushed, origin } = history.state || {};
@@ -193,6 +206,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // Toont het album en de foto die bij een stap in de browsergeschiedenis horen.
   function showState(state) {
     const { album, photo } = state || {};
     showAlbum(albumExists(album) ? album : null);
