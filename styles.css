@@ -2342,8 +2342,12 @@ html:has(.modal:not([hidden])) { overflow: hidden; scrollbar-gutter: stable; }
 .blog-body > :last-child { margin-bottom: 0; }
 .blog-body a { color: var(--accent); }
 .blog-video { display: grid; place-content: center; justify-items: center; gap: 0.75rem; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 0.5rem; border: 1px solid var(--border); border-radius: 10px; background: radial-gradient(circle at 50% 40%, rgba(169, 196, 255, 0.18), rgba(0, 0, 0, 0.5)); font-weight: 600; text-decoration: none; }
-a.blog-video::before { content: "▶"; display: grid; place-items: center; width: 4rem; height: 4rem; padding-left: 0.3rem; box-sizing: border-box; border-radius: 50%; background: var(--accent); color: var(--bg-3); font-size: 1.5rem; font-variant-emoji: text; }
+a.blog-video::before { content: "▶"; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; padding-left: 0.2rem; box-sizing: border-box; border-radius: 50%; background: var(--accent); color: var(--bg-3); font-size: 1rem; font-variant-emoji: text; }
 a.blog-video:hover { border-color: var(--accent); }
+a.blog-video { position: relative; display: flex; align-items: flex-end; justify-content: flex-start; gap: 0.6rem; box-sizing: border-box; padding: 0.75rem; overflow: hidden; color: #fff; }
+a.blog-video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+a.blog-video::before, a.blog-video span { position: relative; z-index: 1; }
+a.blog-video span { margin-bottom: 0.3rem; padding: 0.25rem 0.9rem; border-radius: 999px; background: rgba(5, 8, 25, 0.75); }
 .blog-body .blog-small { font-size: 0.8rem; line-height: 1.6; }
 .blog-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
 .blog-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 20%; border-radius: 8px; }
