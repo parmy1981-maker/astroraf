@@ -78,6 +78,7 @@ automatisch live gezet door Vercel.
 | 48 | Rubrieken verwijderen in de shop | Vuilbakje bij elke rubriek in "Rubrieken beheren" (`deleteCategory` in `shop.js`). Enkel voor lege rubrieken, want de database wist artikels anders mee; zitten er nog artikels in, dan toont de site welke. Geen SQL: het recht bestond al sinds 0007/0028. | — | Live in v2.14 |
 | 49 | Komt binnenkort / pre-order | Vinkje per artikel in "Artikel bewerken": label op de foto, uitleg bij het artikel, aangepaste bestelknop en "Pre-order" in het winkelmandje (4 talen). De klant bestelt en betaalt zoals anders. **SQL nodig:** `0031_shop_preorder.sql`; zonder die SQL blijft de shop gewoon werken en staat het vinkje grijs. | | Te testen |
 | 50 | Spelfouten verbeterd | Kleine taalfouten in de 4 talen. Voorwaarden: link naar het gesloten Europese geschillenplatform weg (punt 11), "Raf" wordt "wij" (punt 7), datum januari 2027. Geen SQL. | | Te testen |
+| 51 | Blog: T-shirts op 1 april 2027 | Nieuw bericht bovenaan de blog (jaar 2027, 4 talen) met link naar de shop. Geen SQL. | | Te testen |
 
 ## Status (2026-12-26, bevestigd door Wouter)
 
