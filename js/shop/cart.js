@@ -173,6 +173,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const existing = cart.find((entry) => entry.id === item.id);
     if (existing) {
       existing.qty += item.qty;
+      // Een optie die er nu bij gekozen is, geldt ook voor het artikel dat al in het mandje zat.
+      existing.acceptedSurchargeFieldIds = [...new Set([
+        ...(existing.acceptedSurchargeFieldIds || []), ...(item.acceptedSurchargeFieldIds || []),
+      ])];
     } else {
       cart.push({ ...item });
     }
