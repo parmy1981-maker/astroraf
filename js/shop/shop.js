@@ -1762,6 +1762,19 @@ const supabaseClient = supabase.createClient(
         fieldsBtn.addEventListener('click', () => openCategoryFieldsModal(category));
         row.appendChild(fieldsBtn);
 
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'shop-category-field-remove';
+        removeBtn.title = 'Rubriek verwijderen';
+        removeBtn.setAttribute('aria-label', `Rubriek "${category.name_nl}" verwijderen`);
+        removeBtn.innerHTML = trashSvg();
+        removeBtn.addEventListener('click', async () => {
+          removeBtn.disabled = true;
+          if (await deleteCategory(category)) renderCategoriesList();
+          else removeBtn.disabled = false;
+        });
+        row.appendChild(removeBtn);
+
         list.appendChild(row);
       });
     }
@@ -1831,6 +1844,38 @@ const supabaseClient = supabase.createClient(
     });
 
     panel.appendChild(form);
+  }
+
+  // Wist een lege rubriek, na bevestiging. Geeft true als ze weg is.
+  // De database wist anders alle artikels van de rubriek mee, dus kijken we eerst
+  // in de database zelf na of ze echt leeg is.
+  async function deleteCategory(category) {
+    try {
+      const { data: products, error: productsError } = await supabaseClient
+        .from('shop_products')
+        .select('title_nl,product_number')
+        .eq('category_id', category.id);
+      if (productsError) throw productsError;
+      if (products.length) {
+        const names = products.map((p) => `- ${p.title_nl || 'Zonder titel'} (nr. ${p.product_number})`).join('\n');
+        window.alert(`In "${category.name_nl}" zitten nog artikels:\n\n${names}\n\nGeef ze eerst een andere rubriek (via "Artikel bewerken") of verwijder ze. Daarna kan je de rubriek verwijderen.`);
+        return false;
+      }
+      if (!window.confirm(`Rubriek "${category.name_nl}" verwijderen? De prijsvelden van deze rubriek gaan mee verloren. Dit kan niet ongedaan gemaakt worden.`)) return false;
+
+      const { data: removed, error } = await supabaseClient.from('shop_categories').delete().eq('id', category.id).select('id');
+      if (error) throw error;
+      if (!removed.length) throw new Error('de database heeft niets verwijderd. Ben je nog ingelogd?');
+      categories = categories.filter((c) => c.id !== category.id);
+      delete categoryFieldsById[category.id];
+      delete productsByCategory[category.id];
+      buildAll();
+      return true;
+    } catch (err) {
+      console.error('AstroRaf: rubriek verwijderen mislukt', err);
+      window.alert(`Mislukt: ${err.message || err}`);
+      return false;
+    }
   }
 
   // Venster met productietijd, prijsvelden en toeslagen van één rubriek.
