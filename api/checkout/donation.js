@@ -49,6 +49,11 @@ export default async function handler(req, res) {
     res.status(400).json({ error: 'Ongeldig bedrag' });
     return;
   }
+  const method = req.body.method;
+  if (typeof method !== 'string' || !/^[a-z0-9]{2,40}$/i.test(method)) {
+    res.status(400).json({ error: 'Kies een betaalmethode' });
+    return;
+  }
 
   const proto = req.headers['x-forwarded-proto'] || 'https';
   const baseUrl = `${proto}://${req.headers['x-forwarded-host'] || req.headers.host}`;
@@ -56,7 +61,8 @@ export default async function handler(req, res) {
   try {
     [donation] = await donations('', { method: 'POST', body: JSON.stringify({ amount_cents: amountCents }) });
 
-    // Zonder `method` laat Mollie de bezoeker zelf de betaalwijze kiezen.
+    // Met `method` komt de bezoeker na een mislukte of geannuleerde betaling terug
+    // op de site. Zonder blijft Mollie telkens opnieuw de betaalwijze vragen.
     const mollieRes = await fetch('https://api.mollie.com/v2/payments', {
       method: 'POST',
       headers: {
@@ -66,6 +72,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         amount: { currency: 'EUR', value: (amountCents / 100).toFixed(2) },
         description: 'AstroRaf.be donatie',
+        method,
         redirectUrl: `${baseUrl}/shop.html?donation=${donation.id}`,
         webhookUrl: `${baseUrl}/api/checkout/webhook`,
         metadata: { donationId: donation.id },
